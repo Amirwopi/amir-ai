@@ -9,6 +9,7 @@ from .models import (
 )
 from .policy import AutonomyEvaluator, GlobalPause
 from .queue import DurableAutonomyQueue, QueueJob, QueueJobStatus, QueueRecovery
+from .replanning import ReplanProposal, ReplanStatus, ReplanStore
 
 __all__ = [
     "ActionClass",
@@ -22,4 +23,7 @@ __all__ = [
     "QueueJob",
     "QueueJobStatus",
     "QueueRecovery",
+    "ReplanProposal",
+    "ReplanStatus",
+    "ReplanStore",
 ]
