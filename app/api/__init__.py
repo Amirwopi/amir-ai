@@ -1,5 +1,6 @@
 """Local API application service contracts."""
 
+from .background import BackgroundJob, BackgroundTaskManager, JobStatus
 from .models import (
     ApiConfig,
     ApiRequest,
@@ -15,9 +16,12 @@ from .transport import ApiLifecycle
 __all__ = [
     "ApiConfig",
     "ApiError",
+    "BackgroundJob",
+    "BackgroundTaskManager",
     "ApiRequest",
     "ApiResponse",
     "ApiLifecycle",
+    "JobStatus",
     "LocalApiService",
     "MemoryQueryRequest",
     "ResearchObjectiveRequest",

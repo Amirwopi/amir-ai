@@ -30,7 +30,8 @@
 - Added citation-backed research claims, deterministic contradiction detection, and explicit review status.
 - Added a dependency-free local API service boundary with typed routes, loopback policy, bearer authorization, rate limiting, validation, and audit events.
 - Added a standard-library loopback HTTP transport with explicit startup/shutdown lifecycle.
-- Added 100 focused/integration/stress tests; the integrated suite now contains 129 tests.
+- Added a bounded background task manager with cooperative cancellation, shutdown, queue limits, and canonical lifecycle audit events.
+- Added 102 focused/integration/stress tests; the integrated suite now contains 131 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
