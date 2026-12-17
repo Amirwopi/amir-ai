@@ -122,7 +122,7 @@ Checkbox meanings:
 ## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 
 - [x] Explicit task submission and bounded Agent Core lifecycle.
-- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, checkpoint lease enforcement, and clarification continuation are implemented, while deeper timeout isolation and durable cross-process lease coordination remain.
+- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, checkpoint lease enforcement, clarification continuation, and a process-isolated timeout/crash boundary are implemented, while cross-process lease coordination remains.
 - [x] Fail-closed provider capability analysis and structured JSON planning preparation.
 - [x] Structured explicit planner validation with versioned plans, permissions, and dependencies.
 - [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, restart resume, final verification, budget persistence, and ownership checks.
@@ -184,7 +184,7 @@ Checkbox meanings:
 - [~] Bounded adaptive replanning proposals with evidence, attempt budget, persistence, and explicit approval/rejection; durable multi-task coordination/isolation policy is implemented, while automatic execution remains.
 - [x] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause with fail-closed decisions.
 
-## Phase 13 — Performance, reliability, security, and release hardening — NOT IMPLEMENTED
+## Phase 13 — Performance, reliability, security, and release hardening — IN PROGRESS
 
 - [ ] Benchmarks for persistence, replay, memory, execution, inference, CPU/RAM/GPU use.
 - [ ] Crash, disk, permission, corruption, disconnect, restart, backup/restore, and stress tests.
