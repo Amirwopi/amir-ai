@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from app.api import ApiConfig, ApiRequest, LocalApiService
+from app.config import Settings
 from app.memory import MemoryStore
 from app.persistence import EventStore
 from app.research import ResearchStore
@@ -54,6 +55,28 @@ def test_api_authorization_rate_limit_and_validation(tmp_path: Path):
     assert authorized.status_code == 200
     assert limited.status_code == 429
     assert invalid.status_code == 429
+
+
+def test_api_read_only_diagnostics_models_and_redacted_configuration(tmp_path: Path):
+    service = LocalApiService(
+        events=EventStore(tmp_path / "events.jsonl"),
+        tasks=TaskRepository(EventStore(tmp_path / "tasks-events.jsonl")),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        settings=Settings(api_key="secret", model="local-model"),
+        diagnostics_provider=lambda: {"server": "ready", "latency_ms": 4},
+        models_provider=lambda: [{"id": "local-model", "ready": True}],
+    )
+
+    diagnostics = service.handle(ApiRequest(route="diagnostics"))
+    models = service.handle(ApiRequest(route="models"))
+    configuration = service.handle(ApiRequest(route="configuration"))
+
+    assert diagnostics.body["server"] == "ready"
+    assert models.body[0]["id"] == "local-model"
+    assert configuration.body["model"] == "local-model"
+    assert configuration.body["api_key_configured"] is True
+    assert "secret" not in str(configuration.body)
 
 
 def test_api_config_rejects_non_loopback_host():

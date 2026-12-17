@@ -84,6 +84,9 @@ class ApiRequest(BaseModel):
         "memory.query",
         "memory.inspect",
         "research.objective.create",
+        "diagnostics",
+        "models",
+        "configuration",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)

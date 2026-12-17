@@ -8,6 +8,7 @@ from collections import defaultdict, deque
 from collections.abc import Callable
 from typing import Any
 
+from app.config import Settings
 from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
 from app.research import ResearchObjective, ResearchStore
@@ -62,12 +63,18 @@ class LocalApiService:
         memory: MemoryStore,
         research: ResearchStore,
         config: ApiConfig | None = None,
+        settings: Settings | None = None,
+        diagnostics_provider: Callable[[], dict[str, Any]] | None = None,
+        models_provider: Callable[[], list[dict[str, Any]]] | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
         self.memory = memory
         self.research = research
         self.config = config or ApiConfig()
+        self.settings = settings or Settings()
+        self.diagnostics_provider = diagnostics_provider
+        self.models_provider = models_provider
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -117,6 +124,9 @@ class LocalApiService:
             "memory.query": self._query_memory,
             "memory.inspect": self._inspect_memory,
             "research.objective.create": self._create_research_objective,
+            "diagnostics": self._diagnostics,
+            "models": self._models,
+            "configuration": self._configuration,
         }
         return handlers[request.route](request.payload)
 
@@ -166,3 +176,36 @@ class LocalApiService:
         request = ResearchObjectiveRequest.model_validate(payload)
         objective = self.research.add_objective(ResearchObjective(**request.model_dump()))
         return objective.model_dump(mode="json")
+
+    def _diagnostics(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if payload:
+            raise ValueError("diagnostics does not accept a payload")
+        if self.diagnostics_provider is None:
+            return {"status": "not_configured", "provider": None}
+        return self.diagnostics_provider()
+
+    def _models(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        if payload:
+            raise ValueError("models does not accept a payload")
+        if self.models_provider is None:
+            return []
+        return self.models_provider()
+
+    def _configuration(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if payload:
+            raise ValueError("configuration does not accept a payload")
+        return {
+            "base_url": self.settings.base_url,
+            "model": self.settings.model,
+            "context_size": self.settings.context_size,
+            "timeout": self.settings.timeout,
+            "connect_timeout": self.settings.connect_timeout,
+            "max_retries": self.settings.max_retries,
+            "temperature": self.settings.temperature,
+            "top_p": self.settings.top_p,
+            "max_tokens": self.settings.max_tokens,
+            "reasoning_effort": self.settings.reasoning_effort,
+            "n_threads": self.settings.n_threads,
+            "n_gpu_layers": self.settings.n_gpu_layers,
+            "api_key_configured": self.settings.api_key is not None,
+        }

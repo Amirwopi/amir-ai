@@ -31,7 +31,8 @@
 - Added a dependency-free local API service boundary with typed routes, loopback policy, bearer authorization, rate limiting, validation, and audit events.
 - Added a standard-library loopback HTTP transport with explicit startup/shutdown lifecycle.
 - Added a bounded background task manager with cooperative cancellation, shutdown, queue limits, and canonical lifecycle audit events.
-- Added 102 focused/integration/stress tests; the integrated suite now contains 131 tests.
+- Added read-only diagnostics, model discovery, and redacted configuration API routes with injected provider boundaries.
+- Added 103 focused/integration/stress tests; the integrated suite now contains 132 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

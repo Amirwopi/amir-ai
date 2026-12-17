@@ -68,7 +68,7 @@
 - `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, and regression reports; it does not modify model weights or execution policy automatically.
 - `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated verified learning patterns, and restart-safe usage analytics.
 - `app/research/` provides provider-neutral objectives, source/evidence/citation/run contracts, trust labels, freshness metadata, append-only JSONL storage, bounded untrusted-content controls, an explicit-root local/project search adapter, and citation-backed summaries with contradiction review.
-- `app/api/` provides a dependency-free typed local service boundary for health, tasks/history, memory, and research objective routes with loopback policy, bearer auth, rate limits, validation, audit events, a standard-library loopback HTTP transport with explicit start/stop lifecycle, and a bounded background task manager with cooperative cancellation/shutdown. Restart recovery, UI, and remaining endpoints remain.
+- `app/api/` provides a dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, and safe configuration routes with loopback policy, bearer auth, rate limits, validation, audit events, a standard-library loopback HTTP transport with explicit start/stop lifecycle, and a bounded background task manager with cooperative cancellation/shutdown. Restart recovery, streaming/tools endpoints, UI, and remaining endpoints remain.
 
 ## Next concrete actions
 
