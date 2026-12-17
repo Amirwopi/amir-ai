@@ -1,5 +1,17 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:32:31)
+
+### Added Files
+- benchmarks\replay_benchmark.py
+- tests\stress\test_multiprocess_persistence.py
+- tests\stress\test_replay_benchmark.py
+- tests\stress\__init__.py
+
+### Modified Files
+- app\persistence\jsonl.py
+
+
 ## Code Changes (2026-12-17 15:24:08)
 
 ### Modified Files
@@ -41,7 +53,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 
 - Repository: `D:\amirwopi-ai`, branch `main`.
 - Previous verified remote baseline: `11697d3c740332f9c2dcab7f4f7e95100b66f251`.
-- Latest full suite: **94 passed**, 0 failed, 0 skipped.
+- Latest full suite: **96 passed**, 0 failed, 0 skipped.
 - Ruff check, format check, dependency check, lock check, and `git diff --check` pass.
 - No cloud inference, model files, secrets, SQLite primary event store, or arbitrary shell tool was added.
 
@@ -62,12 +74,13 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
   - clarification continuation and validated provider-driven execution;
   - restart replay prevention from durable event/checkpoint history.
 - Disk-backed restart/idempotency and ownership regression coverage.
+- `tests/stress/test_multiprocess_persistence.py`: Windows multi-process JSONL append stress coverage.
+- `benchmarks/replay_benchmark.py` and bounded regression test for replay completeness/timing.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope
 
-- Provider-driven intent analysis and model-generated planning are not implemented; unsupported paths must remain fail-closed.
-- Durable ownership lease enforcement, process-isolated timeout handling, multi-process stress, crash injection at every write boundary, replay benchmarks, and large-history performance tests remain.
+- Process-isolated timeout handling, cross-process lease stress, crash injection at every write boundary, disk-failure simulation, and large-history performance tests remain.
 - Persistent memory, learning, skills, research, local API/UI, advanced autonomy, and plugin ecosystem remain future phases.
 
 ## Next actions

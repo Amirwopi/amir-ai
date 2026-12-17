@@ -51,7 +51,7 @@ The implementation is local-first and model-independent. An explicit application
 - `ControlToken` is cooperative and in-process; durable ownership lease enforcement is not complete.
 - Tool timeout behavior still depends on the existing daemon-thread/cooperative deadline implementation; process isolation is future hardening.
 - Checkpoint and event writes remain separate durable operations. Recovery detects boundary mismatch rather than providing a cross-file transaction.
-- Multi-process stress, crash injection at every write boundary, disk-failure simulation, replay benchmarks, and large-history performance tests remain outstanding.
+- Multi-process JSONL writer stress and a bounded replay benchmark are now verified. Crash injection at every write boundary, disk-failure simulation, cross-process lease stress, and large-history performance tests remain outstanding.
 - The current executor covers explicit registered read-only tool plans; write, network, destructive, and external-side-effect tools remain unavailable by policy.
 
 ## Status

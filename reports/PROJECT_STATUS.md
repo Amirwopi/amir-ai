@@ -33,7 +33,7 @@ Implemented and integrated:
 - safe read-only filesystem tools with explicit roots and audit events;
 - bounded explicit-plan executor integration with task transitions, checkpoints, verification, cancellation, and restart resume.
 
-The current integrated suite contains **85 passing tests**. Multi-process stress, replay benchmarks, process-level timeout isolation, and broader planner/provider integration remain.
+The current integrated suite contains **96 passing tests**. Multi-process JSONL writer stress and bounded replay benchmark coverage are verified; process-level timeout isolation, cross-process lease coordination, and broader hardening remain.
 
 ### Phase 4 — BOUNDED PROVIDER-DRIVEN EXECUTION SLICE VERIFIED
 

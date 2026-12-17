@@ -19,7 +19,7 @@ Checkbox meanings:
 
 - Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
 - Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
-- Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; stress/benchmark hardening remains.
+- Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; persistence stress and bounded replay benchmark verified, deeper reliability hardening remains.
 - Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, checkpoint ownership leases, clarification continuation, and provider-driven execution are implemented and tested; broader controls remain.
 - Later phases — **NOT IMPLEMENTED**; no placeholder is treated as a completed subsystem.
 
@@ -94,8 +94,8 @@ Checkbox meanings:
 - [x] Formal event/checkpoint consistency rules documented in code.
 - [x] Operation IDs and idempotency keys across execution boundaries.
 - [x] Disk-backed recovery/restart regression coverage for durable operation identity.
-- [ ] Multi-process writer stress tests.
-- [ ] Bounded replay/performance benchmark.
+- [x] Multi-process writer stress tests for canonical JSONL append locking.
+- [x] Bounded replay/performance benchmark with reproducible bounded workload.
 
 ### Canonical actions and read-only tools
 
@@ -117,7 +117,7 @@ Checkbox meanings:
 - [x] Read-only tools enforce explicit permissions and roots in tested cases.
 - [x] Every tool invocation emits a canonical audit event in tested cases.
 - [x] Existing Phase 1/2 behavior remains compatible.
-- [~] Operation idempotency and bounded executor integration are verified; process-level stress and performance acceptance remain.
+- [x] Operation idempotency, bounded executor integration, persistence stress, and bounded replay acceptance for the implemented scope.
 
 ## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 

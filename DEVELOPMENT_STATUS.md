@@ -44,7 +44,7 @@
 - `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
 - `uv lock --check`: passed.
 - `git diff --check`: passed.
-- Disk-backed restart/idempotency, invalid-plan, budget, cancellation, and recovery tests all pass.
+- Disk-backed restart/idempotency, invalid-plan, budget, cancellation, recovery, multi-process writer stress, and bounded replay benchmark tests all pass.
 
 ## Architectural decisions
 

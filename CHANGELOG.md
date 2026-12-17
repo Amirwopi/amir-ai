@@ -14,9 +14,10 @@
 - Added capability-gated intent analysis and structured JSON provider-plan validation that fails closed before tool execution.
 - Added approval gating, final verification, persisted checkpoint budget usage, and checkpoint-backed ownership lease enforcement.
 - Added clarification continuation state/events and validated provider-driven end-to-end execution.
-- Added 65 focused/integration execution tests; the integrated suite now contains 94 tests.
+- Added Windows multi-process JSONL writer stress coverage and a bounded replay benchmark.
+- Added 67 focused/integration/stress tests; the integrated suite now contains 96 tests.
 
-Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-level stress, cross-process lease coordination, and performance hardening remain future work.
+Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
 ### Phase 2 — durable task foundation
 

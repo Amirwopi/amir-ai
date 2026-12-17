@@ -68,7 +68,7 @@ class JsonlRecordStore(Generic[_RECORD]):
     @contextmanager
     def _locked(self) -> Iterator[None]:
         with self._thread_lock:
-            self.lock_path.touch(exist_ok=True)
+            _initialize_lock_file(self.lock_path)
             with self.lock_path.open("r+b") as lock_file:
                 _lock_file(lock_file)
                 try:
@@ -201,13 +201,27 @@ def _atomic_copy(source: Path, destination: Path) -> None:
         temporary.unlink(missing_ok=True)
 
 
+def _initialize_lock_file(path: Path) -> None:
+    """Create a one-byte lock file without racing concurrent Windows creators."""
+
+    if path.exists() and path.stat().st_size >= 1:
+        return
+    try:
+        with path.open("x", encoding="ascii") as stream:
+            stream.write("0")
+    except FileExistsError:
+        pass
+    if path.stat().st_size == 0:
+        with path.open("ab") as stream:
+            stream.write(b"0")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+
 def _lock_file(stream: Any) -> None:
     if os.name == "nt":
         import msvcrt
 
-        stream.seek(0)
-        stream.write(b"0")
-        stream.flush()
         stream.seek(0)
         msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
     else:
