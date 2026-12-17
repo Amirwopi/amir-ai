@@ -60,7 +60,7 @@ The current integrated suite contains **100 passing tests**. Multi-process JSONL
 
 ## Missing subsystems
 
-Persistent working/episodic/semantic/procedural memory, experience-based learning, skill lifecycle, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem are not implemented. They must not be represented as complete.
+Persistent working/episodic memory, replaceable semantic embeddings/indexing, experience-based learning, skill lifecycle, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem are partially implemented or remain; procedural consolidation and evaluation are not complete.
 
 ## Test and quality status
 

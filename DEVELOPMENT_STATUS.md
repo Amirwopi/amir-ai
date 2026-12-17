@@ -64,7 +64,7 @@
 - No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
 - Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
-- Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, and idempotent episodic projection from verified task histories; semantic/procedural memory, learning, skills, research engine, local API, and UI remain.
+- Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, and a replaceable local embedding boundary with rebuildable semantic indexing; procedural consolidation, learning, skills, research engine, local API, and UI remain.
 
 ## Next concrete actions
 

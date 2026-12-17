@@ -18,7 +18,8 @@
 - Added canonical persistent memory contracts and JSONL-backed memory/working-memory projections with retrieval attribution, expiry, export redaction, and auditable deletion.
 - Added idempotent episodic-memory projection from completed PASS-verified task histories with source-event attribution.
 - Added inspection and auditable correction workflows that preserve immutable memory history.
-- Added 75 focused/integration/stress tests; the integrated suite now contains 104 tests.
+- Added a replaceable local embedding provider boundary and atomic rebuildable semantic index with metadata filtering.
+- Added 77 focused/integration/stress tests; the integrated suite now contains 106 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

@@ -137,10 +137,10 @@ Checkbox meanings:
 - [x] Exact and metadata retrieval with deterministic relevance scoring and attribution.
 - [x] User/session memory scoping, expiration, export redaction, deletion, inspection, and auditable correction workflows.
 
-## Phase 6 — Semantic and procedural memory — NOT IMPLEMENTED
+## Phase 6 — Semantic and procedural memory — IN PROGRESS
 
-- [ ] Replaceable local embedding abstraction and derived semantic index.
-- [ ] Rebuildable/incremental vector index with metadata filtering and evaluation.
+- [x] Replaceable local embedding abstraction with dependency-free deterministic baseline.
+- [x] Rebuildable/incremental semantic index with metadata/kind filtering and restart persistence; evaluation remains.
 - [ ] Versioned procedures with preconditions, outcomes, failures, and verification.
 - [ ] Evidence-linked consolidation, conflict detection, and human review.
 

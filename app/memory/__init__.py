@@ -12,6 +12,13 @@ from .models import (
     MemoryQuery,
     PrivacyClass,
 )
+from .semantic import (
+    DeterministicHashEmbedder,
+    EmbeddingProvider,
+    SemanticIndex,
+    SemanticIndexEntry,
+    SemanticIndexSnapshot,
+)
 from .store import MemoryStore, WorkingMemory
 
 __all__ = [
@@ -26,5 +33,10 @@ __all__ = [
     "MemoryQuery",
     "MemoryStore",
     "PrivacyClass",
+    "DeterministicHashEmbedder",
+    "EmbeddingProvider",
+    "SemanticIndex",
+    "SemanticIndexEntry",
+    "SemanticIndexSnapshot",
     "WorkingMemory",
 ]
