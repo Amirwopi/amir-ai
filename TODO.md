@@ -1,0 +1,234 @@
+# Amir AI — Master Engineering Roadmap
+
+**Repository:** `D:\amirwopi-ai`
+**GitHub:** `Amirwopi/amir-ai`
+**Primary branch:** `main`
+**Architecture:** independent, local-first, model-agnostic agent
+**Inference runtime:** local `llama.cpp` / `llama-server` only
+**Platform priority:** Windows
+
+Checkbox meanings:
+
+- `[x]` IMPLEMENTED, TESTED AND VERIFIED
+- `[~]` PARTIALLY IMPLEMENTED or IN PROGRESS
+- `[ ]` NOT IMPLEMENTED
+- `[!]` BLOCKED
+- `[?]` REQUIRES INVESTIGATION
+
+## Current completion summary
+
+- Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
+- Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
+- Phase 3 — **IN PROGRESS**: deterministic verification, recovery reconciliation, canonical read-only tools.
+- Later phases — **NOT IMPLEMENTED**; no placeholder is treated as a completed subsystem.
+
+## Non-negotiable architecture
+
+- `llama-server` is only the replaceable local inference runtime.
+- Amir AI owns orchestration, tasks, planning, execution, verification, recovery, tools, permissions, memory, learning, skills, research, API, and UI.
+- No mandatory cloud inference provider and no automatic cloud fallback.
+- No hardcoded model or Qwen dependency.
+- JSONL remains the canonical append-only event history; SQLite is not the primary store.
+- Derived indexes must be rebuildable from canonical records.
+- Model-generated actions are never authorization; tools require canonical schemas, permissions, validation, limits, audit events, and verification.
+- Learning means measurable changes to application strategies/procedures, not automatic neural-weight modification.
+
+## Phase 1 — Local inference foundation — COMPLETE
+
+- [x] Provider-neutral inference abstraction.
+- [x] Local llama-server HTTP integration.
+- [x] Health checks and model discovery.
+- [x] Model metadata and capability profiles.
+- [x] Chat completion and streaming.
+- [x] Timeout, bounded retry, context, and request error handling.
+- [x] Structural tool-call parsing without execution authorization.
+- [x] Model registry and configuration validation.
+- [x] Windows setup and diagnostics scripts.
+- [x] Unit tests, architecture/configuration/security/testing documentation.
+- [x] Real local inference verification against the existing runtime.
+
+## Phase 2 — Durable task foundation — COMPLETE
+
+- [x] Structured JSON operational logging and secret redaction.
+- [x] Runtime diagnostics.
+- [x] Append-only schema-validated JSONL event store.
+- [x] Unique IDs, correlation/causation, task/session IDs, provenance, fsync.
+- [x] Windows/POSIX locking, concurrent append protection, tail recovery.
+- [x] Complete-corruption detection, backup, and restore.
+- [x] Typed task domain and explicit lifecycle state machine.
+- [x] Event-sourced reconstruction and optimistic concurrency.
+- [x] Atomic checkpoints with active/completed/pending state.
+- [x] Conservative interrupted-operation decisions.
+- [x] Disk-backed tests for persistence, corruption, recovery, concurrency, redaction, and rotation.
+- [x] Release report and remote verification.
+
+## Phase 3 — Reliable execution foundation — IN PROGRESS
+
+### Verification engine
+
+- [~] Provider-independent `VerificationResult` and evidence contracts.
+- [~] Rule contracts and deterministic rule execution.
+- [~] File existence/content/hash checks.
+- [~] Directory structure checks.
+- [~] Injected process/exit-code checks without arbitrary command execution.
+- [~] Structured-data and expected-output validation.
+- [~] Timeout/budget handling, provenance, and evidence retention.
+- [ ] Verification history integration with task state and canonical events.
+- [ ] Independent verification integration into an executor.
+
+### Recovery controller
+
+- [~] Recovery reconciliation model and controller.
+- [~] Restart loading of task history and checkpoints.
+- [~] Missing/orphaned checkpoint detection.
+- [~] Event/checkpoint boundary mismatch detection.
+- [~] Interrupted repeatable vs uncertain non-repeatable decisions.
+- [~] Dry-run recovery simulation.
+- [~] Recovery-attempt event recording.
+- [ ] Explicit `REQUIRES_RECONCILIATION` task lifecycle state or equivalent task projection integration.
+- [ ] End-to-end duplicate-execution prevention in an executor.
+
+### Persistence consistency
+
+- [ ] Formal event/checkpoint consistency rules documented in code.
+- [ ] Operation IDs and idempotency keys across execution boundaries.
+- [ ] Recovery tests for every event/checkpoint ordering.
+- [ ] Multi-process writer stress tests.
+- [ ] Bounded replay/performance benchmark.
+
+### Canonical actions and read-only tools
+
+- [~] Model-independent versioned action/tool contracts.
+- [~] Typed arguments, outputs, errors, timeouts, cancellation, permissions, and risk.
+- [~] Registry discovery and validation.
+- [~] Explicit allowed-root read-only filesystem tools.
+- [~] Path traversal/symlink containment and output limits.
+- [~] Audit events for successful and failed invocation.
+- [ ] Deterministic post-action verification integration.
+- [ ] Full Phase 3 integration/acceptance suite.
+
+### Phase 3 acceptance criteria
+
+- [x] Verification contracts work through focused and cross-subsystem integration tests.
+- [x] Recovery detects restart-time interruption and persistence boundaries through disk-backed tests.
+- [x] Non-repeatable interrupted work is classified for human reconciliation and never blindly repeated by the controller.
+- [x] Canonical tool contracts are independent of LLM format.
+- [x] Read-only tools enforce explicit permissions and roots in tested cases.
+- [x] Every tool invocation emits a canonical audit event in tested cases.
+- [x] Existing Phase 1/2 behavior remains compatible.
+- [ ] Operation idempotency, executor integration, process-level stress, and performance acceptance remain.
+
+## Phase 4 — Agent Core, Planner, and Executor — NOT IMPLEMENTED
+
+- [ ] Agent lifecycle, task submission, ownership, cancellation, pause/resume, timeout, and budgets.
+- [ ] Intent/task analysis and clarification contracts.
+- [ ] Structured planner with validated versioned plans and dependencies.
+- [ ] Bounded executor with checkpoints, tools, verification, cancellation, and resume.
+- [ ] Execution policy for permissions, approvals, limits, stalled/repeated failure escalation.
+- [ ] End-to-end task tests with a replaceable inference provider.
+
+## Phase 5 — Persistent memory foundation — NOT IMPLEMENTED
+
+- [ ] Unified canonical memory interface, schemas, provenance, confidence, retention, privacy, migration.
+- [ ] Restart-safe bounded working memory and context compaction.
+- [ ] Structured episodic memory derived from verified task histories.
+- [ ] Exact, metadata, temporal, relevance, hybrid retrieval with attribution.
+- [ ] User/session memory, inspection, correction, expiration, export, and deletion.
+
+## Phase 6 — Semantic and procedural memory — NOT IMPLEMENTED
+
+- [ ] Replaceable local embedding abstraction and derived semantic index.
+- [ ] Rebuildable/incremental vector index with metadata filtering and evaluation.
+- [ ] Versioned procedures with preconditions, outcomes, failures, and verification.
+- [ ] Evidence-linked consolidation, conflict detection, and human review.
+
+## Phase 7 — Experience-based learning — NOT IMPLEMENTED
+
+- [ ] Collect verified outcomes, plan quality, efficiency, failures, recovery, and feedback.
+- [ ] Define measurable evaluation metrics and regression detection.
+- [ ] Improve planning/tool/recovery/retrieval strategies from evidence.
+- [ ] Version, validate, promote, and roll back learned procedures safely.
+- [ ] Explicitly avoid claims of automatic neural-weight modification.
+
+## Phase 8 — Skill engine and lifecycle — NOT IMPLEMENTED
+
+- [ ] Skill contracts, metadata, capabilities, schemas, permissions, dependencies, provenance.
+- [ ] Candidate skill creation from repeated verified patterns.
+- [ ] Unit/integration/security/recovery/reproducibility tests.
+- [ ] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
+- [ ] Version history, promotion policy, rollback, and usage analytics.
+
+## Phase 9 — Research engine — NOT IMPLEMENTED
+
+- [ ] Research objectives/plans, search adapters, sources, evidence, citations, freshness, trust.
+- [ ] Local/project search and optional isolated web adapters.
+- [ ] Evidence-backed summaries, conflict detection, and provenance-preserving storage.
+- [ ] Untrusted-content, prompt-injection, network, download, timeout, and size controls.
+
+## Phase 10 — Local API/service layer — NOT IMPLEMENTED
+
+- [ ] Local-only API with health, diagnostics, models, tasks, history, streaming, tools, memory, and configuration endpoints.
+- [ ] Validation, authentication where needed, request/rate limits, CORS, audit, and API versioning.
+- [ ] Controlled startup/shutdown, background task management, restart recovery, and llama-server independence.
+
+## Phase 11 — Local UI — NOT IMPLEMENTED
+
+- [ ] Local chat, streaming, sessions, task submission/control, progress, errors, bilingual Persian/English and RTL support.
+- [ ] Task, memory, tool/permission, and system dashboards reflecting actual state only.
+
+## Phase 12 — Advanced autonomy — NOT IMPLEMENTED
+
+- [ ] Long-running resumable tasks, queues, scheduling, deadlines, budgets, partial results, intervention.
+- [ ] Bounded adaptive replanning and multi-task coordination/isolation.
+- [ ] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause.
+
+## Phase 13 — Performance, reliability, security, and release hardening — NOT IMPLEMENTED
+
+- [ ] Benchmarks for persistence, replay, memory, execution, inference, CPU/RAM/GPU use.
+- [ ] Crash, disk, permission, corruption, disconnect, restart, backup/restore, and stress tests.
+- [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
+- [ ] Installation, upgrade, migration, rollback, offline, Windows, and reproducible release validation.
+
+## Phase 14 — Extensibility and ecosystem — NOT IMPLEMENTED
+
+- [ ] Plugin contracts/manifests/capabilities/permissions/lifecycle/isolation/rollback.
+- [ ] Developer SDK, templates, compatibility checks, and extension testing tools.
+- [ ] Optional integrations only through canonical tools and permissions.
+
+## Cross-phase requirements
+
+- [x] Unit tests and static quality gates are established.
+- [~] Disk-backed failure/recovery/security testing is established and expanding.
+- [ ] Integration and end-to-end tests for each completed subsystem.
+- [ ] Performance benchmarks and resource budgets.
+- [ ] Threat modeling and security regression suite.
+- [x] Documentation synchronization process.
+- [ ] Reports after every completed phase.
+
+## Phase completion record
+
+### Phase 1
+
+- Status: COMPLETE
+- Baseline commit: `1e63287`
+- Verified baseline: 12 tests passed before Phase 2.
+- Main limitation: no autonomous orchestration, tools, memory, verification, or recovery controller.
+
+### Phase 2
+
+- Status: COMPLETE
+- Implementation commit: `885882f`
+- Final release commit: `a17ab188dc3384600baaa809f721ba4fd7ce9a50`
+- Verified suite: 29 passed.
+- Quality: Ruff, format, dependency, lock, diff, secret, and large-file checks passed.
+- Main limitations: checkpoint/event writes are independently durable; no executor or recovery controller.
+
+### Phase 3
+
+- Status: PARTIALLY COMPLETE — core implementation tested; phase acceptance hardening remains.
+- Start state: clean remote `main` at `a17ab18`.
+- Core deliverables: verification engine, recovery controller, canonical read-only tool registry.
+- Verified suite after integration: **77 passed**.
+- Core quality gates: Ruff, format, dependency, lock, and diff checks passed.
+- Completion rule: do not mark the entire phase `[x]` until operation idempotency, crash-boundary coverage, executor integration, and stress/benchmark acceptance criteria pass.
+- Next concrete action: add operation IDs/idempotency and build the bounded Agent Core/executor around these verified boundaries.

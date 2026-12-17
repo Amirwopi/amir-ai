@@ -1,8 +1,8 @@
 # Amir AI Architecture
 
-## Phase 2 scope
+## Current scope — Phase 3 core
 
-Phase 2 adds application-owned observability, durable canonical events, task state projection, and restart-safe checkpoints. It does not yet implement planning, tools, memory retrieval, learning, or research.
+Phase 2 established application-owned observability, durable canonical events, task state projection, and restart-safe checkpoints. Phase 3 adds deterministic verification, recovery reconciliation, and a canonical audited read-only tool boundary. Planning, execution orchestration, memory retrieval, learning, and research remain future phases.
 
 ## Dependency direction
 
@@ -49,10 +49,27 @@ Failure, pause, recovery, and cancellation edges are explicitly constrained. Ter
 
 `CheckpointStore` stores one schema-validated JSON document per task using write-to-temporary-file, flush, `fsync`, and `os.replace`. A checkpoint records completed/pending steps, an active step, outputs, and recovery notes. An active non-repeatable step yields `INSPECT_INTERRUPTED`; it is never assumed successful. An active repeatable step yields `RESTART_REPEATABLE`. Checkpoint writes also emit a canonical `task.checkpoint_recorded` event.
 
-## Phase 2 limitations
+## Verification engine
+
+`app.verification.VerificationEngine` evaluates provider-independent typed rules without trusting model claims. It emits `VerificationResult` values with `PASS`, `FAIL`, `INCONCLUSIVE`, or `ERROR`, structured evidence, provenance, timing, and shared timeout/read budgets. Supported rules include file existence/content/hash, directory structure, structured JSON/TOML data, expected outputs, and injected process exit codes. Process execution is never implicit; an allowlisted `shell=False` runner must be explicitly injected.
+
+When configured with an `EventStore`, each result emits a `task.verification_recorded` event. Verification imports persistence through a package-relative boundary and does not depend on task orchestration or llama.cpp.
+
+## Recovery controller
+
+`app.recovery.RecoveryController` inspects task event history and checkpoint documents together after restart. It detects missing, orphaned, corrupt, and mismatched records, invalid histories, and interrupted statuses. Repeatable work can be classified for restart; uncertain non-repeatable work requires human reconciliation. Dry-run is read-only. Non-dry-run reconciliation records `task.recovery_attempted` events but does not silently mutate task state or execute work.
+
+## Canonical tools
+
+`app.tools.ToolContract` and `ToolCallRequest` are model-independent action contracts with typed arguments/results/errors, versions, permissions, risk metadata, limits, and audit context. `ToolRegistry` validates discovery and invocation, rejects non-read-only contracts in the Phase 3 registry, enforces timeout/output limits, and records one canonical `tool.invocation` event per call. Built-in filesystem tools operate only under explicit allowed roots and provide bounded directory listing, metadata, and UTF-8 reads. Raw results are returned to the caller but audit payloads retain only result keys and redacted arguments.
+
+## Phase 3 limitations
 
 - The event store currently uses one JSONL stream and scans it for task projection; indexing and compaction are future measured optimizations.
-- TaskRepository reconstruction is deterministic but does not yet persist a materialized task snapshot.
-- Checkpoint save and event append are durable independently, not one cross-file transaction; recovery logic must tolerate an event/checkpoint boundary and inspect both records.
+- Checkpoint save and event append are durable independently, not one cross-file transaction; recovery detects the boundary and escalates rather than auto-repairing it.
+- Operation IDs/idempotency keys and executor-level duplicate prevention are not implemented yet.
+- Recovery records decisions but does not execute them or mutate task status.
+- Filesystem path resolution has a local TOCTOU window on Windows between containment checking and open; process isolation is not claimed.
+- A timed-out third-party tool handler can remain in a daemon thread if it ignores the cooperative deadline.
 - File locking is designed for local Windows/POSIX filesystems, not network filesystems.
-- No autonomous executor exists yet, so duplicate non-repeatable tool execution is prevented by checkpoint policy/API design rather than a full execution engine.
+- No bounded planner/executor, persistent memory, learning, research, API, or UI exists yet.

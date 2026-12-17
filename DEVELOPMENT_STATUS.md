@@ -2,56 +2,71 @@
 
 ## Current phase
 
-**Phase 2 — structured observability, durable events, task state, and checkpoints complete.**
+**Phase 3 — reliable execution foundation: core verification, recovery reconciliation, and read-only tools implemented; hardening and executor integration remain.**
 
-## Baseline audit
+## Released baseline
 
-- Before Phase 2, the repository was clean on `main` at commit `1e63287`; baseline was **12 passed**, Ruff passed, format check passed, and dependency check passed.
+- Phase 1 release baseline: `1e63287`; local llama-server foundation verified with **12 passed** before Phase 2.
+- Phase 2 implementation: `885882f`; final release state: `a17ab188dc3384600baaa809f721ba4fd7ce9a50`.
+- Phase 2 suite: **29 passed**.
 - Repository uses Python 3.11 through uv, Pydantic v2, httpx, pytest, and Ruff.
 - Existing local runtime remains external at `D:\local-model\llama.cpp`; no model files were changed.
 - No SQLite, cloud LLM, 9router, or external inference fallback was introduced.
 
-## Implemented in Phase 2
+## Implemented in Phase 2 — COMPLETE
 
-- `app/observability/logging.py`: structured JSON operational logging with timestamp, severity, component, event name, task/correlation IDs, exception preservation, recursive secret redaction, context propagation, console output, and rotating file handler.
-- `app/observability/diagnostics.py`: deterministic inference diagnostic result with `ready`, `loading`, `inference_failed`, and configuration-oriented status categories; diagnostics never launch or modify llama-server.
-- `scripts/diagnostics.ps1`: read-only Windows health/model metadata command.
-- `app/persistence/jsonl.py`: schema-validated append-only JSONL records, unique event IDs, schema version, provenance, correlation/causation/task/session IDs, fsync, sidecar cross-process locking, bounded iteration, incomplete-tail recovery, complete-corruption detection, atomic backup, and validated restore.
-- `app/tasks/models.py`: typed task, task error, lifecycle states, and explicit allowed transitions.
-- `app/tasks/repository.py`: task creation, transition and plan events, event-sourced projection reconstruction, invalid-transition rejection, optimistic version checks, and compound mutation locking.
-- `app/tasks/checkpoints.py`: atomic per-task JSON checkpoints preserving pending/completed/active steps and recovery notes; interrupted non-repeatable work requires inspection, while repeatable work may restart; checkpoint events are canonical.
-- Tests in `tests/unit/`: real temporary-disk persistence, restart/replay, corruption handling, backup/restore, concurrent store instances, task transitions, stale versions, checkpoints, log redaction/context/rotation, plus all Phase 1 tests.
+- Structured JSON operational logging with context IDs, recursive secret redaction, exception preservation, console output, and rotating files.
+- Read-only local inference diagnostics and Windows diagnostics script.
+- Schema-validated append-only JSONL event records with IDs, timestamps, schema versions, correlation/causation, task/session IDs, provenance, fsync, locking, bounded iteration, tail recovery, corruption detection, backup, and restore.
+- Typed task lifecycle states, explicit transitions, event-sourced replay, optimistic concurrency, and persisted-history validation.
+- Atomic per-task checkpoints preserving active/completed/pending state and conservative interrupted-operation decisions.
+
+## Implemented in Phase 3 — TESTED, core scope
+
+- `app/verification/`: provider-independent typed verification contracts and deterministic rules for file existence, content, hashes, directory structure, injected process exit codes, JSON/TOML structure, and expected outputs.
+- Verification statuses are `PASS`, `FAIL`, `INCONCLUSIVE`, and `ERROR`; results carry evidence, provenance, timing, and bounded timeout/read budgets.
+- Verification never spawns a process unless an explicit runner is injected; subprocess execution is opt-in and allowlisted with `shell=False`.
+- Verification results can be recorded as `task.verification_recorded` canonical events with task/correlation/session context.
+- `app/recovery/`: dry-run recovery reconciliation between task event history and checkpoint documents; detects missing/orphaned/corrupt checkpoints, boundary mismatches, invalid history, and interrupted tasks.
+- Recovery distinguishes repeatable restart/resume from uncertain non-repeatable work requiring human reconciliation and records non-dry-run recovery attempts as canonical events.
+- `app/tools/`: model-independent versioned tool contracts, typed arguments/results/errors, permissions/risk metadata, registry discovery/validation, timeout/output bounds, and canonical invocation audit events.
+- Safe read-only filesystem tools for bounded directory listing, metadata, and UTF-8 file reading with explicit allowed roots, traversal checks, and symlink containment checks.
+- Phase 3 focused and integration tests use temporary disk storage and preserve the local-first architecture.
 
 ## Verification
 
-- Baseline before changes: **12 passed**.
-- Current Phase 2 suite: **29 passed**.
-- Ruff check: passed.
-- Ruff format check: passed.
-- `uv pip check`: passed for all 21 installed packages.
-- `uv run python -m compileall -q app`: passed.
-- Live llama-server behavior remains unchanged and was verified in Phase 1: server can return 503 while loading, then `/health`/`/v1/models`/real completion succeed after readiness.
+- Current integrated suite: **77 passed**.
+- `uv run ruff check .`: passed.
+- `uv run ruff format --check .`: passed.
+- `uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
+- `uv lock --check`: passed.
+- `git diff --check`: passed before release staging.
+- Phase 3 focused evidence: verification 18, recovery 14, tools 14, integration 2; all passed.
 
 ## Architectural decisions
 
-- Canonical events are separate from operational logs.
-- JSONL is canonical for event history; no SQLite primary store.
-- Task state is reconstructed from events rather than trusted mutable snapshots.
-- Checkpoints are separate atomic documents because they contain resumable execution state and must conservatively distinguish pending, completed, and interrupted work.
-- A corrupted complete record is surfaced; only an incomplete final tail is recoverable automatically.
-- No autonomous tools or planner were added before permissions and verification exist.
+- Canonical events remain separate from operational logs and are stored in JSONL, not SQLite.
+- Verification is provider-independent and does not trust model-generated success claims.
+- Recovery inspects both canonical task history and checkpoint documents and does not mutate task status automatically.
+- Read-only tools require canonical contracts and explicit filesystem roots; model tool-call syntax is not authorization.
+- Tool audit events retain metadata and redacted arguments but do not store raw tool result payloads.
+- The inference adapter remains isolated under `app/inference`; Phase 3 does not depend on a particular model.
 
 ## Known limitations and risks
 
-- Event replay currently scans one JSONL stream; measured indexing/compaction is future work.
-- Checkpoint and checkpoint-event writes are durable independently, not one cross-file transaction; recovery must inspect both.
-- File locks target local Windows/POSIX filesystems, not network shares.
-- There is no task manager/executor yet, so actual operation deduplication is represented by checkpoint policy rather than enforced in a tool runner.
-- Diagnostics currently classify any non-ready health result conservatively as loading/unavailable; richer HTTP reason mapping can be added later.
-- No user data, model files, secrets, or cloud credentials were added to the repository.
+- Checkpoint and checkpoint-event writes remain independently durable rather than one cross-file transaction; recovery detects boundary mismatches and escalates them.
+- Operation IDs/idempotency keys are not yet integrated across a future executor boundary.
+- Recovery records decisions but does not mutate task status or execute recovery; a bounded executor/recovery application layer is still needed.
+- Event replay is linear; indexing/compaction and performance benchmarks are future work.
+- No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
+- Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
+- Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
+- No planner, executor, persistent memory, learning, skills, research engine, local API, or UI is implemented.
 
 ## Next concrete actions
 
-1. Add a recovery controller that reconciles task events and checkpoints after restart.
-2. Add deterministic verification contracts.
-3. Add a read-only permissioned tool registry and audit event integration.
+1. Add operation IDs/idempotency keys and explicit event/checkpoint consistency rules.
+2. Build the Phase 4 bounded Agent Core, planner, and executor around these verified boundaries.
+3. Integrate verification evidence and tool audit outcomes into executor step completion.
+4. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
+5. Keep `TODO.md`, `reports/PROJECT_STATUS.md`, and phase reports synchronized with tested reality.

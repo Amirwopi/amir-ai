@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Phase 3 — reliable execution foundation
+
+- Added deterministic provider-independent verification contracts and rules with evidence, provenance, explicit statuses, and budgets.
+- Added canonical verification history events through the JSONL event store.
+- Added restart recovery reconciliation for task histories and checkpoints, including dry-run, boundary detection, and conservative human-review decisions.
+- Added model-independent versioned tool contracts and an audited read-only registry with typed validation, limits, and error categories.
+- Added bounded read-only filesystem tools for directory listing, metadata, and UTF-8 file reads with explicit roots and traversal/symlink containment.
+- Added 48 focused/integration Phase 3 tests; the integrated suite now contains 77 tests.
+
+Phase 3 core is implemented and tested; operation idempotency, executor integration, process-level stress, and performance hardening remain future work.
+
 ### Phase 2 — durable task foundation
 
 - Added structured operational JSON logging with context IDs, redaction, exception preservation, and rotating files.
