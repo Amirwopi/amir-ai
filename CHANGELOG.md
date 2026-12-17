@@ -46,7 +46,8 @@
 - Added durable multi-task coordination groups with pause state, concurrency budgets, and group-isolated due-job filtering without automatic execution.
 - Added a dependency-free browser UI shell with loopback-served HTML/CSS/JavaScript, RTL locale switching, typed session operations, and actual-state-only rendering.
 - Added a Windows-compatible process-isolated execution boundary with explicit success/failure/crash/timeout/cancellation outcomes and no success inference after abnormal termination.
-- Added 132 focused/integration/stress tests; the integrated suite now contains 161 tests.
+- Added the repository-grounded `amir-ai-threat-model.md` and security regressions for loopback/auth, filesystem containment, credential redaction, process crash boundaries, and transport defaults.
+- Added 137 focused/integration/stress tests; the integrated suite now contains 166 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

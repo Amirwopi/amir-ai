@@ -1,5 +1,11 @@
 # Active Context
 
+## Code Changes (2026-12-17 17:57:00)
+
+### Added Files
+- tests\unit\test_security_regressions.py
+
+
 ## Code Changes (2026-12-17 17:50:32)
 
 ### Added Files
@@ -384,7 +390,8 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, bounded stream-event projection, and a dependency-free browser shell/static assets served by loopback transport; richer browser framework integration remains.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
-- Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
+- `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
+- Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, and memory bank.
 
 ## Deliberate remaining scope
 

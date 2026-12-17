@@ -203,7 +203,7 @@ Checkbox meanings:
 - [~] Disk-backed failure/recovery/security testing is established and expanding.
 - [ ] Integration and end-to-end tests for each completed subsystem.
 - [ ] Performance benchmarks and resource budgets.
-- [ ] Threat modeling and security regression suite.
+- [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, and process crash boundaries; reverse-proxy/multi-user validation remains.
 - [x] Documentation synchronization process.
 - [ ] Reports after every completed phase.
 
