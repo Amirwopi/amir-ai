@@ -178,11 +178,11 @@ Checkbox meanings:
 - [~] Framework-independent chat/dashboard view models with bilingual Persian/English labels, RTL metadata, and actual-state-only projections; concrete browser transport/streaming/session controls remain.
 - [x] Task, memory, and research dashboard projections reflect canonical state only; tool/permission/system views remain.
 
-## Phase 12 — Advanced autonomy — NOT IMPLEMENTED
+## Phase 12 — Advanced autonomy — IN PROGRESS
 
 - [ ] Long-running resumable tasks, queues, scheduling, deadlines, budgets, partial results, intervention.
 - [ ] Bounded adaptive replanning and multi-task coordination/isolation.
-- [ ] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause.
+- [x] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause with fail-closed decisions.
 
 ## Phase 13 — Performance, reliability, security, and release hardening — NOT IMPLEMENTED
 

@@ -70,6 +70,7 @@
 - `app/research/` provides provider-neutral objectives, source/evidence/citation/run contracts, trust labels, freshness metadata, append-only JSONL storage, bounded untrusted-content controls, an explicit-root local/project search adapter, and citation-backed summaries with contradiction review.
 - `app/api/` provides a dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, and safe configuration routes with loopback policy, bearer auth, rate limits, validation, audit events, a standard-library loopback HTTP transport with explicit start/stop lifecycle, and a bounded background task manager with cooperative cancellation/shutdown. Restart recovery, streaming/tools endpoints, and remaining endpoints remain.
 - `app/ui/` provides framework-independent chat/dashboard view models and pure projections with actual-state-only semantics, Persian/English labels, and RTL metadata. Browser transport, sessions, and streaming remain.
+- `app/autonomy/` provides explicit observe/suggest/approval-required/bounded-execute levels, prohibited-action checks, escalation, approvals, and global pause. It evaluates policy only and does not execute actions.
 
 ## Next concrete actions
 

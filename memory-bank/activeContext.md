@@ -1,5 +1,14 @@
 # Active Context
 
+## Code Changes (2026-12-17 16:46:18)
+
+### Added Files
+- app\autonomy\models.py
+- app\autonomy\policy.py
+- app\autonomy\__init__.py
+- tests\unit\test_autonomy.py
+
+
 ## Code Changes (2026-12-17 16:41:34)
 
 ### Added Files
@@ -256,6 +265,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
 - `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, and safe configuration routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown; restart recovery and remaining streaming/tools endpoints remain.
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata; browser transport/session/streaming remain.
+- `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, and global pause; policy evaluation is fail-closed and has no execution capability.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope
