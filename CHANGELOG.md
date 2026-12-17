@@ -17,7 +17,8 @@
 - Added Windows multi-process JSONL writer stress coverage and a bounded replay benchmark.
 - Added canonical persistent memory contracts and JSONL-backed memory/working-memory projections with retrieval attribution, expiry, export redaction, and auditable deletion.
 - Added idempotent episodic-memory projection from completed PASS-verified task histories with source-event attribution.
-- Added 73 focused/integration/stress tests; the integrated suite now contains 102 tests.
+- Added inspection and auditable correction workflows that preserve immutable memory history.
+- Added 75 focused/integration/stress tests; the integrated suite now contains 104 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

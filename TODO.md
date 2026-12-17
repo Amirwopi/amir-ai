@@ -135,7 +135,7 @@ Checkbox meanings:
 - [x] Restart-safe bounded working memory and deterministic context compaction.
 - [x] Structured episodic memory derived idempotently from completed, PASS-verified task histories with source attribution.
 - [x] Exact and metadata retrieval with deterministic relevance scoring and attribution.
-- [x] User/session memory scoping, expiration, export redaction, and deletion; inspection/correction workflows remain.
+- [x] User/session memory scoping, expiration, export redaction, deletion, inspection, and auditable correction workflows.
 
 ## Phase 6 — Semantic and procedural memory — NOT IMPLEMENTED
 

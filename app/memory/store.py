@@ -14,6 +14,7 @@ from .models import (
     MemoryEvent,
     MemoryExport,
     MemoryHit,
+    MemoryInspection,
     MemoryKind,
     MemoryProvenance,
     MemoryQuery,
@@ -36,6 +37,18 @@ class MemoryStore:
 
     def events(self) -> list[MemoryEvent]:
         return self._records.list_records()
+
+    def inspect(self, memory_id: str) -> MemoryInspection:
+        history = tuple(event for event in self.events() if event.memory_id == memory_id)
+        if not history:
+            raise KeyError(f"unknown memory ID: {memory_id}")
+        current = self.current(include_expired=True).get(memory_id)
+        return MemoryInspection(
+            memory_id=memory_id,
+            current=current,
+            history=history,
+            deleted=current is None,
+        )
 
     def upsert(
         self,
@@ -69,6 +82,34 @@ class MemoryStore:
                 causation_id=causation_id,
                 created_at=created_at or datetime.now(UTC),
             )
+        )
+
+    def correct(
+        self,
+        memory_id: str,
+        *,
+        provenance: MemoryProvenance,
+        content: str | None = None,
+        metadata: Mapping[str, Any] | None = None,
+        confidence: float | None = None,
+        privacy: PrivacyClass | None = None,
+        expires_at: datetime | None = None,
+    ) -> MemoryEvent:
+        current = self.current(include_expired=True).get(memory_id)
+        if current is None:
+            raise KeyError(f"unknown memory ID: {memory_id}")
+        return self.upsert(
+            content if content is not None else current.content,
+            kind=current.kind,
+            provenance=provenance,
+            memory_id=memory_id,
+            metadata=current.metadata if metadata is None else metadata,
+            confidence=current.confidence if confidence is None else confidence,
+            privacy=current.privacy if privacy is None else privacy,
+            user_id=current.user_id,
+            session_id=current.session_id,
+            expires_at=expires_at if expires_at is not None else current.expires_at,
+            causation_id=current.record_id,
         )
 
     def delete(

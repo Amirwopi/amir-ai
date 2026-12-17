@@ -88,3 +88,12 @@ class MemoryExport(BaseModel):
     exported_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     records: list[MemoryEvent] = Field(default_factory=list)
     redacted_sensitive: int = 0
+
+
+class MemoryInspection(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    memory_id: str
+    current: MemoryEvent | None = None
+    history: tuple[MemoryEvent, ...] = ()
+    deleted: bool = False

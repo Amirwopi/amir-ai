@@ -56,7 +56,7 @@ The current integrated suite contains **100 passing tests**. Multi-process JSONL
 
 - Recovery still reports decisions by default; Agent Core applies only the verified repeatable/pending path and returns a reconciliation-required result for uncertain work.
 - Tool timeout enforcement uses a daemon thread and cooperative handler deadline; process isolation is future hardening.
-- Memory foundation is implemented for canonical records, exact/metadata retrieval, bounded working memory, expiration, export redaction, tombstone deletion, and idempotent episodic projection from completed PASS-verified task histories; semantic/procedural consolidation remains.
+- Memory foundation is implemented for canonical records, exact/metadata retrieval, bounded working memory, expiration, export redaction, tombstone deletion, inspection/correction history, and idempotent episodic projection from completed PASS-verified task histories; semantic/procedural consolidation remains.
 
 ## Missing subsystems
 
