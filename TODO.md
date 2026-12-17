@@ -133,7 +133,7 @@ Checkbox meanings:
 
 - [x] Unified canonical memory interface, schemas, provenance, confidence, retention, privacy, and append-only deletion events.
 - [x] Restart-safe bounded working memory and deterministic context compaction.
-- [ ] Structured episodic memory derived from verified task histories.
+- [x] Structured episodic memory derived idempotently from completed, PASS-verified task histories with source attribution.
 - [x] Exact and metadata retrieval with deterministic relevance scoring and attribution.
 - [x] User/session memory scoping, expiration, export redaction, and deletion; inspection/correction workflows remain.
 

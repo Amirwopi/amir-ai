@@ -51,6 +51,7 @@ class MemoryStore:
         session_id: str | None = None,
         expires_at: datetime | None = None,
         causation_id: str | None = None,
+        created_at: datetime | None = None,
     ) -> MemoryEvent:
         return self.append(
             MemoryEvent(
@@ -66,6 +67,7 @@ class MemoryStore:
                 session_id=session_id,
                 expires_at=expires_at,
                 causation_id=causation_id,
+                created_at=created_at or datetime.now(UTC),
             )
         )
 

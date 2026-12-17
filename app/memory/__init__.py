@@ -1,5 +1,6 @@
 """Canonical persistent memory interfaces."""
 
+from .episodic import EpisodicMemoryBuilder
 from .models import (
     MemoryAction,
     MemoryEvent,
@@ -13,6 +14,7 @@ from .models import (
 from .store import MemoryStore, WorkingMemory
 
 __all__ = [
+    "EpisodicMemoryBuilder",
     "MemoryAction",
     "MemoryEvent",
     "MemoryExport",

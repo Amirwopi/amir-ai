@@ -53,6 +53,7 @@ The implementation is local-first and model-independent. An explicit application
 - Checkpoint and event writes remain separate durable operations. Recovery detects boundary mismatch rather than providing a cross-file transaction.
 - Multi-process JSONL writer stress and a bounded replay benchmark are verified. Crash injection at every write boundary, disk-failure simulation, cross-process lease stress, and large-history performance tests remain outstanding.
 - The current executor covers explicit registered read-only tool plans; write, network, destructive, and external-side-effect tools remain unavailable by policy.
+- Persistent memory is now available in `app/memory/`; episodic derivation is separately documented as a Phase 5 capability.
 
 ## Status
 
