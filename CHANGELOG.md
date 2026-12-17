@@ -44,7 +44,8 @@
 - Added typed UI transport/session routes and bounded stream-event projection without fabricated state.
 - Added deterministic bounded autonomy scheduling with timezone-aware `not_before`/deadline metadata and persisted expiry transitions.
 - Added durable multi-task coordination groups with pause state, concurrency budgets, and group-isolated due-job filtering without automatic execution.
-- Added 128 focused/integration/stress tests; the integrated suite now contains 157 tests.
+- Added a dependency-free browser UI shell with loopback-served HTML/CSS/JavaScript, RTL locale switching, typed session operations, and actual-state-only rendering.
+- Added 129 focused/integration/stress tests; the integrated suite now contains 158 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

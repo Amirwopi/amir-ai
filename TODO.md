@@ -175,7 +175,7 @@ Checkbox meanings:
 
 ## Phase 11 — Local UI — IN PROGRESS
 
-- [~] Framework-independent chat/dashboard view models, durable local session events, and typed UI transport/session routes with bilingual Persian/English labels, RTL metadata, actual-state-only projections, task association, archive, privacy filtering, and bounded stream-event projection; browser framework integration remains.
+- [~] Framework-independent chat/dashboard view models, durable local session events, typed UI transport/session routes, and dependency-free browser shell/static assets with bilingual Persian/English labels, RTL metadata, actual-state-only projections, task association, archive, privacy filtering, and bounded stream-event projection; richer framework integration remains.
 - [x] Task, memory, and research dashboard projections reflect canonical state only; tool/permission/system views remain.
 
 ## Phase 12 — Advanced autonomy — IN PROGRESS

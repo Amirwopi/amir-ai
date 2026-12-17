@@ -9,6 +9,9 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
+from app.ui import UiRequest, UiTransport
+from app.ui.browser import BROWSER_CSS, BROWSER_HTML, BROWSER_JS
+
 from .models import ApiConfig, ApiRequest
 from .service import LocalApiService
 
@@ -23,8 +26,14 @@ async def _collect_stream(service: LocalApiService, request: ApiRequest) -> list
 class ApiLifecycle:
     """Explicit start/stop wrapper for the local loopback transport."""
 
-    def __init__(self, service: LocalApiService, config: ApiConfig | None = None) -> None:
+    def __init__(
+        self,
+        service: LocalApiService,
+        config: ApiConfig | None = None,
+        ui: UiTransport | None = None,
+    ) -> None:
         self.service = service
+        self.ui = ui
         self.config = config or service.config
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -44,12 +53,16 @@ class ApiLifecycle:
         if self._server is not None:
             raise RuntimeError("API lifecycle is already started")
         service = self.service
+        ui = self.ui
         config = self.config
 
         class Handler(BaseHTTPRequestHandler):
             server_version = "AmirAI/0.1"
 
             def do_POST(self) -> None:  # noqa: N802 - stdlib handler API
+                if self.path == "/v1/ui":
+                    self._ui()
+                    return
                 if self.path == "/v1/stream":
                     self._stream()
                     return
@@ -76,6 +89,42 @@ class ApiLifecycle:
                     return
                 response = service.handle(request)
                 self._respond(response.status_code, response.model_dump(mode="json"))
+
+            def _ui(self) -> None:
+                if ui is None:
+                    self._respond(HTTPStatus.NOT_FOUND, {"error": "ui_not_configured"})
+                    return
+                length = self.headers.get("Content-Length")
+                try:
+                    size = int(length or "-1")
+                except ValueError:
+                    size = -1
+                if size < 0 or size > 1_000_000:
+                    self._respond(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "request_too_large"}
+                    )
+                    return
+                try:
+                    request = UiRequest.model_validate(json.loads(self.rfile.read(size)))
+                    response = ui.handle(request)
+                except (json.JSONDecodeError, ValueError, TypeError, KeyError) as exc:
+                    self._respond(
+                        HTTPStatus.BAD_REQUEST, {"error": "invalid_ui_request", "message": str(exc)}
+                    )
+                    return
+                self._respond(HTTPStatus.OK, response.model_dump(mode="json"))
+
+            def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
+                if self.path == "/":
+                    self._respond_text(HTTPStatus.OK, "text/html; charset=utf-8", BROWSER_HTML)
+                elif self.path == "/app.css":
+                    self._respond_text(HTTPStatus.OK, "text/css; charset=utf-8", BROWSER_CSS)
+                elif self.path == "/app.js":
+                    self._respond_text(HTTPStatus.OK, "text/javascript; charset=utf-8", BROWSER_JS)
+                elif self.path == "/healthz":
+                    self._respond(HTTPStatus.OK, {"status": "ok", "service": "amir-ai"})
+                else:
+                    self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
             def _stream(self) -> None:
                 length = self.headers.get("Content-Length")
@@ -114,14 +163,16 @@ class ApiLifecycle:
                 self.end_headers()
                 self.wfile.write(encoded)
 
-            def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
-                if self.path == "/healthz":
-                    self._respond(HTTPStatus.OK, {"status": "ok", "service": "amir-ai"})
-                else:
-                    self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
-
             def log_message(self, format: str, *args: Any) -> None:
                 return
+
+            def _respond_text(self, status: int, content_type: str, body: str) -> None:
+                encoded = body.encode("utf-8")
+                self.send_response(int(status))
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
 
             def _respond(self, status: int, body: dict[str, Any]) -> None:
                 encoded = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode(
