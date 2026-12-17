@@ -20,8 +20,8 @@ def _append_events(path_text: str, worker: int, count: int) -> None:
 
 def test_multiple_processes_append_complete_canonical_records(tmp_path: Path):
     path = tmp_path / "events.jsonl"
-    workers = 3
-    records_per_worker = 8
+    workers = 4
+    records_per_worker = 16
     processes = [
         multiprocessing.Process(
             target=_append_events,

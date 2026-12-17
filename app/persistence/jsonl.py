@@ -134,6 +134,35 @@ class JsonlRecordStore(Generic[_RECORD]):
     def list_records(self) -> list[_RECORD]:
         return list(self.iter_records())
 
+    def stats(self) -> StoreStats:
+        """Return a bounded health snapshot without repairing or mutating the store."""
+        if not self.path.exists():
+            return StoreStats()
+        records = 0
+        corrupt_records = 0
+        truncated_tail = False
+        with self.path.open("r", encoding="utf-8") as stream:
+            while True:
+                line = stream.readline()
+                if not line:
+                    break
+                if not line.strip():
+                    continue
+                try:
+                    self.model.model_validate(json.loads(line))
+                except (json.JSONDecodeError, ValidationError, TypeError, ValueError):
+                    if not line.endswith("\\n"):
+                        truncated_tail = True
+                        break
+                    corrupt_records += 1
+                else:
+                    records += 1
+        return StoreStats(
+            records=records,
+            corrupt_records=corrupt_records,
+            truncated_tail=truncated_tail,
+        )
+
     def _recover_incomplete_tail(self) -> None:
         if not self.path.exists() or self.path.stat().st_size == 0:
             return
