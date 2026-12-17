@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import threading
 from http import HTTPStatus
@@ -10,6 +11,13 @@ from typing import Any
 
 from .models import ApiConfig, ApiRequest
 from .service import LocalApiService
+
+
+async def _collect_stream(service: LocalApiService, request: ApiRequest) -> list[Any]:
+    chunks = []
+    async for chunk in service.stream(request):
+        chunks.append(chunk)
+    return chunks
 
 
 class ApiLifecycle:
@@ -42,6 +50,9 @@ class ApiLifecycle:
             server_version = "AmirAI/0.1"
 
             def do_POST(self) -> None:  # noqa: N802 - stdlib handler API
+                if self.path == "/v1/stream":
+                    self._stream()
+                    return
                 if self.path != "/v1/dispatch":
                     self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
                     return
@@ -65,6 +76,43 @@ class ApiLifecycle:
                     return
                 response = service.handle(request)
                 self._respond(response.status_code, response.model_dump(mode="json"))
+
+            def _stream(self) -> None:
+                length = self.headers.get("Content-Length")
+                try:
+                    size = int(length or "-1")
+                except ValueError:
+                    size = -1
+                if size < 0 or size > 1_000_000:
+                    self._respond(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "request_too_large"}
+                    )
+                    return
+                try:
+                    request = ApiRequest.model_validate(json.loads(self.rfile.read(size)))
+                    if request.route != "chat.stream":
+                        raise ValueError("stream endpoint requires chat.stream route")
+                except (json.JSONDecodeError, ValueError, TypeError) as exc:
+                    self._respond(
+                        HTTPStatus.BAD_REQUEST, {"error": "invalid_json", "message": str(exc)}
+                    )
+                    return
+                try:
+                    chunks = asyncio.run(_collect_stream(service, request))
+                except Exception as exc:
+                    status = getattr(exc, "status_code", HTTPStatus.INTERNAL_SERVER_ERROR)
+                    self._respond(int(status), {"error": type(exc).__name__, "message": str(exc)})
+                    return
+                encoded = b"".join(
+                    json.dumps(chunk.model_dump(mode="json"), separators=(",", ":")).encode("utf-8")
+                    + b"\n"
+                    for chunk in chunks
+                )
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/x-ndjson")
+                self.send_header("Content-Length", str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
 
             def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
                 if self.path == "/healthz":

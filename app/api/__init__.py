@@ -5,12 +5,15 @@ from .models import (
     ApiConfig,
     ApiRequest,
     ApiResponse,
+    ApiStreamChunk,
+    ChatStreamRequest,
     MemoryQueryRequest,
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
 )
 from .service import ApiError, LocalApiService, RequestRateLimiter
+from .streaming import StreamCancelled, StreamLimitError, bounded_stream
 from .transport import ApiLifecycle
 
 __all__ = [
@@ -20,12 +23,17 @@ __all__ = [
     "BackgroundTaskManager",
     "ApiRequest",
     "ApiResponse",
+    "ApiStreamChunk",
     "ApiLifecycle",
+    "ChatStreamRequest",
     "JobStatus",
     "LocalApiService",
     "MemoryQueryRequest",
     "ResearchObjectiveRequest",
     "RequestRateLimiter",
+    "StreamCancelled",
+    "StreamLimitError",
+    "bounded_stream",
     "TaskCreateRequest",
     "TaskGetRequest",
 ]

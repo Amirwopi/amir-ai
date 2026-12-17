@@ -9,6 +9,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.inference import ChatMessage
+
 
 class ApiConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -73,6 +75,24 @@ class ResearchObjectiveRequest(BaseModel):
     max_content_bytes: int = Field(default=1_000_000, ge=1_024, le=50_000_000)
 
 
+class ChatStreamRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    messages: tuple[ChatMessage, ...] = Field(min_length=1, max_length=100)
+    max_chunks: int = Field(default=256, ge=1, le=10_000)
+    max_bytes: int = Field(default=1_000_000, ge=1, le=10_000_000)
+
+
+class ApiStreamChunk(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    request_id: str
+    sequence: int = Field(ge=0)
+    text: str = ""
+    done: bool = False
+    error: str | None = None
+
+
 class ApiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -87,6 +107,7 @@ class ApiRequest(BaseModel):
         "diagnostics",
         "models",
         "configuration",
+        "chat.stream",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)

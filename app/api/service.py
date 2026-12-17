@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from app.config import Settings
@@ -18,11 +18,13 @@ from .models import (
     ApiConfig,
     ApiRequest,
     ApiResponse,
+    ChatStreamRequest,
     MemoryQueryRequest,
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
 )
+from .streaming import bounded_stream
 
 
 class ApiError(RuntimeError):
@@ -66,6 +68,7 @@ class LocalApiService:
         settings: Settings | None = None,
         diagnostics_provider: Callable[[], dict[str, Any]] | None = None,
         models_provider: Callable[[], list[dict[str, Any]]] | None = None,
+        stream_provider: Any | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -75,6 +78,7 @@ class LocalApiService:
         self.settings = settings or Settings()
         self.diagnostics_provider = diagnostics_provider
         self.models_provider = models_provider
+        self.stream_provider = stream_provider
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -190,6 +194,46 @@ class LocalApiService:
         if self.models_provider is None:
             return []
         return self.models_provider()
+
+    async def stream(self, request: ApiRequest) -> AsyncIterator[Any]:
+        """Stream a validated request through the injected provider."""
+        self._authorize(request)
+        if not self.limiter.allow(request.client_id):
+            raise ApiError(429, "rate_limited", "request rate limit exceeded")
+        if self.stream_provider is None:
+            raise ApiError(503, "streaming_unavailable", "stream provider is not configured")
+        stream_request = ChatStreamRequest.model_validate(request.payload)
+        self.events.append_event(
+            event_type="api.stream.started",
+            provenance="local_api",
+            payload={"request_id": request.request_id, "client_id": request.client_id},
+        )
+        try:
+            async for chunk in bounded_stream(
+                self.stream_provider,
+                stream_request.messages,
+                request_id=request.request_id,
+                max_chunks=stream_request.max_chunks,
+                max_bytes=stream_request.max_bytes,
+            ):
+                yield chunk
+        except Exception as exc:
+            self.events.append_event(
+                event_type="api.stream.failed",
+                provenance="local_api",
+                payload={
+                    "request_id": request.request_id,
+                    "client_id": request.client_id,
+                    "error": type(exc).__name__,
+                },
+            )
+            raise
+        else:
+            self.events.append_event(
+                event_type="api.stream.completed",
+                provenance="local_api",
+                payload={"request_id": request.request_id, "client_id": request.client_id},
+            )
 
     def _configuration(self, payload: dict[str, Any]) -> dict[str, Any]:
         if payload:

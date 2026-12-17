@@ -169,7 +169,7 @@ Checkbox meanings:
 
 ## Phase 10 — Local API/service layer — IN PROGRESS
 
-- [~] Dependency-free local API service boundary with health, tasks/history, memory, research objective, diagnostics, models, and safe configuration endpoints; streaming/tools/remaining transport features remain.
+- [~] Dependency-free local API service boundary with health, tasks/history, memory, research objective, diagnostics, models, safe configuration, and bounded streaming endpoints; tools/remaining transport features remain.
 - [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
 - [~] Controlled loopback HTTP startup/shutdown transport and bounded background task management with explicit lifecycle/audit; restart recovery remains.
 

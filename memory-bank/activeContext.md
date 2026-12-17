@@ -1,5 +1,18 @@
 # Active Context
 
+## Code Changes (2026-12-17 17:05:44)
+
+### Added Files
+- app\api\streaming.py
+- tests\unit\test_api_streaming.py
+
+### Modified Files
+- app\api\models.py
+- app\api\service.py
+- app\api\transport.py
+- app\api\__init__.py
+
+
 ## Code Changes (2026-12-17 16:54:30)
 
 ### Added Files
@@ -283,7 +296,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/learning/`: append-only outcome evidence, explicit feedback, deterministic aggregate metrics, and regression reports; no automatic model-weight or execution-policy changes.
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
-- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, and safe configuration routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown; restart recovery and remaining streaming/tools endpoints remain.
+- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, and bounded streaming routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown; restart recovery and tools endpoints remain.
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata; browser transport/session/streaming remain.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation and recovery are fail-closed with no inferred success or automatic proposal execution.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
