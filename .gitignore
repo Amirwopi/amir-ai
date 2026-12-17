@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+*.log
+.DS_Store
+
+# Local model and runtime data; never commit personal data or model weights.
+models/
+data/
+artifacts/
