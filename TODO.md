@@ -155,7 +155,7 @@ Checkbox meanings:
 ## Phase 8 — Skill engine and lifecycle — IN PROGRESS
 
 - [x] Skill contracts, metadata, capabilities, permissions, dependencies, provenance, and test references.
-- [ ] Candidate skill creation from repeated verified patterns.
+- [x] Candidate skill creation from repeated successful, source-verified patterns; candidates remain DRAFT and require explicit review.
 - [x] Unit/restart/lifecycle/rollback regression tests for the implemented scope.
 - [x] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
 - [x] Version history, guarded promotion policy, and rollback; usage analytics remain.

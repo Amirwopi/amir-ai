@@ -66,7 +66,7 @@
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
 - Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, a replaceable local embedding boundary with rebuildable semantic indexing, versioned procedural memory with guarded activation, and explicit conflict review without automatic resolution.
 - `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, and regression reports; it does not modify model weights or execution policy automatically.
-- `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, and guarded rollback. Candidate generation, usage analytics, research engine, local API, and UI remain.
+- `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, and conservative idempotent DRAFT candidate generation from repeated verified learning patterns. Usage analytics, research engine, local API, and UI remain.
 
 ## Next concrete actions
 
