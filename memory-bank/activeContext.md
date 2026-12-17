@@ -1,5 +1,11 @@
 # Active Context
 
+## Code Changes (2026-12-17 18:51:19)
+
+### Added Files
+- tests\unit\test_permission_disconnect.py
+
+
 ## Code Changes (2026-12-17 18:46:59)
 
 ### Added Files
@@ -476,6 +482,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, bounded stream-event projection, and a dependency-free browser shell/static assets served by loopback transport; richer browser framework integration remains.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
+- `tests/unit/test_permission_disconnect.py`: typed filesystem `permission_denied` mapping and provider disconnect/timeout regressions prove those failures remain explicit non-success outcomes after retry handling.
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
 - `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; `validate_jsonl_migration` validates typed source records, duplicate IDs, source/destination aliasing, and destination overwrite safety without writing migration output.
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, and expanded multiprocess append stress tests.

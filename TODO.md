@@ -187,7 +187,7 @@ Checkbox meanings:
 ## Phase 13 — Performance, reliability, security, and release hardening — IN PROGRESS
 
 - [~] Dependency-free bounded benchmark/resource-budget suite covers persistence append/replay, memory query, and isolated process execution with elapsed-time and peak-allocation reports. `benchmarks/inference_profile.py` now reports injected inference latency/throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU metrics; live provider and hardware-specific profiling remain.
-- [~] JSONL crash-tail, corruption, restart, backup/restore, health-statistics, and multiprocess append stress coverage is implemented; broader permission, disconnect, and system-level backup/restore testing remains.
+- [~] JSONL crash-tail, corruption, restart, backup/restore, health-statistics, and multiprocess append stress coverage is implemented; typed filesystem permission and inference disconnect/timeout regression coverage is now included, while system-level permission and backup/restore testing remains.
 - [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
 - [~] Deterministic report-only release preflight validates required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/rollback and full offline install matrix remain. JSONL migration validation rejects corrupt/duplicate records, source aliasing, and destination overwrite without writing.
 
@@ -203,7 +203,7 @@ Checkbox meanings:
 - [~] Disk-backed failure/recovery/security testing is established and expanding, including crash-tail repair, validated restore, health statistics, and multiprocess append stress coverage.
 - [~] Deterministic loopback end-to-end coverage now exercises HTTP authorization, typed task creation/history, durable restart reconstruction, and malformed-request failure; broader subsystem matrix remains.
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with injected inference/host profiling and explicit unavailable metrics; broader live-provider and hardware budgets remain.
-- [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, and process crash boundaries; reverse-proxy/multi-user validation remains.
+- [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, process crash boundaries, typed permission errors, and provider disconnect/timeout behavior; reverse-proxy/multi-user validation remains.
 - [x] Documentation synchronization process.
 - [ ] Reports after every completed phase.
 

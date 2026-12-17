@@ -56,7 +56,8 @@
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
 - Extended report-only release validation with offline dependency coverage and safe JSONL migration validation for corrupt/duplicate records, source aliasing, and destination overwrite protection.
 - Added dependency-free injected inference/host-resource profiling for latency, throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU telemetry.
-- Added 162 focused/integration/stress/e2e tests; the integrated suite now contains 191 tests.
+- Added permission and disconnect regressions proving filesystem permission errors and inference provider timeouts/disconnects remain typed, explicit, and fail-closed.
+- Added 165 focused/integration/stress/e2e tests; the integrated suite now contains 194 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
