@@ -1,5 +1,6 @@
 """Application-owned plugin manifest and lifecycle contracts."""
 
+from .integration import PluginIntegrationPolicy, PluginIntegrationStatus, PluginToolGrant
 from .models import (
     PluginInspection,
     PluginIsolation,
@@ -19,6 +20,9 @@ from .sdk import (
 from .store import PluginStore
 
 __all__ = [
+    "PluginIntegrationPolicy",
+    "PluginIntegrationStatus",
+    "PluginToolGrant",
     "PluginInspection",
     "PluginIsolation",
     "PluginPermission",

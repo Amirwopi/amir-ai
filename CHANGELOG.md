@@ -50,7 +50,8 @@
 - Added deterministic report-only release preflight validation for required artifacts, lock consistency, tracked secret-like assignments, clean-tree state, and optional remote synchronization.
 - Added declarative plugin manifests and an append-only lifecycle store with capability/permission declarations, explicit isolation, approval gates, and rollback without executing plugin code.
 - Added a developer-facing plugin SDK template, host compatibility reports, and a non-executing extension test harness.
-- Added 146 focused/integration/stress tests; the integrated suite now contains 175 tests.
+- Added canonical plugin integration authorization that grants only compatible active manifests access to declared canonical tool permissions and preserves explicit approval gates.
+- Added 149 focused/integration/stress tests; the integrated suite now contains 178 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
