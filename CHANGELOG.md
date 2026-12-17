@@ -57,7 +57,8 @@
 - Extended report-only release validation with offline dependency coverage and safe JSONL migration validation for corrupt/duplicate records, source aliasing, and destination overwrite protection.
 - Added dependency-free injected inference/host-resource profiling for latency, throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU telemetry.
 - Added permission and disconnect regressions proving filesystem permission errors and inference provider timeouts/disconnects remain typed, explicit, and fail-closed.
-- Added 165 focused/integration/stress/e2e tests; the integrated suite now contains 194 tests.
+- Added explicit API deployment exposure validation for local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
+- Added 169 focused/integration/stress/e2e tests; the integrated suite now contains 198 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

@@ -1,6 +1,7 @@
 """Local API application service contracts."""
 
 from .background import BackgroundJob, BackgroundTaskManager, JobStatus
+from .exposure import ExposureFinding, ExposureReport, ExposureSeverity, validate_api_exposure
 from .models import (
     ApiConfig,
     ApiRequest,
@@ -21,6 +22,10 @@ from .transport import ApiLifecycle
 
 __all__ = [
     "ApiConfig",
+    "ExposureFinding",
+    "ExposureReport",
+    "ExposureSeverity",
+    "validate_api_exposure",
     "ApiError",
     "BackgroundJob",
     "BackgroundTaskManager",
