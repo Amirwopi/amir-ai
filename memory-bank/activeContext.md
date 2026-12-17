@@ -1,5 +1,14 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:24:08)
+
+### Modified Files
+- app\agent\contracts.py
+- app\agent\core.py
+- app\tasks\models.py
+- tests\unit\test_agent_planning.py
+
+
 ## Code Changes (2026-12-17 15:15:58)
 
 ### Added Files
@@ -32,7 +41,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 
 - Repository: `D:\amirwopi-ai`, branch `main`.
 - Previous verified remote baseline: `11697d3c740332f9c2dcab7f4f7e95100b66f251`.
-- Full suite: **85 passed**, 0 failed, 0 skipped.
+- Latest full suite: **94 passed**, 0 failed, 0 skipped.
 - Ruff check, format check, dependency check, lock check, and `git diff --check` pass.
 - No cloud inference, model files, secrets, SQLite primary event store, or arbitrary shell tool was added.
 
@@ -46,11 +55,14 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
   - typed plans, steps, budgets, errors, and results;
   - fail-closed DAG/tool/policy validation;
   - checkpointed read-only tool execution;
-  - deterministic verification integration;
+  - deterministic step/final verification integration;
+  - approval gating and persisted budget usage;
+  - checkpoint-backed ownership leases;
   - cooperative cancellation/pause and resume;
+  - clarification continuation and validated provider-driven execution;
   - restart replay prevention from durable event/checkpoint history.
-- Disk-backed restart/idempotency regression coverage.
-- Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, and `reports/PHASE_4_REPORT.md`.
+- Disk-backed restart/idempotency and ownership regression coverage.
+- Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope
 

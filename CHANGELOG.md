@@ -13,9 +13,10 @@
 - Added bounded explicit-plan Agent Core, planner/policy validation, checkpointed executor, verification integration, cancellation, and disk-backed restart resume.
 - Added capability-gated intent analysis and structured JSON provider-plan validation that fails closed before tool execution.
 - Added approval gating, final verification, persisted checkpoint budget usage, and checkpoint-backed ownership lease enforcement.
-- Added 63 focused/integration execution tests; the integrated suite now contains 92 tests.
+- Added clarification continuation state/events and validated provider-driven end-to-end execution.
+- Added 65 focused/integration execution tests; the integrated suite now contains 94 tests.
 
-Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Clarification continuation, process-level stress, and performance hardening remain future work.
+Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-level stress, cross-process lease coordination, and performance hardening remain future work.
 
 ### Phase 2 — durable task foundation
 

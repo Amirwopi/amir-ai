@@ -206,6 +206,7 @@ class AgentRunResult(BaseModel):
     final_verification_results: list[VerificationResult] = Field(default_factory=list)
     budget_usage: BudgetUsage = Field(default_factory=BudgetUsage)
     error: AgentError | None = None
+    clarification: IntentAnalysisResult | None = None
     checkpoint_id: str | None = None
     reconciliation_required: bool = False
 

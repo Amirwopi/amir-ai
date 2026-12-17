@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class TaskStatus(StrEnum):
     CREATED = "created"
     ANALYZING = "analyzing"
+    AWAITING_CLARIFICATION = "awaiting_clarification"
     PLANNING = "planning"
     AWAITING_APPROVAL = "awaiting_approval"
     READY = "ready"
@@ -69,7 +70,15 @@ class Task(BaseModel):
 
 ALLOWED_TRANSITIONS: dict[TaskStatus, frozenset[TaskStatus]] = {
     TaskStatus.CREATED: frozenset({TaskStatus.ANALYZING, TaskStatus.FAILED, TaskStatus.CANCELLED}),
-    TaskStatus.ANALYZING: frozenset({TaskStatus.PLANNING, TaskStatus.FAILED, TaskStatus.CANCELLED}),
+    TaskStatus.ANALYZING: frozenset(
+        {
+            TaskStatus.AWAITING_CLARIFICATION,
+            TaskStatus.PLANNING,
+            TaskStatus.FAILED,
+            TaskStatus.CANCELLED,
+        }
+    ),
+    TaskStatus.AWAITING_CLARIFICATION: frozenset({TaskStatus.ANALYZING, TaskStatus.CANCELLED}),
     TaskStatus.PLANNING: frozenset(
         {TaskStatus.AWAITING_APPROVAL, TaskStatus.READY, TaskStatus.FAILED, TaskStatus.CANCELLED}
     ),

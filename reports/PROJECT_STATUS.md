@@ -35,9 +35,9 @@ Implemented and integrated:
 
 The current integrated suite contains **85 passing tests**. Multi-process stress, replay benchmarks, process-level timeout isolation, and broader planner/provider integration remain.
 
-### Phase 4 — BOUNDED EXECUTION + FAIL-CLOSED PROVIDER PREPARATION VERIFIED
+### Phase 4 — BOUNDED PROVIDER-DRIVEN EXECUTION SLICE VERIFIED
 
-`app/agent/` now provides typed contracts, plan/DAG and policy validation, bounded budgets, explicit task submission, cooperative cancellation/pause, approval gating, checkpointed execution, step/final verification, persisted budget usage, verification/tool integration, operation identity, disk-backed restart replay prevention, and a provider capability/structured-JSON preparation path. Model output remains unable to authorize actions directly; checkpoint-backed ownership leases now block active competing executors, while clarification continuation and provider-driven end-to-end execution remain.
+`app/agent/` now provides typed contracts, plan/DAG and policy validation, bounded budgets, explicit task submission, cooperative cancellation/pause, approval gating, checkpointed execution, step/final verification, persisted budget usage, checkpoint-backed ownership leases, verification/tool integration, operation identity, disk-backed restart replay prevention, capability-gated structured-JSON preparation, clarification continuation, and validated provider-driven execution. Model output remains unable to authorize actions directly; deeper timeout isolation and cross-process lease coordination remain.
 
 ## Implemented capabilities
 

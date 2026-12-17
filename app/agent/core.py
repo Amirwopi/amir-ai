@@ -20,6 +20,7 @@ from .contracts import (
     AgentPreparationResult,
     AgentRunResult,
     ExecutionPlan,
+    IntentAnalysisResult,
 )
 from .control import ControlToken, OwnershipLease
 from .executor import BoundedExecutor
@@ -90,6 +91,27 @@ class AgentCore:
         """
 
         task = self.repository.get(task_id)
+        if task.status is TaskStatus.CREATED:
+            task = self.repository.transition(
+                task_id, TaskStatus.ANALYZING, expected_version=task.version
+            )
+        elif task.status is TaskStatus.AWAITING_CLARIFICATION:
+            if not clarification_answers:
+                return AgentPreparationResult(
+                    task_id=task_id,
+                    analysis=IntentAnalysisResult(
+                        supported=False,
+                        objective=task.user_objective,
+                        requires_clarification=True,
+                        error=AgentError(
+                            code=AgentErrorCode.CLARIFICATION_REQUIRED,
+                            message="clarification answers are required",
+                        ),
+                    ),
+                )
+            task = self.repository.transition(
+                task_id, TaskStatus.ANALYZING, expected_version=task.version
+            )
         analysis = await self.analyzer.analyze(
             task,
             provider=provider,
@@ -97,6 +119,22 @@ class AgentCore:
             clarification_answers=clarification_answers,
         )
         if not analysis.supported or analysis.requires_clarification:
+            if analysis.requires_clarification:
+                current = self.repository.get(task_id)
+                if current.status is TaskStatus.ANALYZING:
+                    self.repository.transition(
+                        task_id,
+                        TaskStatus.AWAITING_CLARIFICATION,
+                        expected_version=current.version,
+                    )
+                self.events.append_event(
+                    event_type="task.clarification_requested",
+                    task_id=task_id,
+                    payload={
+                        "questions": analysis.clarification_questions,
+                        "objective": analysis.objective,
+                    },
+                )
             return AgentPreparationResult(task_id=task_id, analysis=analysis)
         planning = await self.planner.plan_from_provider(
             task_id,
@@ -106,6 +144,61 @@ class AgentCore:
             budgets=self.budgets,
         )
         return AgentPreparationResult(task_id=task_id, analysis=analysis, planning=planning)
+
+    async def run_prepared(
+        self,
+        task_id: str,
+        *,
+        provider: ModelProvider,
+        clarification_answers: Mapping[str, str] | None = None,
+        approval_granted: bool = False,
+    ) -> AgentRunResult:
+        preparation = await self.prepare(
+            task_id,
+            provider=provider,
+            clarification_answers=clarification_answers,
+        )
+        if preparation.analysis.requires_clarification or not preparation.analysis.supported:
+            task = self.repository.get(task_id)
+            return AgentRunResult(
+                task_id=task_id,
+                status=task.status,
+                succeeded=False,
+                error=preparation.analysis.error
+                or AgentError(
+                    code=AgentErrorCode.CLARIFICATION_REQUIRED,
+                    message="task preparation did not produce an executable plan",
+                ),
+                clarification=preparation.analysis,
+            )
+        if preparation.planning is None or not preparation.planning.succeeded:
+            task = self.repository.get(task_id)
+            return AgentRunResult(
+                task_id=task_id,
+                status=task.status,
+                succeeded=False,
+                error=(
+                    preparation.planning.error
+                    if preparation.planning is not None and preparation.planning.error is not None
+                    else AgentError(
+                        code=AgentErrorCode.INVALID_PLAN,
+                        message="task preparation did not produce a valid plan",
+                    )
+                ),
+            )
+        plan = preparation.planning.plan
+        task = self.repository.get(task_id)
+        if task.status is TaskStatus.ANALYZING:
+            task = self.repository.transition(
+                task_id, TaskStatus.PLANNING, expected_version=task.version
+            )
+            task = self.repository.update_plan(
+                task_id, plan.model_dump(mode="json"), expected_version=task.version
+            )
+            task = self.repository.transition(
+                task_id, TaskStatus.READY, expected_version=task.version
+            )
+        return await self.run(task_id, plan, approval_granted=approval_granted)
 
     async def run(
         self,
