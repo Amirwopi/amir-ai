@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 16:29:34)
+
+### Added Files
+- app\api\transport.py
+- tests\unit\test_api_transport.py
+
+### Modified Files
+- app\api\__init__.py
+
+
 ## Code Changes (2026-12-17 16:25:38)
 
 ### Added Files
@@ -217,7 +227,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/learning/`: append-only outcome evidence, explicit feedback, deterministic aggregate metrics, and regression reports; no automatic model-weight or execution-policy changes.
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
-- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, and research objective routes with loopback policy, bearer authorization, rate limiting, validation, and canonical audit events; transport/startup remain.
+- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, and research objective routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, and standard-library loopback HTTP transport with explicit lifecycle; background task management/restart recovery remain.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope

@@ -10,12 +10,14 @@ from .models import (
     TaskGetRequest,
 )
 from .service import ApiError, LocalApiService, RequestRateLimiter
+from .transport import ApiLifecycle
 
 __all__ = [
     "ApiConfig",
     "ApiError",
     "ApiRequest",
     "ApiResponse",
+    "ApiLifecycle",
     "LocalApiService",
     "MemoryQueryRequest",
     "ResearchObjectiveRequest",

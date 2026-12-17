@@ -1,0 +1,112 @@
+"""Dependency-free loopback HTTP transport for the local API service."""
+
+from __future__ import annotations
+
+import json
+import threading
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+from .models import ApiConfig, ApiRequest
+from .service import LocalApiService
+
+
+class ApiLifecycle:
+    """Explicit start/stop wrapper for the local loopback transport."""
+
+    def __init__(self, service: LocalApiService, config: ApiConfig | None = None) -> None:
+        self.service = service
+        self.config = config or service.config
+        self._server: ThreadingHTTPServer | None = None
+        self._thread: threading.Thread | None = None
+
+    @property
+    def address(self) -> tuple[str, int] | None:
+        if self._server is None:
+            return None
+        host, port = self._server.server_address[:2]
+        return host, port
+
+    @property
+    def running(self) -> bool:
+        return self._server is not None and self._thread is not None and self._thread.is_alive()
+
+    def start(self, *, port: int = 0) -> tuple[str, int]:
+        if self._server is not None:
+            raise RuntimeError("API lifecycle is already started")
+        service = self.service
+        config = self.config
+
+        class Handler(BaseHTTPRequestHandler):
+            server_version = "AmirAI/0.1"
+
+            def do_POST(self) -> None:  # noqa: N802 - stdlib handler API
+                if self.path != "/v1/dispatch":
+                    self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+                    return
+                length = self.headers.get("Content-Length")
+                try:
+                    size = int(length or "-1")
+                except ValueError:
+                    size = -1
+                if size < 0 or size > 1_000_000:
+                    self._respond(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "request_too_large"}
+                    )
+                    return
+                try:
+                    payload = json.loads(self.rfile.read(size))
+                    request = ApiRequest.model_validate(payload)
+                except (json.JSONDecodeError, ValueError, TypeError) as exc:
+                    self._respond(
+                        HTTPStatus.BAD_REQUEST, {"error": "invalid_json", "message": str(exc)}
+                    )
+                    return
+                response = service.handle(request)
+                self._respond(response.status_code, response.model_dump(mode="json"))
+
+            def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
+                if self.path == "/healthz":
+                    self._respond(HTTPStatus.OK, {"status": "ok", "service": "amir-ai"})
+                else:
+                    self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+            def log_message(self, format: str, *args: Any) -> None:
+                return
+
+            def _respond(self, status: int, body: dict[str, Any]) -> None:
+                encoded = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode(
+                    "utf-8"
+                )
+                self.send_response(int(status))
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
+
+        self._server = ThreadingHTTPServer((config.host, port), Handler)
+        self._server.daemon_threads = True
+        self._thread = threading.Thread(
+            target=self._server.serve_forever, name="amir-api", daemon=True
+        )
+        self._thread.start()
+        return self.address or (config.host, port)
+
+    def stop(self) -> None:
+        if self._server is None:
+            return
+        server, thread = self._server, self._thread
+        self._server = None
+        self._thread = None
+        server.shutdown()
+        server.server_close()
+        if thread is not None:
+            thread.join(timeout=5.0)
+
+    def __enter__(self) -> ApiLifecycle:
+        self.start()
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        self.stop()

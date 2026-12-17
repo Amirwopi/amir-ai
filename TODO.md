@@ -171,7 +171,7 @@ Checkbox meanings:
 
 - [~] Dependency-free local API service boundary with health, tasks/history, memory, and research objective endpoints; diagnostics/models/streaming/tools/configuration/transport remain.
 - [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
-- [ ] Controlled startup/shutdown, background task management, transport, restart recovery, and llama-server independence.
+- [x] Controlled loopback HTTP startup/shutdown transport with explicit lifecycle and llama-server independence; background task management/restart recovery remain.
 
 ## Phase 11 — Local UI — NOT IMPLEMENTED
 
