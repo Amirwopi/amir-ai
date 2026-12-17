@@ -144,10 +144,10 @@ Checkbox meanings:
 - [x] Versioned procedures with explicit preconditions, expected outcomes, known failures, verification references, and guarded lifecycle promotion.
 - [x] Evidence-linked procedural revisions, deterministic conflict detection, and explicit human-review state without automatic resolution.
 
-## Phase 7 — Experience-based learning — NOT IMPLEMENTED
+## Phase 7 — Experience-based learning — IN PROGRESS
 
-- [ ] Collect verified outcomes, plan quality, efficiency, failures, recovery, and feedback.
-- [ ] Define measurable evaluation metrics and regression detection.
+- [x] Collect typed learning evidence for outcomes, efficiency, failures, recovery, source events, and explicit feedback.
+- [x] Define deterministic evaluation metrics and regression detection reports without automatic behavior changes.
 - [ ] Improve planning/tool/recovery/retrieval strategies from evidence.
 - [ ] Version, validate, promote, and roll back learned procedures safely.
 - [ ] Explicitly avoid claims of automatic neural-weight modification.

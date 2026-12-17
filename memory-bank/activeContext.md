@@ -1,5 +1,14 @@
 # Active Context
 
+## Code Changes (2026-12-17 16:00:45)
+
+### Added Files
+- app\learning\models.py
+- app\learning\store.py
+- app\learning\__init__.py
+- tests\unit\test_learning.py
+
+
 ## Code Changes (2026-12-17 15:57:24)
 
 ### Added Files
@@ -138,6 +147,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `tests/stress/test_multiprocess_persistence.py`: Windows multi-process JSONL append stress coverage.
 - `benchmarks/replay_benchmark.py` and bounded regression test for replay completeness/timing.
 - `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, versioned procedural memory with guarded activation, and deterministic conflict detection requiring explicit human review.
+- `app/learning/`: append-only outcome evidence, explicit feedback, deterministic aggregate metrics, and regression reports; no automatic model-weight or execution-policy changes.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope
