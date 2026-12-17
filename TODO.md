@@ -181,7 +181,7 @@ Checkbox meanings:
 ## Phase 12 — Advanced autonomy — IN PROGRESS
 
 - [~] Durable bounded autonomy queue with explicit terminal states, API-visible restart reconciliation/requeue, deterministic due scheduling, timezone-aware deadlines, and expiry; partial-result intervention remains.
-- [~] Bounded adaptive replanning proposals with evidence, attempt budget, persistence, and explicit approval/rejection; automatic execution and multi-task coordination/isolation remain.
+- [~] Bounded adaptive replanning proposals with evidence, attempt budget, persistence, and explicit approval/rejection; durable multi-task coordination/isolation policy is implemented, while automatic execution remains.
 - [x] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause with fail-closed decisions.
 
 ## Phase 13 — Performance, reliability, security, and release hardening — NOT IMPLEMENTED

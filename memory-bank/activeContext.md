@@ -1,5 +1,16 @@
 # Active Context
 
+## Code Changes (2026-12-17 17:37:49)
+
+### Added Files
+- app\autonomy\coordination.py
+- tests\unit\test_autonomy_coordination.py
+
+### Modified Files
+- app\autonomy\queue.py
+- app\autonomy\__init__.py
+
+
 ## Code Changes (2026-12-17 17:32:18)
 
 ### Added Files
@@ -353,7 +364,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
 - `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, bounded streaming, read-only tools discovery/validation, and explicit autonomy restart reconciliation/requeue routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown.
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, and bounded stream-event projection; browser framework integration remains.
-- `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, and scheduling are fail-closed with no inferred success or automatic proposal execution.
+- `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope

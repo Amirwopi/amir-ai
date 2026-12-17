@@ -36,6 +36,7 @@ class QueueJob(BaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     not_before: datetime | None = None
     deadline: datetime | None = None
+    coordination_group_id: str | None = Field(default=None, max_length=256)
 
 
 class QueueRecovery(BaseModel):
@@ -76,6 +77,7 @@ class DurableAutonomyQueue:
         *,
         not_before: datetime | None = None,
         deadline: datetime | None = None,
+        coordination_group_id: str | None = None,
     ) -> QueueJob:
         current = self.current()
         active = [
@@ -96,6 +98,7 @@ class DurableAutonomyQueue:
             payload=payload or {},
             not_before=not_before,
             deadline=deadline,
+            coordination_group_id=coordination_group_id,
         )
         return self._records.append(job)
 

@@ -1,5 +1,6 @@
 """Explicit, fail-closed autonomy policy boundary."""
 
+from .coordination import CoordinationStatus, CoordinationStore, MultiTaskCoordinator
 from .models import (
     ActionClass,
     AutonomyDecision,
@@ -15,6 +16,9 @@ from .scheduler import AutonomyScheduler
 __all__ = [
     "ActionClass",
     "AutonomyScheduler",
+    "CoordinationStatus",
+    "CoordinationStore",
+    "MultiTaskCoordinator",
     "AutonomyDecision",
     "AutonomyEvaluator",
     "AutonomyLevel",
