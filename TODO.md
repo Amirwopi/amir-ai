@@ -158,7 +158,7 @@ Checkbox meanings:
 - [x] Candidate skill creation from repeated successful, source-verified patterns; candidates remain DRAFT and require explicit review.
 - [x] Unit/restart/lifecycle/rollback regression tests for the implemented scope.
 - [x] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
-- [x] Version history, guarded promotion policy, and rollback; usage analytics remain.
+- [x] Version history, guarded promotion policy, rollback, and restart-safe usage analytics.
 
 ## Phase 9 — Research engine — NOT IMPLEMENTED
 
