@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 20:09:34)
+
+### Added Files
+- app\plugins\bundle.py
+- tests\unit\test_plugin_bundle.py
+
+### Modified Files
+- app\plugins\__init__.py
+
+
 ## Code Changes (2026-12-17 20:02:57)
 
 ### Added Files
@@ -1512,7 +1522,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
 - `tests/unit/test_permission_disconnect.py`: typed filesystem `permission_denied` mapping and provider disconnect/timeout regressions prove those failures remain explicit non-success outcomes after retry handling.
-- `app/tools/permissions.py`: report-only cross-platform filesystem permission probe for root containment, readability/writability, and best-effort read-only `icacls`/`getfacl` inspection with explicit unavailable status; `tests/unit/test_filesystem_permissions.py` covers disk-backed containment, missing targets, and non-mutating ACL command usage.
+- `app/tools/permissions.py`: report-only Windows filesystem permission probe for root containment, readability/writability, and best-effort read-only `icacls` inspection with explicit unavailable status; `tests/unit/test_filesystem_permissions.py` covers disk-backed containment, missing targets, and non-mutating ACL command usage.
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
 - `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; `validate_jsonl_migration` validates typed source records, duplicate IDs, source/destination aliasing, and destination overwrite safety without writing migration output. `validate_release_matrix` adds local install metadata, version-directed upgrade/rollback candidate checks, and non-writing migration scenarios without package/network commands. `validate_offline_install` builds a wheel, creates an isolated environment, installs with offline/no-index/no-deps flags, runs an import smoke, and explicitly marks unavailable peer interpreters.
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and report-only canonical/backup access diagnostics, and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, disk-backed round-trip checks, and expanded multiprocess append stress tests.
@@ -1520,7 +1530,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `benchmarks/inference_profile.py`: injected inference profiling reports latency, throughput, Python peak allocation, CPU process time, best-effort Windows RSS, and optional injected GPU memory; unavailable telemetry is explicit and no model server is started.
 - `app/inference/llama_cpp.py`: empty optional reasoning settings are omitted from provider requests, preserving the provider contract for runtimes that reject empty values.
-- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/matrix.py` adds stable batch compatibility reporting and duplicate revision detection. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
+- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/matrix.py` adds stable batch compatibility reporting and duplicate revision detection. `app/plugins/bundle.py` adds non-executing bundle templates and validation for manifest/docs/tests requirements, draft-only packaging, and symlink containment. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, plugin contracts, and memory bank.
 
 ## Deliberate remaining scope
