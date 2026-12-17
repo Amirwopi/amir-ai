@@ -19,7 +19,8 @@
 - Added idempotent episodic-memory projection from completed PASS-verified task histories with source-event attribution.
 - Added inspection and auditable correction workflows that preserve immutable memory history.
 - Added a replaceable local embedding provider boundary and atomic rebuildable semantic index with metadata filtering.
-- Added 77 focused/integration/stress tests; the integrated suite now contains 106 tests.
+- Added versioned procedural memory with explicit preconditions, outcomes, known failures, verification references, and guarded activation.
+- Added 79 focused/integration/stress tests; the integrated suite now contains 108 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

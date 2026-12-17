@@ -12,6 +12,12 @@ from .models import (
     MemoryQuery,
     PrivacyClass,
 )
+from .procedural import (
+    ProcedureInspection,
+    ProcedureRevision,
+    ProcedureStatus,
+    ProcedureStore,
+)
 from .semantic import (
     DeterministicHashEmbedder,
     EmbeddingProvider,
@@ -33,6 +39,10 @@ __all__ = [
     "MemoryQuery",
     "MemoryStore",
     "PrivacyClass",
+    "ProcedureInspection",
+    "ProcedureRevision",
+    "ProcedureStatus",
+    "ProcedureStore",
     "DeterministicHashEmbedder",
     "EmbeddingProvider",
     "SemanticIndex",
