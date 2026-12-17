@@ -52,7 +52,8 @@
 - Added a developer-facing plugin SDK template, host compatibility reports, and a non-executing extension test harness.
 - Added canonical plugin integration authorization that grants only compatible active manifests access to declared canonical tool permissions and preserves explicit approval gates.
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
-- Added 153 focused/integration/stress tests; the integrated suite now contains 182 tests.
+- Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
+- Added 155 focused/integration/stress tests; the integrated suite now contains 184 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

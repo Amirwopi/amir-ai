@@ -186,7 +186,7 @@ Checkbox meanings:
 
 ## Phase 13 — Performance, reliability, security, and release hardening — IN PROGRESS
 
-- [ ] Benchmarks for persistence, replay, memory, execution, inference, CPU/RAM/GPU use.
+- [~] Dependency-free bounded benchmark/resource-budget suite covers persistence append/replay, memory query, and isolated process execution with elapsed-time and peak-allocation reports; inference and host CPU/RAM/GPU profiling remain.
 - [~] JSONL crash-tail, corruption, restart, backup/restore, health-statistics, and multiprocess append stress coverage is implemented; broader permission, disconnect, and system-level backup/restore testing remains.
 - [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
 - [~] Deterministic release preflight validates required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/migration/rollback/offline matrix remains.
@@ -202,7 +202,7 @@ Checkbox meanings:
 - [x] Unit tests and static quality gates are established.
 - [~] Disk-backed failure/recovery/security testing is established and expanding, including crash-tail repair, validated restore, health statistics, and multiprocess append stress coverage.
 - [ ] Integration and end-to-end tests for each completed subsystem.
-- [ ] Performance benchmarks and resource budgets.
+- [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths; broader hardware and inference budgets remain.
 - [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, and process crash boundaries; reverse-proxy/multi-user validation remains.
 - [x] Documentation synchronization process.
 - [ ] Reports after every completed phase.

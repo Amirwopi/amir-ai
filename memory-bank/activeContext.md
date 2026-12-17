@@ -1,5 +1,12 @@
 # Active Context
 
+## Code Changes (2026-12-17 18:30:08)
+
+### Added Files
+- benchmarks\resource_budgets.py
+- tests\stress\test_resource_budgets.py
+
+
 ## Code Changes (2026-12-17 18:25:18)
 
 ### Added Files
@@ -446,6 +453,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
 - `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality.
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, and expanded multiprocess append stress tests.
+- `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, plugin contracts, and memory bank.
 
