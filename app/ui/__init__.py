@@ -12,6 +12,7 @@ from .models import (
     UiText,
 )
 from .projection import chat, dashboard, document, memory_card, research_card, task_card
+from .sessions import SessionEventType, UiSession, UiSessionEvent, UiSessionStore
 
 __all__ = [
     "ChatMessageView",
@@ -23,6 +24,10 @@ __all__ = [
     "UiDocument",
     "UiLocale",
     "UiText",
+    "SessionEventType",
+    "UiSession",
+    "UiSessionEvent",
+    "UiSessionStore",
     "chat",
     "dashboard",
     "document",
