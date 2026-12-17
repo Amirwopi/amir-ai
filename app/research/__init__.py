@@ -12,8 +12,17 @@ from .models import (
     SourceTrust,
 )
 from .store import ResearchStore
+from .summary import (
+    ClaimConflict,
+    ClaimReviewStatus,
+    ResearchClaim,
+    ResearchSummarizer,
+    ResearchSummary,
+)
 
 __all__ = [
+    "ClaimConflict",
+    "ClaimReviewStatus",
     "ContentTrust",
     "LocalResearchAdapter",
     "LocalSearchLimits",
@@ -23,6 +32,9 @@ __all__ = [
     "ResearchRun",
     "ResearchSource",
     "ResearchStatus",
+    "ResearchClaim",
+    "ResearchSummarizer",
+    "ResearchSummary",
     "ResearchStore",
     "SourceTrust",
 ]

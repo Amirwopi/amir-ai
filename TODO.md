@@ -164,7 +164,7 @@ Checkbox meanings:
 
 - [x] Research objectives, source/evidence/citation contracts, freshness, trust, and provenance-preserving JSONL storage.
 - [x] Bounded local/project search adapter with explicit roots; isolated web adapters remain optional and unimplemented.
-- [ ] Evidence-backed summaries and conflict detection remain.
+- [x] Evidence-backed citation summaries with deterministic contradiction detection and explicit review state.
 - [x] Untrusted-content labeling and source-count/content-size/orphan-link controls; network/download/prompt-injection isolation remains.
 
 ## Phase 10 — Local API/service layer — NOT IMPLEMENTED

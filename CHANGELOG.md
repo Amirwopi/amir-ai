@@ -27,7 +27,8 @@
 - Added restart-safe skill usage and lifecycle analytics with deterministic summaries.
 - Added provider-neutral research objective/source/evidence/citation contracts with trust labels and bounded append-only storage.
 - Added an explicit-root bounded local/project research search adapter that stores matches as untrusted evidence.
-- Added 93 focused/integration/stress tests; the integrated suite now contains 122 tests.
+- Added citation-backed research claims, deterministic contradiction detection, and explicit review status.
+- Added 95 focused/integration/stress tests; the integrated suite now contains 124 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
