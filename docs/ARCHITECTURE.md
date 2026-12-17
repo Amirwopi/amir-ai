@@ -43,11 +43,11 @@ States:
 
 `CREATED -> ANALYZING -> PLANNING -> [AWAITING_APPROVAL | READY] -> RUNNING -> VERIFYING -> COMPLETED`
 
-Failure, pause, recovery, and cancellation edges are explicitly constrained. Terminal `COMPLETED` and `CANCELLED` states cannot transition further.
+Failure, pause, recovery, cancellation, and `REQUIRES_RECONCILIATION` edges are explicitly constrained. The bounded Agent Core applies only safe repeatable/pending recovery decisions; uncertain work returns a reconciliation-required result. Terminal `COMPLETED` and `CANCELLED` states cannot transition further.
 
 ## Checkpoints
 
-`CheckpointStore` stores one schema-validated JSON document per task using write-to-temporary-file, flush, `fsync`, and `os.replace`. A checkpoint records completed/pending steps, an active step, outputs, and recovery notes. An active non-repeatable step yields `INSPECT_INTERRUPTED`; it is never assumed successful. An active repeatable step yields `RESTART_REPEATABLE`. Checkpoint writes also emit a canonical `task.checkpoint_recorded` event.
+`CheckpointStore` stores one schema-validated JSON document per task using write-to-temporary-file, flush, `fsync`, and `os.replace`. A checkpoint records completed/pending steps, an active step, outputs, recovery notes, operation IDs, idempotency keys, and budget/ownership metadata. An active non-repeatable step yields `INSPECT_INTERRUPTED`; it is never assumed successful. An active repeatable step yields `RESTART_REPEATABLE`. Checkpoint writes also emit a canonical `task.checkpoint_recorded` event with boundary metadata.
 
 ## Verification engine
 
@@ -63,13 +63,13 @@ When configured with an `EventStore`, each result emits a `task.verification_rec
 
 `app.tools.ToolContract` and `ToolCallRequest` are model-independent action contracts with typed arguments/results/errors, versions, permissions, risk metadata, limits, and audit context. `ToolRegistry` validates discovery and invocation, rejects non-read-only contracts in the Phase 3 registry, enforces timeout/output limits, and records one canonical `tool.invocation` event per call. Built-in filesystem tools operate only under explicit allowed roots and provide bounded directory listing, metadata, and UTF-8 reads. Raw results are returned to the caller but audit payloads retain only result keys and redacted arguments.
 
-## Phase 3 limitations
+## Current limitations
 
 - The event store currently uses one JSONL stream and scans it for task projection; indexing and compaction are future measured optimizations.
 - Checkpoint save and event append are durable independently, not one cross-file transaction; recovery detects the boundary and escalates rather than auto-repairing it.
-- Operation IDs/idempotency keys and executor-level duplicate prevention are not implemented yet.
-- Recovery records decisions but does not execute them or mutate task status.
+- The bounded executor prevents duplicate successful logical operations using canonical history/checkpoint identity, but broader action types and process-level crash injection remain future work.
+- Provider-driven intent analysis/planning is not yet implemented; explicit plans are validated fail-closed.
 - Filesystem path resolution has a local TOCTOU window on Windows between containment checking and open; process isolation is not claimed.
 - A timed-out third-party tool handler can remain in a daemon thread if it ignores the cooperative deadline.
 - File locking is designed for local Windows/POSIX filesystems, not network filesystems.
-- No bounded planner/executor, persistent memory, learning, research, API, or UI exists yet.
+- Persistent memory, learning, research, API, UI, advanced autonomy, and plugin ecosystem remain future phases.

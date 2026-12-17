@@ -458,6 +458,31 @@ def test_audit_event_preserves_metadata_redacts_arguments_and_records_contract(
     assert "super-secret" not in json.dumps(event.model_dump(mode="json"))
 
 
+def test_successful_idempotency_key_blocks_repeated_execution(tmp_path: Path):
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "note.txt").write_text("once", encoding="utf-8")
+    events = EventStore(tmp_path / "events.jsonl")
+    registry = build_readonly_registry(events, [root])
+    request = ToolCallRequest(
+        tool_name="filesystem.read_text_file",
+        arguments={"path": "note.txt"},
+        task_id="task-idempotent",
+        operation_id="task-idempotent:plan:step:attempt-1",
+        idempotency_key="same-logical-operation",
+    )
+
+    first = registry.invoke(request)
+    second = registry.invoke(request.model_copy(update={"call_id": "second-call"}))
+
+    assert first.succeeded
+    assert second.error is not None
+    assert second.error.code is ToolErrorCode.IDEMPOTENCY_REPLAY
+    assert (
+        len([event for event in events.list_records() if event.event_type == AUDIT_EVENT_TYPE]) == 2
+    )
+
+
 def test_output_limit_and_timeout_are_enforced_and_audited(tmp_path: Path):
     events = EventStore(tmp_path / "events.jsonl")
     registry = ToolRegistry(events)

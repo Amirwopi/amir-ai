@@ -58,6 +58,7 @@ class ToolErrorCode(StrEnum):
     OUTPUT_LIMIT_EXCEEDED = "output_limit_exceeded"
     TIMEOUT = "timeout"
     INTERNAL_ERROR = "internal_error"
+    IDEMPOTENCY_REPLAY = "idempotency_replay"
 
 
 FRAMEWORK_ERROR_CODES: frozenset[ToolErrorCode] = frozenset(
@@ -70,6 +71,7 @@ FRAMEWORK_ERROR_CODES: frozenset[ToolErrorCode] = frozenset(
         ToolErrorCode.OUTPUT_LIMIT_EXCEEDED,
         ToolErrorCode.TIMEOUT,
         ToolErrorCode.INTERNAL_ERROR,
+        ToolErrorCode.IDEMPOTENCY_REPLAY,
     }
 )
 
@@ -196,6 +198,8 @@ class ToolCallRequest(BaseModel):
     correlation_id: str | None = Field(default=None, max_length=200)
     causation_id: str | None = Field(default=None, max_length=200)
     session_id: str | None = Field(default=None, max_length=200)
+    operation_id: str | None = Field(default=None, max_length=200)
+    idempotency_key: str | None = Field(default=None, max_length=200)
 
 
 class ToolStatus(StrEnum):

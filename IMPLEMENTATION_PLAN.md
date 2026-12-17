@@ -21,7 +21,7 @@ The repository began as a memory-bank scaffold and now has a tested local infere
 - Atomic task checkpoints with pending/completed/active step state and conservative resume decisions.
 - Disk-backed reliability tests; released suite contained 29 passing tests.
 
-### Phase 3 — CORE IMPLEMENTATION COMPLETE, HARDENING REMAINS
+### Phase 3 — CORE + EXECUTION HARDENING VERIFIED; STRESS REMAINS
 
 Implemented and tested:
 
@@ -30,21 +30,22 @@ Implemented and tested:
 - Recovery controller for task/checkpoint reconciliation, dry-run inspection, boundary mismatch detection, and conservative recovery actions.
 - Canonical versioned action/tool contracts, typed validation, read-only policy enforcement, timeout/output bounds, and audit events.
 - Safe read-only filesystem tools with explicit roots, traversal/symlink containment, bounded listing, metadata, and UTF-8 reads.
-- Disk-backed focused and cross-subsystem tests; integrated suite contains 77 passing tests.
+- Operation IDs, deterministic idempotency keys, checkpoint/event metadata, and conservative boundary classification.
+- Bounded explicit-plan Agent Core, planner validation, policy checks, executor, cancellation, checkpointed verification, and restart replay prevention.
+- Disk-backed focused and cross-subsystem tests; integrated suite contains 85 passing tests.
 
-Remaining Phase 3 hardening:
+Remaining hardening:
 
-- Add operation IDs and idempotency keys across execution boundaries.
-- Define and test every event/checkpoint write ordering and crash boundary.
 - Add process-level multi-writer, crash, disk-failure, and replay/performance tests.
-- Integrate verification/tool outcomes into a bounded executor; this is the next phase rather than a Phase 3 placeholder.
+- Add process-isolated timeout enforcement and stronger ownership leases.
+- Add provider-driven structured analysis/planning; explicit unsupported paths remain fail-closed.
 
 ### Next implementation order
 
-1. Add operation identity/idempotency and formal consistency rules.
-2. Build the bounded Agent Core, planner, execution controller, and executor.
-3. Integrate verification evidence, recovery decisions, and tool audit events into step completion.
-4. Add working/episodic memory repositories and rebuildable retrieval indexes.
+1. Add provider-driven structured analysis/planning with strict validation and bounded repair.
+2. Strengthen ownership, pause/resume, timeout isolation, and recovery application.
+3. Add working/episodic memory repositories and rebuildable retrieval indexes.
+4. Add semantic/procedural memory and evaluated retrieval.
 5. Add semantic/procedural memory and evaluated retrieval.
 6. Add experience evaluation and candidate skill lifecycle.
 7. Add optional research adapters, local API, and UI only after the core is testable.

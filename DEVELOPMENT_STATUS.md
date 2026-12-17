@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 3 — reliable execution foundation: core verification, recovery reconciliation, and read-only tools implemented; hardening and executor integration remain.**
+**Phase 3 hardening + bounded Phase 4 explicit-plan execution verified; stress, provider-driven planning, and later subsystems remain.**
 
 ## Released baseline
 
@@ -21,7 +21,7 @@
 - Typed task lifecycle states, explicit transitions, event-sourced replay, optimistic concurrency, and persisted-history validation.
 - Atomic per-task checkpoints preserving active/completed/pending state and conservative interrupted-operation decisions.
 
-## Implemented in Phase 3 — TESTED, core scope
+## Implemented in Phase 3 — TESTED, core and hardening scope
 
 - `app/verification/`: provider-independent typed verification contracts and deterministic rules for file existence, content, hashes, directory structure, injected process exit codes, JSON/TOML structure, and expected outputs.
 - Verification statuses are `PASS`, `FAIL`, `INCONCLUSIVE`, and `ERROR`; results carry evidence, provenance, timing, and bounded timeout/read budgets.
@@ -32,16 +32,19 @@
 - `app/tools/`: model-independent versioned tool contracts, typed arguments/results/errors, permissions/risk metadata, registry discovery/validation, timeout/output bounds, and canonical invocation audit events.
 - Safe read-only filesystem tools for bounded directory listing, metadata, and UTF-8 file reading with explicit allowed roots, traversal checks, and symlink containment checks.
 - Phase 3 focused and integration tests use temporary disk storage and preserve the local-first architecture.
+- `app/agent/`: bounded explicit-plan Agent Core, plan/DAG/policy validation, cooperative controls, checkpointed execution, verification/tool integration, operation identity, and restart replay prevention.
+- `app/execution_identity.py`: deterministic operation IDs, idempotency keys, and conservative boundary classification.
+- Tool and checkpoint contracts carry operation/idempotency metadata without coupling to model output format.
 
 ## Verification
 
-- Current integrated suite: **77 passed**.
-- `uv run ruff check .`: passed.
-- `uv run ruff format --check .`: passed.
-- `uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
+- Current integrated suite: **85 passed**.
+- `uv run ruff check app tests`: passed.
+- `uv run ruff format --check app tests`: passed.
+- `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
 - `uv lock --check`: passed.
-- `git diff --check`: passed before release staging.
-- Phase 3 focused evidence: verification 18, recovery 14, tools 14, integration 2; all passed.
+- `git diff --check`: passed.
+- Disk-backed restart/idempotency, invalid-plan, budget, cancellation, and recovery tests all pass.
 
 ## Architectural decisions
 
@@ -55,18 +58,17 @@
 ## Known limitations and risks
 
 - Checkpoint and checkpoint-event writes remain independently durable rather than one cross-file transaction; recovery detects boundary mismatches and escalates them.
-- Operation IDs/idempotency keys are not yet integrated across a future executor boundary.
-- Recovery records decisions but does not mutate task status or execute recovery; a bounded executor/recovery application layer is still needed.
+- Operation identity/idempotency is integrated for the bounded explicit-plan executor; broader future action types still need extension.
+- Recovery decisions are applied only for safe repeatable/pending paths; uncertain work remains explicitly held for reconciliation.
 - Event replay is linear; indexing/compaction and performance benchmarks are future work.
 - No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
 - Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
-- No planner, executor, persistent memory, learning, skills, research engine, local API, or UI is implemented.
+- Provider-driven intent planning, persistent memory, learning, skills, research engine, local API, and UI are not implemented.
 
 ## Next concrete actions
 
-1. Add operation IDs/idempotency keys and explicit event/checkpoint consistency rules.
-2. Build the Phase 4 bounded Agent Core, planner, and executor around these verified boundaries.
-3. Integrate verification evidence and tool audit outcomes into executor step completion.
-4. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
-5. Keep `TODO.md`, `reports/PROJECT_STATUS.md`, and phase reports synchronized with tested reality.
+1. Add provider-driven structured analysis/planning with fail-closed validation.
+2. Strengthen ownership leases, pause/resume boundaries, and timeout isolation.
+3. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
+4. Keep `TODO.md`, `reports/PROJECT_STATUS.md`, and phase reports synchronized with tested reality.

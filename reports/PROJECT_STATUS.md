@@ -3,7 +3,7 @@
 **Status date:** 2026-12-17
 **Repository:** `D:\amirwopi-ai`
 **Branch:** `main`
-**Phase 2 remote baseline:** `a17ab188dc3384600baaa809f721ba4fd7ce9a50`
+**Last verified baseline before current work:** `11697d3c740332f9c2dcab7f4f7e95100b66f251`
 
 ## Overall maturity
 
@@ -21,17 +21,23 @@ Structured operational logs, secret redaction, diagnostics, append-only schema-v
 
 ## Current phase
 
-### Phase 3 — CORE IMPLEMENTATION TESTED; HARDENING REMAINS
+### Phase 3 — CORE + EXECUTION HARDENING VERIFIED; STRESS REMAINS
 
 Implemented and integrated:
 
 - deterministic provider-independent verification;
 - canonical verification evidence/provenance events;
 - checkpoint/event recovery reconciliation;
-- canonical model-independent action contracts;
-- safe read-only filesystem tools with explicit roots and audit events.
+- operation IDs, deterministic idempotency keys, and checkpoint metadata;
+- canonical model-independent action contracts with idempotent tool replay protection;
+- safe read-only filesystem tools with explicit roots and audit events;
+- bounded explicit-plan executor integration with task transitions, checkpoints, verification, cancellation, and restart resume.
 
-The current integrated suite contains **77 passing tests**. Phase 3 is not marked fully complete because operation idempotency, executor integration, crash-boundary stress, and performance benchmarks remain.
+The current integrated suite contains **85 passing tests**. Multi-process stress, replay benchmarks, process-level timeout isolation, and broader planner/provider integration remain.
+
+### Phase 4 — BOUNDED EXPLICIT-PLAN SLICE VERIFIED
+
+`app/agent/` now provides typed contracts, plan/DAG and policy validation, bounded budgets, explicit task submission, cooperative cancellation/pause, checkpointed execution, verification/tool integration, operation identity, and disk-backed restart replay prevention. Model-driven analysis/planning remains fail-closed/not implemented until a structured provider boundary is added.
 
 ## Implemented capabilities
 
@@ -48,25 +54,25 @@ The current integrated suite contains **77 passing tests**. Phase 3 is not marke
 
 ## Partially implemented capabilities
 
-- Recovery records decisions but does not execute them or mutate task status automatically.
-- Verification and tools emit canonical events, but no bounded executor yet consumes them to complete task steps.
+- Recovery still reports decisions by default; Agent Core applies only the verified repeatable/pending path and returns a reconciliation-required result for uncertain work.
+- Provider-driven intent analysis and planning remain fail-closed until a structured inference boundary is implemented.
 - Tool timeout enforcement uses a daemon thread and cooperative handler deadline; process isolation is future hardening.
 - Disk-backed reliability tests exist; process-level stress and performance benchmarks remain future work.
 
 ## Missing subsystems
 
-Agent Core, planner, executor, persistent working/episodic/semantic/procedural memory, experience-based learning, skill lifecycle, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem are not implemented. They must not be represented as complete.
+Persistent working/episodic/semantic/procedural memory, experience-based learning, skill lifecycle, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem are not implemented. They must not be represented as complete.
 
 ## Test and quality status
 
 - Phase 2 release baseline: **29 passed**.
-- Current Phase 3 integrated suite: **77 passed, 0 failed, 0 skipped**.
-- `uv run ruff check .`: PASS.
-- `uv run ruff format --check .`: PASS.
-- `uv pip check --python .venv\Scripts\python.exe`: PASS; 21 packages compatible.
+- Current integrated suite: **85 passed, 0 failed, 0 skipped**.
+- `uv run ruff check app tests`: PASS.
+- `uv run ruff format --check app tests`: PASS.
+- `uv run uv pip check --python .venv\Scripts\python.exe`: PASS; 21 packages compatible.
 - `uv lock --check`: PASS.
 - `git diff --check`: PASS.
-- Phase 3 includes 18 verification, 14 recovery, 14 tools, and 2 cross-subsystem integration tests.
+- New execution coverage includes Agent Core, cancellation, explicit plan validation, operation identity, idempotency replay, and disk-backed restart resume.
 
 ## Security status
 
@@ -75,19 +81,19 @@ No model files, credentials, `.env`, runtime data, or cloud inference dependency
 ## Known technical debt
 
 1. Checkpoint and event writes are independently durable rather than one cross-file transaction.
-2. Operation IDs/idempotency keys are not yet integrated across execution boundaries.
+2. Operation identity/idempotency currently covers the bounded explicit-plan executor; future action types need the same contract.
 3. Event replay is linear and has no derived index or benchmark.
-4. Recovery decisions are not yet applied by an executor.
+4. Provider-driven planning and broader recovery/ownership application remain incomplete.
 5. Model registry persistence is not yet durable.
 6. Process-level stress, crash-boundary, disk-failure, and performance tests are incomplete.
-7. Later memory, planning, API, and UI layers are not implemented.
+7. Later memory, learning, skills, research, API, and UI layers are not implemented.
 
 ## Current architecture
 
 ```text
 local CLI / future local API
           |
-future Agent Core / planner / executor
+app.agent.AgentCore + explicit planner + bounded executor
           |
 TaskRepository + RecoveryController + VerificationEngine + ToolRegistry
           |
@@ -100,8 +106,7 @@ Derived retrieval indexes and future memory stores must remain rebuildable from 
 
 ## Recommended next actions
 
-1. Add operation IDs/idempotency keys and formal event/checkpoint consistency rules.
-2. Build the bounded Agent Core, planner, and executor around the verified Phase 3 boundaries.
-3. Integrate verification evidence and tool audit outcomes into executor step completion.
-4. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
-5. Proceed to persistent memory only after bounded execution and recovery application are tested.
+1. Add provider-driven structured analysis/planning with fail-closed validation.
+2. Add lease ownership enforcement, deeper pause/resume boundaries, and process-isolated timeout handling.
+3. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
+4. Proceed to persistent memory only after bounded execution and recovery application are further hardened.

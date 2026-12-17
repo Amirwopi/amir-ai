@@ -120,6 +120,15 @@ class ToolRegistry:
 
         return self._resolve(name, version).contract.describe()
 
+    def validate_arguments(
+        self, name: str, arguments: Mapping[str, Any], version: str | None = None
+    ) -> ToolDescriptor:
+        """Validate arguments against a registered contract without executing it."""
+
+        registered = self._resolve(name, version)
+        registered.contract.args_model.model_validate(arguments)
+        return registered.contract.describe()
+
     def _resolve(self, name: str, version: str | None) -> _RegisteredTool:
         with self._lock:
             if version is not None:
@@ -135,6 +144,17 @@ class ToolRegistry:
         if not matches:
             raise ToolNotFoundError(f"tool '{name}' is not registered")
         return max(matches, key=lambda entry: _version_key(entry.contract.version))
+
+    def has_successful_idempotency(self, task_id: str, idempotency_key: str) -> bool:
+        """Check canonical audit history for a previously successful logical call."""
+
+        return any(
+            event.event_type == AUDIT_EVENT_TYPE
+            and event.task_id == task_id
+            and event.payload.get("idempotency_key") == idempotency_key
+            and event.payload.get("status") == ToolStatus.SUCCEEDED.value
+            for event in self.events.iter_records()
+        )
 
     def invoke(self, request: ToolCallRequest | Mapping[str, Any]) -> ToolResult:
         """Validate and execute one tool call, always emitting an audit event."""
@@ -170,6 +190,8 @@ class ToolRegistry:
                 correlation_id=_extract_str(raw, "correlation_id"),
                 causation_id=_extract_str(raw, "causation_id"),
                 session_id=_extract_str(raw, "session_id"),
+                operation_id=_extract_str(raw, "operation_id"),
+                idempotency_key=_extract_str(raw, "idempotency_key"),
             )
 
         try:
@@ -194,6 +216,23 @@ class ToolRegistry:
             )
 
         contract = registered.contract
+        if (
+            parsed.task_id
+            and parsed.idempotency_key
+            and self.has_successful_idempotency(parsed.task_id, parsed.idempotency_key)
+        ):
+            error = ToolError(
+                code=ToolErrorCode.IDEMPOTENCY_REPLAY,
+                message="successful operation already exists for this idempotency key",
+            )
+            return self._finish_parsed(
+                parsed,
+                contract=contract,
+                resolved_version=contract.version,
+                status=ToolStatus.FAILED,
+                error=error,
+                started=started,
+            )
         if parsed.timeout_ms is not None and parsed.timeout_ms > contract.limits.timeout_ms:
             error = ToolError(
                 code=ToolErrorCode.INVALID_REQUEST,
@@ -399,6 +438,8 @@ class ToolRegistry:
             correlation_id=parsed.correlation_id,
             causation_id=parsed.causation_id,
             session_id=parsed.session_id,
+            operation_id=parsed.operation_id,
+            idempotency_key=parsed.idempotency_key,
         )
 
     def _finish(
@@ -420,12 +461,16 @@ class ToolRegistry:
         correlation_id: str | None,
         causation_id: str | None,
         session_id: str | None,
+        operation_id: str | None = None,
+        idempotency_key: str | None = None,
     ) -> ToolResult:
         duration_ms = max(0, int(round((time.monotonic() - started) * 1000)))
         payload: dict[str, Any] = {
             "call_id": call_id,
             "tool_name": tool_name,
             "tool_version": resolved_version or requested_version,
+            "operation_id": operation_id,
+            "idempotency_key": idempotency_key,
             "requested_tool_version": requested_version,
             "status": status.value,
             "arguments": _safe_audit_arguments(arguments),

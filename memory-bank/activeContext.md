@@ -1,16 +1,41 @@
 # Active Context
 
-## Current Work Focus
-Stabilize the independent Phase 1 inference boundary and audit it against the Amir AI architecture before building persistence or Agent Core.
+## Current work focus
 
-## Recent Changes
-- Added provider-neutral model metadata/capability types.
-- Added application-owned model registry with GGUF validation.
-- Removed the mandatory `local-model` default.
-- Made optional reasoning parameters opt-in instead of sending them by default.
-- Recorded real llama-server startup/loading behavior in DEVELOPMENT_STATUS.md.
+Amir AI is a local-first, model-agnostic agent foundation. The verified work now spans the Phase 1 inference boundary, Phase 2 durable task foundation, Phase 3 deterministic verification/recovery/read-only tools, and a bounded explicit-plan execution slice.
 
-## Next Steps
-- Run tests/lint after the registry changes.
-- Add structured diagnostics and then versioned event/checkpoint persistence.
+## Verified current state — 2026-12-17
 
+- Repository: `D:\amirwopi-ai`, branch `main`.
+- Previous verified remote baseline: `11697d3c740332f9c2dcab7f4f7e95100b66f251`.
+- Full suite: **85 passed**, 0 failed, 0 skipped.
+- Ruff check, format check, dependency check, lock check, and `git diff --check` pass.
+- No cloud inference, model files, secrets, SQLite primary event store, or arbitrary shell tool was added.
+
+## Implemented in this session
+
+- Deterministic operation IDs and canonical idempotency keys in `app/execution_identity.py`.
+- Checkpoint operation metadata: active/completed operation IDs, active/completed idempotency keys, budget and ownership fields.
+- Tool request/audit operation metadata and successful logical-call replay protection in `ToolRegistry`.
+- Explicit `REQUIRES_RECONCILIATION` task state and recovery metadata comparisons.
+- `app/agent/` bounded explicit-plan Agent Core:
+  - typed plans, steps, budgets, errors, and results;
+  - fail-closed DAG/tool/policy validation;
+  - checkpointed read-only tool execution;
+  - deterministic verification integration;
+  - cooperative cancellation/pause and resume;
+  - restart replay prevention from durable event/checkpoint history.
+- Disk-backed restart/idempotency regression coverage.
+- Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, and `reports/PHASE_4_REPORT.md`.
+
+## Deliberate remaining scope
+
+- Provider-driven intent analysis and model-generated planning are not implemented; unsupported paths must remain fail-closed.
+- Durable ownership lease enforcement, process-isolated timeout handling, multi-process stress, crash injection at every write boundary, replay benchmarks, and large-history performance tests remain.
+- Persistent memory, learning, skills, research, local API/UI, advanced autonomy, and plugin ecosystem remain future phases.
+
+## Next actions
+
+1. Run final staged-diff/secret/large-file audit.
+2. Commit and push only verified work; compare local HEAD with `origin/main`.
+3. Continue with structured provider planning and stronger execution ownership/control only after this release is synchronized.

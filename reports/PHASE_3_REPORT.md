@@ -4,7 +4,9 @@
 **Repository:** `D:\amirwopi-ai`
 **Branch:** `main`
 **Remote baseline before Phase 3:** `a17ab188dc3384600baaa809f721ba4fd7ce9a50`
-**Phase status:** CORE IMPLEMENTATION TESTED; HARDENING REMAINS
+**Phase status:** CORE + EXECUTION HARDENING VERIFIED; STRESS REMAINS
+
+> Historical note: the original Phase 3 report described the pre-executor 77-test state. The bounded execution/idempotency follow-up is recorded in `reports/PHASE_4_REPORT.md`.
 
 ## 1. Executive summary
 
@@ -14,7 +16,7 @@ Phase 3 transforms the Phase 2 durability primitives into a reliable execution b
 2. A restart recovery reconciliation controller for task events and checkpoints.
 3. Canonical model-independent action contracts and an audited read-only filesystem registry.
 
-The integrated suite contains **77 passing tests**: the prior 29 tests, 18 verification tests, 14 recovery tests, 14 tool tests, and 2 cross-subsystem integration tests.
+The original Phase 3 integrated suite contained **77 passing tests**. The follow-up bounded execution slice adds operation identity/idempotency and Agent Core coverage; the current full suite contains **85 passing tests**. See `reports/PHASE_4_REPORT.md` for the follow-up scope.
 
 The core Phase 3 implementation is tested and compatible with the Phase 1/2 foundation. The entire Phase 3 roadmap is intentionally **not** marked complete because operation idempotency, executor integration, process-level crash/stress testing, and performance benchmarks remain. These are prerequisites for claiming reliable autonomous execution, not documentation-only omissions.
 
@@ -78,7 +80,7 @@ All are restricted to explicit existing allowed roots, reject traversal and outs
 | Canonical tool contracts | IMPLEMENTED / TESTED | Discovery, schema, permission, error tests | Add approval layer for future non-read-only registry |
 | Read-only filesystem tools | IMPLEMENTED / TESTED | 14 focused tests including symlink/traversal | Reduce Windows TOCTOU exposure where possible |
 | Tool audit events | IMPLEMENTED / TESTED | Success/failure/audit correlation tests | Add operation idempotency and audit durability stress |
-| Agent Core/executor | NOT IMPLEMENTED | No executor exists by design | Phase 4 |
+| Bounded Agent Core/executor | IMPLEMENTED / TESTED for explicit plans | `app/agent/` tests and disk-backed restart regression | Add provider-driven planning, leases, and stress |
 | Persistent memory | NOT IMPLEMENTED | No memory subsystem exists | Later phase |
 
 ## 4. Quality gate
@@ -129,7 +131,7 @@ Focused evidence:
 ### Known risks
 
 1. Checkpoint replacement and checkpoint-event append are separate durable operations. Recovery detects mismatches but does not implement a cross-file transaction.
-2. No operation IDs or idempotency keys span a future executor boundary, so end-to-end duplicate execution prevention is not yet implemented.
+2. Operation IDs and idempotency keys now span the bounded explicit-plan executor; broader future action types and process-level crash stress remain.
 3. Tool timeout enforcement uses a daemon thread. A handler that ignores `ToolContext.check_deadline()` may remain alive after the registry returns timeout; process isolation is future work.
 4. Filesystem resolution has a local TOCTOU window between containment checks and the subsequent operation, particularly on Windows. The design avoids claiming complete adversarial race protection.
 5. Event replay remains linear and has not been benchmarked under large histories.

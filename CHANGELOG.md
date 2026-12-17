@@ -9,9 +9,11 @@
 - Added restart recovery reconciliation for task histories and checkpoints, including dry-run, boundary detection, and conservative human-review decisions.
 - Added model-independent versioned tool contracts and an audited read-only registry with typed validation, limits, and error categories.
 - Added bounded read-only filesystem tools for directory listing, metadata, and UTF-8 file reads with explicit roots and traversal/symlink containment.
-- Added 48 focused/integration Phase 3 tests; the integrated suite now contains 77 tests.
+- Added deterministic operation IDs, idempotency keys, checkpoint boundary metadata, and successful logical-call replay protection.
+- Added bounded explicit-plan Agent Core, planner/policy validation, checkpointed executor, verification integration, cancellation, and disk-backed restart resume.
+- Added 56 focused/integration execution tests; the integrated suite now contains 85 tests.
 
-Phase 3 core is implemented and tested; operation idempotency, executor integration, process-level stress, and performance hardening remain future work.
+Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Provider-driven planning, process-level stress, and performance hardening remain future work.
 
 ### Phase 2 — durable task foundation
 

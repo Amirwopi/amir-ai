@@ -19,6 +19,7 @@ class TaskStatus(StrEnum):
     RUNNING = "running"
     VERIFYING = "verifying"
     RECOVERING = "recovering"
+    REQUIRES_RECONCILIATION = "requires_reconciliation"
     PAUSED = "paused"
     COMPLETED = "completed"
     FAILED = "failed"
@@ -67,7 +68,7 @@ class Task(BaseModel):
 
 
 ALLOWED_TRANSITIONS: dict[TaskStatus, frozenset[TaskStatus]] = {
-    TaskStatus.CREATED: frozenset({TaskStatus.ANALYZING, TaskStatus.CANCELLED}),
+    TaskStatus.CREATED: frozenset({TaskStatus.ANALYZING, TaskStatus.FAILED, TaskStatus.CANCELLED}),
     TaskStatus.ANALYZING: frozenset({TaskStatus.PLANNING, TaskStatus.FAILED, TaskStatus.CANCELLED}),
     TaskStatus.PLANNING: frozenset(
         {TaskStatus.AWAITING_APPROVAL, TaskStatus.READY, TaskStatus.FAILED, TaskStatus.CANCELLED}
@@ -95,7 +96,11 @@ ALLOWED_TRANSITIONS: dict[TaskStatus, frozenset[TaskStatus]] = {
             TaskStatus.FAILED,
             TaskStatus.PAUSED,
             TaskStatus.CANCELLED,
+            TaskStatus.REQUIRES_RECONCILIATION,
         }
+    ),
+    TaskStatus.REQUIRES_RECONCILIATION: frozenset(
+        {TaskStatus.READY, TaskStatus.FAILED, TaskStatus.CANCELLED}
     ),
     TaskStatus.PAUSED: frozenset({TaskStatus.READY, TaskStatus.RUNNING, TaskStatus.CANCELLED}),
     TaskStatus.COMPLETED: frozenset(),

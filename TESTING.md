@@ -23,14 +23,15 @@ The suite uses injected HTTP/process transports and real temporary disk files fo
 - Valid/invalid task transitions, event generation, event-sourced reconstruction, optimistic stale-version rejection, and inconsistent-history rejection.
 - Atomic checkpoint persistence, completed/pending step preservation, active-step recovery decisions, and prevention of assuming interrupted work succeeded.
 
-## Phase 3 coverage — 48 focused/integration tests
+## Phase 3 and bounded Phase 4 coverage — 56 focused/integration tests
 
 - **Verification engine — 18 tests:** typed rule parsing; PASS/FAIL/INCONCLUSIVE/ERROR outcomes; file existence/content/hash checks; directory structure; injected process exit-code checks; JSON/TOML structured data; expected outputs; evidence/provenance; path boundaries; timeout and byte budgets; opt-in allowlisted subprocess behavior.
 - **Recovery controller — 14 tests:** dry-run behavior; repeatable restart; pending resume; non-repeatable human reconciliation; missing/orphaned/corrupt checkpoints; event/checkpoint boundary mismatch; invalid task history; safe checkpoint scanning; canonical recovery attempt events.
 - **Read-only tools — 14 tests:** discovery; typed contracts; bounded listing/reading; metadata; traversal/absolute/symlink containment; malformed/unknown/version-invalid calls; permission policy; timeout/output limits; redacted audit events.
 - **Cross-subsystem integration — 2 tests:** verification and tool audit events share the canonical JSONL stream with task/correlation context; uncertain non-repeatable recovery remains non-automatic in dry-run mode.
+- **Bounded execution — 8 tests:** explicit plan/DAG validation, read-only execution, budgets, cancellation, operation identity, idempotency replay, and disk-backed restart resume.
 
-The current integrated suite contains **77 tests**. All current tests passed during Phase 3 integration verification.
+The current integrated suite contains **85 tests**. All current tests pass. The exact test count includes the original Phase 1/2 and Phase 3 suites plus the bounded execution and identity regressions.
 
 These are disk-backed tests using pytest temporary directories, not only in-memory mocks.
 
@@ -54,12 +55,13 @@ Implemented and tested:
 - persistent checkpoints and interruption decisions;
 - deterministic verification engine;
 - recovery reconciliation controller;
-- canonical audited read-only tools.
+- canonical audited read-only tools;
+- bounded explicit-plan Agent Core, planner validation, executor, cancellation, and restart-safe idempotency.
 
 Not yet implemented:
 
-- bounded Agent Core, planner, and executor;
-- end-to-end operation idempotency and process-level duplicate-execution prevention;
+- provider-driven intent analysis and planning;
+- process-level duplicate-execution stress and replay benchmarks;
 - semantic/episodic memory and retrieval indexes;
 - research adapters;
 - skill promotion and experience-based learning;

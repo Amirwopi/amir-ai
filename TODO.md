@@ -19,7 +19,8 @@ Checkbox meanings:
 
 - Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
 - Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
-- Phase 3 — **IN PROGRESS**: deterministic verification, recovery reconciliation, canonical read-only tools.
+- Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; stress/benchmark hardening remains.
+- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core is implemented and tested; provider-driven analysis/planning and broader controls remain.
 - Later phases — **NOT IMPLEMENTED**; no placeholder is treated as a completed subsystem.
 
 ## Non-negotiable architecture
@@ -66,46 +67,46 @@ Checkbox meanings:
 
 ### Verification engine
 
-- [~] Provider-independent `VerificationResult` and evidence contracts.
-- [~] Rule contracts and deterministic rule execution.
-- [~] File existence/content/hash checks.
-- [~] Directory structure checks.
-- [~] Injected process/exit-code checks without arbitrary command execution.
-- [~] Structured-data and expected-output validation.
-- [~] Timeout/budget handling, provenance, and evidence retention.
-- [ ] Verification history integration with task state and canonical events.
-- [ ] Independent verification integration into an executor.
+- [x] Provider-independent `VerificationResult` and evidence contracts.
+- [x] Rule contracts and deterministic rule execution.
+- [x] File existence/content/hash checks.
+- [x] Directory structure checks.
+- [x] Injected process/exit-code checks without arbitrary command execution.
+- [x] Structured-data and expected-output validation.
+- [x] Timeout/budget handling, provenance, and evidence retention.
+- [x] Verification history integration with task state and canonical events.
+- [x] Independent verification integration into the bounded explicit-plan executor.
 
 ### Recovery controller
 
-- [~] Recovery reconciliation model and controller.
-- [~] Restart loading of task history and checkpoints.
-- [~] Missing/orphaned checkpoint detection.
-- [~] Event/checkpoint boundary mismatch detection.
-- [~] Interrupted repeatable vs uncertain non-repeatable decisions.
-- [~] Dry-run recovery simulation.
-- [~] Recovery-attempt event recording.
-- [ ] Explicit `REQUIRES_RECONCILIATION` task lifecycle state or equivalent task projection integration.
-- [ ] End-to-end duplicate-execution prevention in an executor.
+- [x] Recovery reconciliation model and controller.
+- [x] Restart loading of task history and checkpoints.
+- [x] Missing/orphaned checkpoint detection.
+- [x] Event/checkpoint boundary mismatch detection.
+- [x] Interrupted repeatable vs uncertain non-repeatable decisions.
+- [x] Dry-run recovery simulation.
+- [x] Recovery-attempt event recording.
+- [x] Explicit `REQUIRES_RECONCILIATION` task lifecycle state and bounded Agent Core handoff.
+- [x] End-to-end duplicate-execution prevention for successful logical operations.
 
 ### Persistence consistency
 
-- [ ] Formal event/checkpoint consistency rules documented in code.
-- [ ] Operation IDs and idempotency keys across execution boundaries.
-- [ ] Recovery tests for every event/checkpoint ordering.
+- [x] Formal event/checkpoint consistency rules documented in code.
+- [x] Operation IDs and idempotency keys across execution boundaries.
+- [x] Disk-backed recovery/restart regression coverage for durable operation identity.
 - [ ] Multi-process writer stress tests.
 - [ ] Bounded replay/performance benchmark.
 
 ### Canonical actions and read-only tools
 
-- [~] Model-independent versioned action/tool contracts.
-- [~] Typed arguments, outputs, errors, timeouts, cancellation, permissions, and risk.
-- [~] Registry discovery and validation.
-- [~] Explicit allowed-root read-only filesystem tools.
-- [~] Path traversal/symlink containment and output limits.
-- [~] Audit events for successful and failed invocation.
-- [ ] Deterministic post-action verification integration.
-- [ ] Full Phase 3 integration/acceptance suite.
+- [x] Model-independent versioned action/tool contracts.
+- [x] Typed arguments, outputs, errors, timeouts, cancellation, permissions, and risk.
+- [x] Registry discovery and validation.
+- [x] Explicit allowed-root read-only filesystem tools.
+- [x] Path traversal/symlink containment and output limits.
+- [x] Audit events for successful and failed invocation.
+- [x] Deterministic post-action verification integration in bounded execution.
+- [x] Full Phase 3 integration/acceptance suite for implemented scope.
 
 ### Phase 3 acceptance criteria
 
@@ -116,16 +117,17 @@ Checkbox meanings:
 - [x] Read-only tools enforce explicit permissions and roots in tested cases.
 - [x] Every tool invocation emits a canonical audit event in tested cases.
 - [x] Existing Phase 1/2 behavior remains compatible.
-- [ ] Operation idempotency, executor integration, process-level stress, and performance acceptance remain.
+- [~] Operation idempotency and bounded executor integration are verified; process-level stress and performance acceptance remain.
 
-## Phase 4 — Agent Core, Planner, and Executor — NOT IMPLEMENTED
+## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 
-- [ ] Agent lifecycle, task submission, ownership, cancellation, pause/resume, timeout, and budgets.
-- [ ] Intent/task analysis and clarification contracts.
-- [ ] Structured planner with validated versioned plans and dependencies.
-- [ ] Bounded executor with checkpoints, tools, verification, cancellation, and resume.
-- [ ] Execution policy for permissions, approvals, limits, stalled/repeated failure escalation.
-- [ ] End-to-end task tests with a replaceable inference provider.
+- [x] Explicit task submission and bounded Agent Core lifecycle.
+- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls and core budgets are implemented, while lease enforcement and deeper timeout isolation remain.
+- [ ] Intent/task analysis and clarification execution flow.
+- [x] Structured explicit planner validation with versioned plans, permissions, and dependencies.
+- [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, and restart resume.
+- [x] Execution policy for read-only permissions, risk, and plan bounds.
+- [~] End-to-end task tests with a replaceable inference provider; explicit deterministic plans are covered, provider-driven planning remains.
 
 ## Phase 5 — Persistent memory foundation — NOT IMPLEMENTED
 
@@ -225,10 +227,10 @@ Checkbox meanings:
 
 ### Phase 3
 
-- Status: PARTIALLY COMPLETE — core implementation tested; phase acceptance hardening remains.
-- Start state: clean remote `main` at `a17ab18`.
-- Core deliverables: verification engine, recovery controller, canonical read-only tool registry.
-- Verified suite after integration: **77 passed**.
+- Status: CORE + EXECUTION HARDENING VERIFIED — stress/benchmark acceptance remains.
+- Start state: clean remote `main` at `11697d3c`.
+- Core deliverables: verification engine, recovery controller, canonical read-only tool registry, operation identity/idempotency, and bounded executor integration.
+- Verified suite after integration: **85 passed**.
 - Core quality gates: Ruff, format, dependency, lock, and diff checks passed.
-- Completion rule: do not mark the entire phase `[x]` until operation idempotency, crash-boundary coverage, executor integration, and stress/benchmark acceptance criteria pass.
-- Next concrete action: add operation IDs/idempotency and build the bounded Agent Core/executor around these verified boundaries.
+- Remaining acceptance: process-level stress, crash injection at every write boundary, and replay/performance benchmarks.
+- Next concrete action: add provider-driven structured planning and strengthen ownership/timeout isolation.

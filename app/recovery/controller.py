@@ -392,6 +392,10 @@ class RecoveryController:
             mismatched.append("last_completed_step_id")
         if payload.get("resume_decision") != record.resume_decision().value:
             mismatched.append("resume_decision")
+        if payload.get("active_operation_id") != record.active_operation_id:
+            mismatched.append("active_operation_id")
+        if payload.get("active_idempotency_key") != record.active_idempotency_key:
+            mismatched.append("active_idempotency_key")
         if record.source_event_id != event.event_id:
             mismatched.append("source_event_id")
         return mismatched

@@ -37,6 +37,13 @@ class CheckpointRecord(BaseModel):
     completed_outputs: dict[str, Any] = Field(default_factory=dict)
     recovery_notes: list[str] = Field(default_factory=list)
     source_event_id: str | None = None
+    active_operation_id: str | None = None
+    active_idempotency_key: str | None = None
+    completed_operation_ids: dict[str, str] = Field(default_factory=dict)
+    completed_idempotency_keys: dict[str, str] = Field(default_factory=dict)
+    budget_usage: dict[str, Any] = Field(default_factory=dict)
+    owner_id: str | None = None
+    lease_expires_at: datetime | None = None
 
     def resume_decision(self) -> ResumeDecision:
         if self.active_step_id is None:
@@ -65,6 +72,10 @@ class CheckpointStore:
                 "active_step_id": checkpoint.active_step_id,
                 "last_completed_step_id": checkpoint.last_completed_step_id,
                 "resume_decision": checkpoint.resume_decision().value,
+                "active_operation_id": checkpoint.active_operation_id,
+                "active_idempotency_key": checkpoint.active_idempotency_key,
+                "completed_operation_ids": checkpoint.completed_operation_ids,
+                "completed_idempotency_keys": checkpoint.completed_idempotency_keys,
             },
         )
         persisted = checkpoint.model_copy(update={"source_event_id": event.event_id})
