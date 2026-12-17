@@ -75,7 +75,7 @@
 - `app/hardening/` provides a Windows-compatible `spawn` process boundary for picklable callables, classifying explicit success, child failure, crash, timeout, cancellation, and launch failure without inferring success from abnormal termination.
 - `amir-ai-threat-model.md` documents repository-grounded assets, trust boundaries, abuse paths, risks, mitigations, residual gaps, and manual-review focus paths; `tests/unit/test_security_regressions.py` pins loopback/auth, filesystem containment, credential redaction, process-crash, and transport defaults.
 - `app/release/` provides report-only release preflight checks for required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean Git state, and optional remote-main synchronization.
-- `app/plugins/` provides declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; registration and lifecycle transitions do not execute plugin code.
+- `app/plugins/` provides declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; registration and lifecycle transitions do not execute plugin code. `app/plugins/sdk.py` adds draft templates, host compatibility reports, and a non-executing extension test harness.
 
 ## Next concrete actions
 

@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 18:15:50)
+
+### Added Files
+- app\plugins\sdk.py
+- tests\unit\test_plugin_sdk.py
+
+### Modified Files
+- app\plugins\__init__.py
+
+
 ## Code Changes (2026-12-17 18:09:54)
 
 ### Added Files
@@ -415,7 +425,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
 - `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality.
-- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code.
+- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, plugin contracts, and memory bank.
 
 ## Deliberate remaining scope

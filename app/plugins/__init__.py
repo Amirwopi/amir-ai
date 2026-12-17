@@ -7,6 +7,15 @@ from .models import (
     PluginRevision,
     PluginStatus,
 )
+from .sdk import (
+    PluginCompatibilityFinding,
+    PluginCompatibilityPolicy,
+    PluginCompatibilityReport,
+    PluginHostContract,
+    PluginTemplate,
+    PluginTestHarness,
+    PluginTestReport,
+)
 from .store import PluginStore
 
 __all__ = [
@@ -15,5 +24,12 @@ __all__ = [
     "PluginPermission",
     "PluginRevision",
     "PluginStatus",
+    "PluginCompatibilityFinding",
+    "PluginCompatibilityPolicy",
+    "PluginCompatibilityReport",
+    "PluginHostContract",
+    "PluginTemplate",
+    "PluginTestHarness",
+    "PluginTestReport",
     "PluginStore",
 ]
