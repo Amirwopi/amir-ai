@@ -189,7 +189,7 @@ Checkbox meanings:
 - [~] Dependency-free bounded benchmark/resource-budget suite covers persistence append/replay, memory query, and isolated process execution with elapsed-time and peak-allocation reports. `benchmarks/inference_profile.py` now reports injected inference latency/throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU metrics; live provider and hardware-specific profiling remain.
 - [~] JSONL crash-tail, corruption, restart, backup/restore, health-statistics, and multiprocess append stress coverage is implemented; typed filesystem permission and inference disconnect/timeout regression coverage is now included, while system-level permission and backup/restore testing remains.
 - [~] Repository-grounded threat model and regression reviews cover filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege boundaries; explicit exposure validation now covers reverse-proxy bearer requirements and fail-closed multi-user/public-network rejection, while external proxy deployment review remains.
-- [~] Deterministic report-only release preflight validates required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/rollback and full offline install matrix remain. JSONL migration validation rejects corrupt/duplicate records, source aliasing, and destination overwrite without writing.
+- [~] Deterministic report-only release preflight validates required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality. `app/release/matrix.py` now validates local install metadata, version-directed upgrade/rollback candidates, and non-writing JSONL migration checks; actual package installation and multi-platform offline matrix remain.
 
 ## Phase 14 — Extensibility and ecosystem — IN PROGRESS
 
@@ -205,7 +205,7 @@ Checkbox meanings:
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with injected inference/host profiling and explicit unavailable metrics; broader live-provider and hardware budgets remain.
 - [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, process crash boundaries, typed permission errors, provider disconnect/timeout behavior, and explicit reverse-proxy/multi-user/public exposure profiles; external proxy controls remain.
 - [x] Documentation synchronization process.
-- [ ] Reports after every completed phase.
+- [~] Reports are maintained for completed slices and current project status; formal reports for every historical phase and final phase closure remain.
 
 ## Phase completion record
 

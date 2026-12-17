@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 19:08:39)
+
+### Added Files
+- app\release\matrix.py
+- tests\unit\test_release_matrix.py
+
+### Modified Files
+- app\release\__init__.py
+
+
 ## Code Changes (2026-12-17 19:02:51)
 
 ### Added Files
@@ -500,7 +510,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
 - `tests/unit/test_permission_disconnect.py`: typed filesystem `permission_denied` mapping and provider disconnect/timeout regressions prove those failures remain explicit non-success outcomes after retry handling.
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
-- `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; `validate_jsonl_migration` validates typed source records, duplicate IDs, source/destination aliasing, and destination overwrite safety without writing migration output.
+- `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; `validate_jsonl_migration` validates typed source records, duplicate IDs, source/destination aliasing, and destination overwrite safety without writing migration output. `validate_release_matrix` adds local install metadata, version-directed upgrade/rollback candidate checks, and non-writing migration scenarios without package/network commands.
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, and expanded multiprocess append stress tests.
 - `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `benchmarks/inference_profile.py`: injected inference profiling reports latency, throughput, Python peak allocation, CPU process time, best-effort Windows RSS, and optional injected GPU memory; unavailable telemetry is explicit and no model server is started.
