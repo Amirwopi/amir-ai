@@ -1,6 +1,12 @@
 """Application-owned plugin manifest and lifecycle contracts."""
 
-from .bundle import PluginBundleReport, PluginBundleTemplate, PluginBundleValidator
+from .bundle import (
+    PluginBundleArchiveReport,
+    PluginBundlePublisher,
+    PluginBundleReport,
+    PluginBundleTemplate,
+    PluginBundleValidator,
+)
 from .integration import PluginIntegrationPolicy, PluginIntegrationStatus, PluginToolGrant
 from .matrix import PluginCompatibilityMatrix, PluginCompatibilityMatrixReport, PluginMatrixEntry
 from .models import (
@@ -22,6 +28,8 @@ from .sdk import (
 from .store import PluginStore
 
 __all__ = [
+    "PluginBundleArchiveReport",
+    "PluginBundlePublisher",
     "PluginBundleReport",
     "PluginBundleTemplate",
     "PluginBundleValidator",

@@ -1,5 +1,21 @@
 # Active Context
 
+## Code Changes (2026-12-17 20:39:27)
+
+### Modified Files
+- tests\unit\test_plugin_bundle_publish.py
+
+
+## Code Changes (2026-12-17 20:37:39)
+
+### Added Files
+- tests\unit\test_plugin_bundle_publish.py
+
+### Modified Files
+- app\plugins\bundle.py
+- app\plugins\__init__.py
+
+
 ## Code Changes (2026-12-17 20:33:09)
 
 ### Added Files
@@ -1539,7 +1555,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `benchmarks/inference_profile.py`: synchronous and asynchronous injected inference profiling reports latency, throughput, Python peak allocation, CPU process time, best-effort Windows RSS, and optional injected GPU memory; unavailable telemetry is explicit. `tests/stress/test_async_inference_profile.py` exercises the real `LlamaCppProvider.chat` request/response boundary through an injected transport without starting a model server.
 - `app/inference/llama_cpp.py`: empty optional reasoning settings are omitted from provider requests, preserving the provider contract for runtimes that reject empty values.
-- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/matrix.py` adds stable batch compatibility reporting and duplicate revision detection. `app/plugins/bundle.py` adds non-executing bundle templates and validation for manifest/docs/tests requirements, draft-only packaging, and symlink containment. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
+- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/matrix.py` adds stable batch compatibility reporting and duplicate revision detection. `app/plugins/bundle.py` adds non-executing bundle templates and validation for manifest/docs/tests requirements, draft-only packaging, and symlink containment, plus deterministic ZIP publishing and archive verification with safe paths, overwrite protection, and SHA-256 metadata. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, plugin contracts, and memory bank.
 
 ## Deliberate remaining scope
