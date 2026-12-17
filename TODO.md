@@ -173,10 +173,10 @@ Checkbox meanings:
 - [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
 - [~] Controlled loopback HTTP startup/shutdown transport and bounded background task management with explicit lifecycle/audit; restart recovery remains.
 
-## Phase 11 — Local UI — NOT IMPLEMENTED
+## Phase 11 — Local UI — IN PROGRESS
 
-- [ ] Local chat, streaming, sessions, task submission/control, progress, errors, bilingual Persian/English and RTL support.
-- [ ] Task, memory, tool/permission, and system dashboards reflecting actual state only.
+- [~] Framework-independent chat/dashboard view models with bilingual Persian/English labels, RTL metadata, and actual-state-only projections; concrete browser transport/streaming/session controls remain.
+- [x] Task, memory, and research dashboard projections reflect canonical state only; tool/permission/system views remain.
 
 ## Phase 12 — Advanced autonomy — NOT IMPLEMENTED
 
