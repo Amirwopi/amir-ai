@@ -8,6 +8,7 @@ from collections import defaultdict, deque
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
+from app.autonomy import DurableAutonomyQueue
 from app.config import Settings
 from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
@@ -21,6 +22,7 @@ from .models import (
     ApiResponse,
     ChatStreamRequest,
     MemoryQueryRequest,
+    QueueJobRequest,
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
@@ -73,6 +75,7 @@ class LocalApiService:
         models_provider: Callable[[], list[dict[str, Any]]] | None = None,
         stream_provider: Any | None = None,
         tools: ToolRegistry | None = None,
+        autonomy_queue: DurableAutonomyQueue | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -84,6 +87,7 @@ class LocalApiService:
         self.models_provider = models_provider
         self.stream_provider = stream_provider
         self.tools = tools
+        self.autonomy_queue = autonomy_queue
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -139,6 +143,8 @@ class LocalApiService:
             "tools.list": self._list_tools,
             "tools.describe": self._describe_tool,
             "tools.validate": self._validate_tool,
+            "autonomy.reconcile": self._reconcile_autonomy,
+            "autonomy.requeue": self._requeue_autonomy,
         }
         return handlers[request.route](request.payload)
 
@@ -202,6 +208,21 @@ class LocalApiService:
         if self.models_provider is None:
             return []
         return self.models_provider()
+
+    def _reconcile_autonomy(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        if payload:
+            raise ValueError("autonomy.reconcile does not accept a payload")
+        if self.autonomy_queue is None:
+            raise ApiError(503, "autonomy_unavailable", "autonomy queue is not configured")
+        recoveries = self.autonomy_queue.reconcile_after_restart()
+        return [item.model_dump(mode="json") for item in recoveries]
+
+    def _requeue_autonomy(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self.autonomy_queue is None:
+            raise ApiError(503, "autonomy_unavailable", "autonomy queue is not configured")
+        request = QueueJobRequest.model_validate(payload)
+        job = self.autonomy_queue.requeue_reconciled(request.job_id)
+        return job.model_dump(mode="json")
 
     def _list_tools(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         if payload:

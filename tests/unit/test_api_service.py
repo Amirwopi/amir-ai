@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from app.api import ApiConfig, ApiRequest, LocalApiService
+from app.autonomy import DurableAutonomyQueue, QueueJobStatus
 from app.config import Settings
 from app.memory import MemoryStore
 from app.persistence import EventStore
@@ -33,6 +34,56 @@ class ToolArgs(BaseModel):
 
 class ToolResultModel(BaseModel):
     size: int
+
+
+def test_api_autonomy_recovery_requires_explicit_requeue(tmp_path: Path):
+    events = EventStore(tmp_path / "events.jsonl")
+    queue = DurableAutonomyQueue(tmp_path / "queue.jsonl")
+    job = queue.enqueue("task-1", {"objective": "inspect"})
+    queue.transition(job.job_id, QueueJobStatus.RUNNING)
+    service = LocalApiService(
+        events=events,
+        tasks=TaskRepository(events),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        autonomy_queue=DurableAutonomyQueue(queue.path),
+    )
+
+    recovered = service.handle(ApiRequest(route="autonomy.reconcile"))
+    current = service.handle(ApiRequest(route="autonomy.requeue", payload={"job_id": job.job_id}))
+
+    assert recovered.status_code == 200
+    assert recovered.body[0]["status"] == "requires_reconciliation"
+    assert current.status_code == 200
+    assert current.body["status"] == "queued"
+    assert current.body["result"] is None
+
+
+def test_api_autonomy_recovery_requires_auth_and_reconciliation(tmp_path: Path):
+    events = EventStore(tmp_path / "events.jsonl")
+    queue = DurableAutonomyQueue(tmp_path / "queue.jsonl")
+    job = queue.enqueue("task-1")
+    service = LocalApiService(
+        events=events,
+        tasks=TaskRepository(events),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        config=ApiConfig(bearer_token="secret"),
+        autonomy_queue=queue,
+    )
+
+    unauthorized = service.handle(ApiRequest(route="autonomy.reconcile"))
+    not_reconciled = service.handle(
+        ApiRequest(
+            route="autonomy.requeue",
+            payload={"job_id": job.job_id},
+            bearer_token="secret",
+        )
+    )
+
+    assert unauthorized.status_code == 401
+    assert not_reconciled.status_code == 400
+    assert "reconciled" in not_reconciled.body["message"]
 
 
 def test_api_health_task_history_research_and_audit(tmp_path: Path):

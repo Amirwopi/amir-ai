@@ -38,8 +38,9 @@
 - Added proposal-only bounded adaptive replanning with evidence links, attempt budgets, and explicit approval/rejection.
 - Added bounded auditable API streaming with UTF-8 byte/chunk limits, cooperative cancellation, terminal markers, and NDJSON transport.
 - Added read-only API tools discovery, description, and argument-validation routes backed by the explicit tool registry; API routes never invoke tools.
+- Added API autonomy reconciliation and explicit requeue routes; interrupted work remains non-success until explicitly reconciled.
 - Fixed working-memory compaction/snapshot ordering when rapid writes share a timestamp by using deterministic append-order tie-breaking.
-- Added 116 focused/integration/stress tests; the integrated suite now contains 145 tests.
+- Added 118 focused/integration/stress tests; the integrated suite now contains 147 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

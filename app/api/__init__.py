@@ -8,6 +8,7 @@ from .models import (
     ApiStreamChunk,
     ChatStreamRequest,
     MemoryQueryRequest,
+    QueueJobRequest,
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
@@ -40,4 +41,5 @@ __all__ = [
     "TaskGetRequest",
     "ToolLookupRequest",
     "ToolValidateRequest",
+    "QueueJobRequest",
 ]

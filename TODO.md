@@ -169,7 +169,7 @@ Checkbox meanings:
 
 ## Phase 10 — Local API/service layer — IN PROGRESS
 
-- [~] Dependency-free local API service boundary with health, tasks/history, memory, research objective, diagnostics, models, safe configuration, bounded streaming, and read-only tools discovery/validation endpoints; restart recovery/remaining transport features remain.
+- [~] Dependency-free local API service boundary with health, tasks/history, memory, research objective, diagnostics, models, safe configuration, bounded streaming, read-only tools discovery/validation, and explicit autonomy restart-recovery/requeue endpoints; remaining transport features remain.
 - [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
 - [~] Controlled loopback HTTP startup/shutdown transport and bounded background task management with explicit lifecycle/audit; restart recovery remains.
 
@@ -180,7 +180,7 @@ Checkbox meanings:
 
 ## Phase 12 — Advanced autonomy — IN PROGRESS
 
-- [~] Durable bounded autonomy queue with explicit terminal states, restart reconciliation, and explicit requeue; scheduling/deadlines/partial-result intervention remain.
+- [x] Durable bounded autonomy queue with explicit terminal states, API-visible restart reconciliation, and explicit requeue; scheduling/deadlines/partial-result intervention remain.
 - [~] Bounded adaptive replanning proposals with evidence, attempt budget, persistence, and explicit approval/rejection; automatic execution and multi-task coordination/isolation remain.
 - [x] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause with fail-closed decisions.
 

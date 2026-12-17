@@ -104,6 +104,12 @@ class ToolValidateRequest(ToolLookupRequest):
     arguments: dict[str, Any] = Field(default_factory=dict)
 
 
+class QueueJobRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str = Field(min_length=1, max_length=256)
+
+
 class ApiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -122,6 +128,8 @@ class ApiRequest(BaseModel):
         "tools.list",
         "tools.describe",
         "tools.validate",
+        "autonomy.reconcile",
+        "autonomy.requeue",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)
