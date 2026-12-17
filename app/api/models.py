@@ -93,6 +93,17 @@ class ApiStreamChunk(BaseModel):
     error: str | None = None
 
 
+class ToolLookupRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=256)
+    version: str | None = None
+
+
+class ToolValidateRequest(ToolLookupRequest):
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
 class ApiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -108,6 +119,9 @@ class ApiRequest(BaseModel):
         "models",
         "configuration",
         "chat.stream",
+        "tools.list",
+        "tools.describe",
+        "tools.validate",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)

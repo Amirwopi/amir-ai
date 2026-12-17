@@ -1,11 +1,19 @@
 from pathlib import Path
 
+from pydantic import BaseModel
+
 from app.api import ApiConfig, ApiRequest, LocalApiService
 from app.config import Settings
 from app.memory import MemoryStore
 from app.persistence import EventStore
 from app.research import ResearchStore
 from app.tasks import TaskRepository
+from app.tools import (
+    ToolContract,
+    ToolPermission,
+    ToolRegistry,
+    ToolRisk,
+)
 
 
 def make_service(tmp_path: Path, *, config: ApiConfig | None = None) -> LocalApiService:
@@ -17,6 +25,14 @@ def make_service(tmp_path: Path, *, config: ApiConfig | None = None) -> LocalApi
         research=ResearchStore(tmp_path / "research"),
         config=config,
     )
+
+
+class ToolArgs(BaseModel):
+    path: str
+
+
+class ToolResultModel(BaseModel):
+    size: int
 
 
 def test_api_health_task_history_research_and_audit(tmp_path: Path):
@@ -36,6 +52,54 @@ def test_api_health_task_history_research_and_audit(tmp_path: Path):
     assert len(history.body) == 1
     assert research.status_code == 200
     assert len(service.events.list_records()) == 5
+
+
+def test_api_tools_discovery_and_validation_never_invokes_handler(tmp_path: Path):
+    events = EventStore(tmp_path / "events.jsonl")
+    registry = ToolRegistry(events)
+    invoked = False
+
+    def handler(arguments, context):
+        nonlocal invoked
+        invoked = True
+        return ToolResultModel(size=1)
+
+    registry.register(
+        ToolContract(
+            name="file.inspect",
+            version="1.0.0",
+            description="Inspect a file",
+            args_model=ToolArgs,
+            result_model=ToolResultModel,
+            permissions=frozenset({ToolPermission.FILESYSTEM_READ}),
+            risk=ToolRisk.READ_ONLY,
+        ),
+        handler,
+    )
+    service = LocalApiService(
+        events=events,
+        tasks=TaskRepository(events),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        tools=registry,
+    )
+
+    listed = service.handle(ApiRequest(route="tools.list"))
+    described = service.handle(ApiRequest(route="tools.describe", payload={"name": "file.inspect"}))
+    validated = service.handle(
+        ApiRequest(
+            route="tools.validate",
+            payload={"name": "file.inspect", "arguments": {"path": "a.txt"}},
+        )
+    )
+
+    assert listed.status_code == 200
+    assert listed.body[0]["name"] == "file.inspect"
+    assert described.status_code == 200
+    assert described.body["args_schema"]["properties"]["path"]["type"] == "string"
+    assert validated.status_code == 200
+    assert not invoked
+    assert all(event.event_type == "api.request" for event in events.list_records())
 
 
 def test_api_authorization_rate_limit_and_validation(tmp_path: Path):

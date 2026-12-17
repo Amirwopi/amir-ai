@@ -242,17 +242,33 @@ class WorkingMemory:
         return event
 
     def snapshot(self) -> list[MemoryEvent]:
-        return [
-            hit.memory
-            for hit in self.store.query(
-                MemoryQuery(kind=MemoryKind.WORKING, session_id=self.session_id)
-            )
+        current = self.store.current(include_expired=False)
+        order = {
+            event.memory_id: index
+            for index, event in enumerate(self.store.events())
+            if event.memory_id in current
+        }
+        entries = [
+            event
+            for event in current.values()
+            if event.kind is MemoryKind.WORKING and event.session_id == self.session_id
         ]
+        return sorted(
+            entries,
+            key=lambda event: (event.created_at, order[event.memory_id]),
+            reverse=True,
+        )
 
     def compact(self) -> int:
+        current = self.store.current(include_expired=False)
+        order = {
+            event.memory_id: index
+            for index, event in enumerate(self.store.events())
+            if event.memory_id in current
+        }
         entries = sorted(
-            self.store.current(include_expired=False).values(),
-            key=lambda event: event.created_at,
+            current.values(),
+            key=lambda event: (event.created_at, order[event.memory_id]),
             reverse=True,
         )
         entries = [

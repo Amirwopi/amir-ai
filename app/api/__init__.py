@@ -11,6 +11,8 @@ from .models import (
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
+    ToolLookupRequest,
+    ToolValidateRequest,
 )
 from .service import ApiError, LocalApiService, RequestRateLimiter
 from .streaming import StreamCancelled, StreamLimitError, bounded_stream
@@ -36,4 +38,6 @@ __all__ = [
     "bounded_stream",
     "TaskCreateRequest",
     "TaskGetRequest",
+    "ToolLookupRequest",
+    "ToolValidateRequest",
 ]

@@ -1,5 +1,20 @@
 # Active Context
 
+## Code Changes (2026-12-17 17:15:06)
+
+### Modified Files
+- app\memory\store.py
+
+
+## Code Changes (2026-12-17 17:11:18)
+
+### Modified Files
+- app\api\models.py
+- app\api\service.py
+- app\api\__init__.py
+- tests\unit\test_api_service.py
+
+
 ## Code Changes (2026-12-17 17:05:44)
 
 ### Added Files
@@ -292,11 +307,11 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - Disk-backed restart/idempotency and ownership regression coverage.
 - `tests/stress/test_multiprocess_persistence.py`: Windows multi-process JSONL append stress coverage.
 - `benchmarks/replay_benchmark.py` and bounded regression test for replay completeness/timing.
-- `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, versioned procedural memory with guarded activation, and deterministic conflict detection requiring explicit human review.
+- `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory with append-order tie-breaking for rapid writes, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, versioned procedural memory with guarded activation, and deterministic conflict detection requiring explicit human review.
 - `app/learning/`: append-only outcome evidence, explicit feedback, deterministic aggregate metrics, and regression reports; no automatic model-weight or execution-policy changes.
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
-- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, and bounded streaming routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown; restart recovery and tools endpoints remain.
+- `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, bounded streaming, and read-only tools discovery/validation routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown; restart recovery remains.
 - `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata; browser transport/session/streaming remain.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation and recovery are fail-closed with no inferred success or automatic proposal execution.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.

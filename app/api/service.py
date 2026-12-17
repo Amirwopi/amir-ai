@@ -13,6 +13,7 @@ from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
 from app.research import ResearchObjective, ResearchStore
 from app.tasks import TaskRepository
+from app.tools import ToolRegistry
 
 from .models import (
     ApiConfig,
@@ -23,6 +24,8 @@ from .models import (
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
+    ToolLookupRequest,
+    ToolValidateRequest,
 )
 from .streaming import bounded_stream
 
@@ -69,6 +72,7 @@ class LocalApiService:
         diagnostics_provider: Callable[[], dict[str, Any]] | None = None,
         models_provider: Callable[[], list[dict[str, Any]]] | None = None,
         stream_provider: Any | None = None,
+        tools: ToolRegistry | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -79,6 +83,7 @@ class LocalApiService:
         self.diagnostics_provider = diagnostics_provider
         self.models_provider = models_provider
         self.stream_provider = stream_provider
+        self.tools = tools
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -131,6 +136,9 @@ class LocalApiService:
             "diagnostics": self._diagnostics,
             "models": self._models,
             "configuration": self._configuration,
+            "tools.list": self._list_tools,
+            "tools.describe": self._describe_tool,
+            "tools.validate": self._validate_tool,
         }
         return handlers[request.route](request.payload)
 
@@ -194,6 +202,29 @@ class LocalApiService:
         if self.models_provider is None:
             return []
         return self.models_provider()
+
+    def _list_tools(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        if payload:
+            raise ValueError("tools.list does not accept a payload")
+        if self.tools is None:
+            return []
+        return [item.model_dump(mode="json") for item in self.tools.list_tools()]
+
+    def _describe_tool(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self.tools is None:
+            raise ApiError(503, "tools_unavailable", "tool registry is not configured")
+        request = ToolLookupRequest.model_validate(payload)
+        return self.tools.describe(request.name, request.version).model_dump(mode="json")
+
+    def _validate_tool(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self.tools is None:
+            raise ApiError(503, "tools_unavailable", "tool registry is not configured")
+        request = ToolValidateRequest.model_validate(payload)
+        return self.tools.validate_arguments(
+            request.name,
+            request.arguments,
+            request.version,
+        ).model_dump(mode="json")
 
     async def stream(self, request: ApiRequest) -> AsyncIterator[Any]:
         """Stream a validated request through the injected provider."""
