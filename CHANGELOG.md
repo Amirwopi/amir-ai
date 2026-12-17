@@ -58,7 +58,8 @@
 - Added dependency-free injected inference/host-resource profiling for latency, throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU telemetry.
 - Added permission and disconnect regressions proving filesystem permission errors and inference provider timeouts/disconnects remain typed, explicit, and fail-closed.
 - Added explicit API deployment exposure validation for local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
-- Added 169 focused/integration/stress/e2e tests; the integrated suite now contains 198 tests.
+- Added browser session lifecycle end-to-end coverage for durable UI state, task association, sensitive filtering, static shell safety, restart reload, and malformed requests.
+- Added 171 focused/integration/stress/e2e tests; the integrated suite now contains 200 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
