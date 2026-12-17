@@ -67,7 +67,7 @@
 - Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, a replaceable local embedding boundary with rebuildable semantic indexing, versioned procedural memory with guarded activation, and explicit conflict review without automatic resolution.
 - `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, and regression reports; it does not modify model weights or execution policy automatically.
 - `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated verified learning patterns, and restart-safe usage analytics.
-- `app/research/` provides provider-neutral objectives, source/evidence/citation/run contracts, trust labels, freshness metadata, append-only JSONL storage, and bounded untrusted-content controls. Adapters, summaries, local API, and UI remain.
+- `app/research/` provides provider-neutral objectives, source/evidence/citation/run contracts, trust labels, freshness metadata, append-only JSONL storage, bounded untrusted-content controls, and an explicit-root local/project search adapter. Summaries/web adapters, local API, and UI remain.
 
 ## Next concrete actions
 

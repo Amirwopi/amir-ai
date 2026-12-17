@@ -163,7 +163,7 @@ Checkbox meanings:
 ## Phase 9 — Research engine — IN PROGRESS
 
 - [x] Research objectives, source/evidence/citation contracts, freshness, trust, and provenance-preserving JSONL storage.
-- [ ] Local/project search and optional isolated web adapters.
+- [x] Bounded local/project search adapter with explicit roots; isolated web adapters remain optional and unimplemented.
 - [ ] Evidence-backed summaries and conflict detection remain.
 - [x] Untrusted-content labeling and source-count/content-size/orphan-link controls; network/download/prompt-injection isolation remains.
 
