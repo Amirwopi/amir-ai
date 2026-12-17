@@ -63,7 +63,9 @@
 - Added explicit API deployment exposure validation for local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
 - Added browser session lifecycle end-to-end coverage for durable UI state, task association, sensitive filtering, static shell safety, restart reload, and malformed requests.
 - Added report-only installation/upgrade/rollback matrix validation for local metadata, version direction, offline dependency gaps, and non-writing JSONL migrations.
-- Added 180 focused/integration/stress/e2e tests; the integrated suite now contains 209 tests.
+- Added an isolated offline installation smoke matrix that builds a wheel, installs it with no network/index/dependencies, runs an import smoke, and explicitly reports unavailable peer platforms.
+- Fixed provider request construction so empty optional reasoning settings are omitted rather than sent as invalid empty values.
+- Added 182 focused/integration/stress/e2e tests; the integrated suite now contains 211 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

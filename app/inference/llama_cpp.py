@@ -270,7 +270,7 @@ class LlamaCppProvider:
         }
         if tools:
             payload["tools"] = tools
-        if self.settings.reasoning_effort is not None:
+        if self.settings.reasoning_effort:
             payload["reasoning_effort"] = self.settings.reasoning_effort
         return payload
 
