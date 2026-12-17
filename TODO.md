@@ -201,7 +201,7 @@ Checkbox meanings:
 
 - [x] Unit tests and static quality gates are established.
 - [~] Disk-backed failure/recovery/security testing is established and expanding, including crash-tail repair, validated restore, health statistics, and multiprocess append stress coverage.
-- [~] Deterministic loopback/browser end-to-end coverage now exercises HTTP authorization, typed task creation/history, durable restart reconstruction, UI session/message persistence, sensitive-message filtering, static shell safety, and malformed-request failure; broader subsystem matrix remains.
+- [~] Deterministic loopback/browser and cross-subsystem disk-backed e2e coverage now exercises HTTP authorization, typed task creation/history, durable restart reconstruction, UI session/message persistence, sensitive filtering, research objective/source/evidence/citation/run persistence, canonical-event consistency, static shell safety, and malformed-request failure; broader subsystem matrix remains.
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with injected inference/host profiling and explicit unavailable metrics; broader live-provider and hardware budgets remain.
 - [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, process crash boundaries, typed permission errors, provider disconnect/timeout behavior, and explicit reverse-proxy/multi-user/public exposure profiles; external proxy controls remain.
 - [x] Documentation synchronization process.
