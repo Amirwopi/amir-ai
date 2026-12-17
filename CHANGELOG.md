@@ -34,7 +34,8 @@
 - Added read-only diagnostics, model discovery, and redacted configuration API routes with injected provider boundaries.
 - Added framework-independent bilingual/RTL UI chat/dashboard view models with actual-state-only projections.
 - Added fail-closed autonomy levels, approval/prohibited-action/escalation policy evaluation, and global pause controls.
-- Added 108 focused/integration/stress tests; the integrated suite now contains 137 tests.
+- Added a durable bounded autonomy queue with explicit terminal states, conservative restart reconciliation, and explicit requeue.
+- Added 110 focused/integration/stress tests; the integrated suite now contains 139 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

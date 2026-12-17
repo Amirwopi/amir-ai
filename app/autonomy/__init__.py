@@ -8,6 +8,7 @@ from .models import (
     AutonomyRequest,
 )
 from .policy import AutonomyEvaluator, GlobalPause
+from .queue import DurableAutonomyQueue, QueueJob, QueueJobStatus, QueueRecovery
 
 __all__ = [
     "ActionClass",
@@ -16,5 +17,9 @@ __all__ = [
     "AutonomyLevel",
     "AutonomyPolicy",
     "AutonomyRequest",
+    "DurableAutonomyQueue",
     "GlobalPause",
+    "QueueJob",
+    "QueueJobStatus",
+    "QueueRecovery",
 ]

@@ -180,7 +180,7 @@ Checkbox meanings:
 
 ## Phase 12 — Advanced autonomy — IN PROGRESS
 
-- [ ] Long-running resumable tasks, queues, scheduling, deadlines, budgets, partial results, intervention.
+- [~] Durable bounded autonomy queue with explicit terminal states, restart reconciliation, and explicit requeue; scheduling/deadlines/partial-result intervention remain.
 - [ ] Bounded adaptive replanning and multi-task coordination/isolation.
 - [x] Explicit autonomy levels, approvals, prohibited actions, escalation, and global pause with fail-closed decisions.
 
