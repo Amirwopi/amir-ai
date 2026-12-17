@@ -189,7 +189,7 @@ Checkbox meanings:
 - [ ] Benchmarks for persistence, replay, memory, execution, inference, CPU/RAM/GPU use.
 - [ ] Crash, disk, permission, corruption, disconnect, restart, backup/restore, and stress tests.
 - [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
-- [ ] Installation, upgrade, migration, rollback, offline, Windows, and reproducible release validation.
+- [~] Deterministic release preflight validates required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/migration/rollback/offline matrix remains.
 
 ## Phase 14 — Extensibility and ecosystem — NOT IMPLEMENTED
 

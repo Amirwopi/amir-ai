@@ -74,6 +74,7 @@
 - `app/autonomy/` provides explicit observe/suggest/approval-required/bounded-execute levels, prohibited-action checks, escalation, approvals, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION` after restart, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets. It evaluates policy, queue, scheduling, coordination, and replan state only; it does not infer interrupted success or execute proposals.
 - `app/hardening/` provides a Windows-compatible `spawn` process boundary for picklable callables, classifying explicit success, child failure, crash, timeout, cancellation, and launch failure without inferring success from abnormal termination.
 - `amir-ai-threat-model.md` documents repository-grounded assets, trust boundaries, abuse paths, risks, mitigations, residual gaps, and manual-review focus paths; `tests/unit/test_security_regressions.py` pins loopback/auth, filesystem containment, credential redaction, process-crash, and transport defaults.
+- `app/release/` provides report-only release preflight checks for required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean Git state, and optional remote-main synchronization.
 
 ## Next concrete actions
 
