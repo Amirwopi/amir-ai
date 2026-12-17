@@ -53,7 +53,8 @@
 - Added canonical plugin integration authorization that grants only compatible active manifests access to declared canonical tool permissions and preserves explicit approval gates.
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
 - Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
-- Added 155 focused/integration/stress tests; the integrated suite now contains 184 tests.
+- Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
+- Added 156 focused/integration/stress/e2e tests; the integrated suite now contains 185 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
