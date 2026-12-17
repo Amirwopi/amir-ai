@@ -11,7 +11,7 @@ import ctypes
 import os
 import time
 import tracemalloc
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -38,6 +38,49 @@ class InferenceProfile(BaseModel):
     rss_peak_bytes: ResourceMetric
     gpu_memory_bytes: ResourceMetric
     outputs: tuple[Any, ...]
+
+
+class AsyncInferenceProfiler:
+    """Measure an injected async provider-boundary operation and host metrics."""
+
+    def __init__(
+        self,
+        operation: Callable[[], Awaitable[Any]],
+        *,
+        gpu_memory_sampler: Callable[[], int | None] | None = None,
+    ) -> None:
+        self.operation = operation
+        self.gpu_memory_sampler = gpu_memory_sampler
+
+    async def run(self, *, iterations: int = 1, keep_outputs: bool = False) -> InferenceProfile:
+        if iterations < 1:
+            raise ValueError("iterations must be positive")
+        before = _usage()
+        gpu_before = self.gpu_memory_sampler() if self.gpu_memory_sampler else None
+        outputs: list[Any] = []
+        tracemalloc.start()
+        started = time.perf_counter()
+        try:
+            for _ in range(iterations):
+                result = await self.operation()
+                if keep_outputs:
+                    outputs.append(result)
+        finally:
+            elapsed = time.perf_counter() - started
+            _, python_peak = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+        after = _usage()
+        gpu_after = self.gpu_memory_sampler() if self.gpu_memory_sampler else None
+        gpu_value = gpu_after if gpu_after is not None else gpu_before
+        return _build_profile(
+            iterations=iterations,
+            elapsed=elapsed,
+            python_peak=python_peak,
+            before=before,
+            after=after,
+            gpu_value=gpu_value,
+            outputs=outputs,
+        )
 
 
 class InferenceProfiler:
@@ -72,22 +115,43 @@ class InferenceProfiler:
         after = _usage()
         gpu_after = self.gpu_memory_sampler() if self.gpu_memory_sampler else None
         gpu_value = gpu_after if gpu_after is not None else gpu_before
-        return InferenceProfile(
+        return _build_profile(
             iterations=iterations,
-            elapsed_seconds=elapsed,
-            requests_per_second=iterations / elapsed if elapsed else float("inf"),
-            python_peak_bytes=python_peak,
-            cpu_user_seconds=_metric_delta(before, after, "user"),
-            cpu_system_seconds=_metric_delta(before, after, "system"),
-            rss_peak_bytes=_rss_metric(after),
-            gpu_memory_bytes=ResourceMetric(
-                value=gpu_value,
-                unit="bytes",
-                available=gpu_value is not None,
-                source="injected_sampler" if gpu_value is not None else "unavailable",
-            ),
-            outputs=tuple(outputs),
+            elapsed=elapsed,
+            python_peak=python_peak,
+            before=before,
+            after=after,
+            gpu_value=gpu_value,
+            outputs=outputs,
         )
+
+
+def _build_profile(
+    *,
+    iterations: int,
+    elapsed: float,
+    python_peak: int,
+    before: tuple[float, float, int | None],
+    after: tuple[float, float, int | None],
+    gpu_value: int | None,
+    outputs: list[Any],
+) -> InferenceProfile:
+    return InferenceProfile(
+        iterations=iterations,
+        elapsed_seconds=elapsed,
+        requests_per_second=iterations / elapsed if elapsed else float("inf"),
+        python_peak_bytes=python_peak,
+        cpu_user_seconds=_metric_delta(before, after, "user"),
+        cpu_system_seconds=_metric_delta(before, after, "system"),
+        rss_peak_bytes=_rss_metric(after),
+        gpu_memory_bytes=ResourceMetric(
+            value=gpu_value,
+            unit="bytes",
+            available=gpu_value is not None,
+            source="injected_sampler" if gpu_value is not None else "unavailable",
+        ),
+        outputs=tuple(outputs),
+    )
 
 
 def _usage() -> tuple[float, float, int | None]:

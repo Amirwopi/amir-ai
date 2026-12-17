@@ -62,13 +62,14 @@
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
 - Extended report-only release validation with offline dependency coverage and safe JSONL migration validation for corrupt/duplicate records, source aliasing, and destination overwrite protection.
 - Added dependency-free injected inference/host-resource profiling for latency, throughput, Python allocation, CPU time, best-effort RSS, and explicit unavailable GPU telemetry.
+- Added async provider-boundary profiling and deterministic `LlamaCppProvider.chat` transport coverage without starting a model server or requiring credentials.
 - Added permission and disconnect regressions proving filesystem permission errors and inference provider timeouts/disconnects remain typed, explicit, and fail-closed.
 - Added explicit API deployment exposure validation for local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
 - Added browser session lifecycle end-to-end coverage for durable UI state, task association, sensitive filtering, static shell safety, restart reload, and malformed requests.
 - Added report-only installation/upgrade/rollback matrix validation for local metadata, version direction, offline dependency gaps, and non-writing JSONL migrations.
 - Added an isolated offline installation smoke matrix that builds a wheel, installs it with no network/index/dependencies, runs an import smoke, and explicitly reports unavailable peer platforms.
 - Fixed provider request construction so empty optional reasoning settings are omitted rather than sent as invalid empty values.
-- Added 188 focused/integration/stress/e2e tests; the integrated suite now contains 217 tests.
+- Added 190 focused/integration/stress/e2e tests; the integrated suite now contains 219 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
