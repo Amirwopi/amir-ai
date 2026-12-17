@@ -1,5 +1,11 @@
 """Durable application-owned persistence primitives."""
 
+from .diagnostics import (
+    StorageAccessReport,
+    StoragePathCheck,
+    StoragePathKind,
+    inspect_storage_access,
+)
 from .jsonl import (
     CorruptEventError,
     DuplicateRecordError,
@@ -10,6 +16,10 @@ from .jsonl import (
 )
 
 __all__ = [
+    "StorageAccessReport",
+    "StoragePathCheck",
+    "StoragePathKind",
+    "inspect_storage_access",
     "CorruptEventError",
     "DuplicateRecordError",
     "EventRecord",

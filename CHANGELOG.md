@@ -52,6 +52,7 @@
 - Added a developer-facing plugin SDK template, host compatibility reports, and a non-executing extension test harness.
 - Added canonical plugin integration authorization that grants only compatible active manifests access to declared canonical tool permissions and preserves explicit approval gates.
 - Added deterministic plugin batch compatibility reporting with stable ordering and duplicate revision detection, without loading plugin entrypoints.
+- Added report-only canonical/backup persistence access diagnostics and disk-backed backup/restore round-trip coverage without creating or mutating paths during inspection.
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
 - Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
@@ -61,7 +62,7 @@
 - Added explicit API deployment exposure validation for local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
 - Added browser session lifecycle end-to-end coverage for durable UI state, task association, sensitive filtering, static shell safety, restart reload, and malformed requests.
 - Added report-only installation/upgrade/rollback matrix validation for local metadata, version direction, offline dependency gaps, and non-writing JSONL migrations.
-- Added 176 focused/integration/stress/e2e tests; the integrated suite now contains 205 tests.
+- Added 179 focused/integration/stress/e2e tests; the integrated suite now contains 208 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
