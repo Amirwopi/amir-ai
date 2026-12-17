@@ -32,7 +32,7 @@
 - `app/tools/`: model-independent versioned tool contracts, typed arguments/results/errors, permissions/risk metadata, registry discovery/validation, timeout/output bounds, and canonical invocation audit events.
 - Safe read-only filesystem tools for bounded directory listing, metadata, and UTF-8 file reading with explicit allowed roots, traversal checks, and symlink containment checks.
 - Phase 3 focused and integration tests use temporary disk storage and preserve the local-first architecture.
-- `app/agent/`: bounded explicit-plan Agent Core, plan/DAG/policy validation, cooperative controls, checkpointed execution, verification/tool integration, operation identity, and restart replay prevention.
+- `app/agent/`: bounded explicit-plan Agent Core, plan/DAG/policy validation, fail-closed provider preparation, cooperative controls, checkpointed execution, verification/tool integration, operation identity, and restart replay prevention.
 - `app/execution_identity.py`: deterministic operation IDs, idempotency keys, and conservative boundary classification.
 - Tool and checkpoint contracts carry operation/idempotency metadata without coupling to model output format.
 

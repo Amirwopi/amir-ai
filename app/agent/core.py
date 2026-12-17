@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
+from app.inference import ModelProvider
 from app.persistence import EventStore
 from app.recovery import RecoveryAction, RecoveryController
 from app.tasks import CheckpointStore, Task, TaskRepository, TaskStatus
 from app.tools import ToolRegistry
 from app.verification import VerificationEngine
 
-from .contracts import AgentBudgets, AgentError, AgentErrorCode, AgentRunResult, ExecutionPlan
+from .analyzer import TaskAnalyzer
+from .contracts import (
+    AgentBudgets,
+    AgentError,
+    AgentErrorCode,
+    AgentPreparationResult,
+    AgentRunResult,
+    ExecutionPlan,
+)
 from .control import ControlToken
 from .executor import BoundedExecutor
+from .planner import StructuredPlanner
 from .policy import ExecutionPolicy
 
 
@@ -37,6 +48,8 @@ class AgentCore:
         self.policy = policy or ExecutionPolicy()
         self.verifier = VerificationEngine(workspace_root or checkpoints.directory, events=events)
         self._controls: dict[str, ControlToken] = {}
+        self.analyzer = TaskAnalyzer()
+        self.planner = StructuredPlanner()
         self.executor = BoundedExecutor(
             self.repository,
             checkpoints,
@@ -61,6 +74,37 @@ class AgentCore:
             task_id=task_id,
             session_id=session_id,
         )
+
+    async def prepare(
+        self,
+        task_id: str,
+        *,
+        provider: ModelProvider,
+        clarification_answers: Mapping[str, str] | None = None,
+    ) -> AgentPreparationResult:
+        """Analyze and plan without executing any tool.
+
+        The method is deliberately separate from ``run``: model output cannot
+        authorize an action until analysis and plan validation both succeed.
+        """
+
+        task = self.repository.get(task_id)
+        analysis = await self.analyzer.analyze(
+            task,
+            provider=provider,
+            budgets=self.budgets,
+            clarification_answers=clarification_answers,
+        )
+        if not analysis.supported or analysis.requires_clarification:
+            return AgentPreparationResult(task_id=task_id, analysis=analysis)
+        planning = await self.planner.plan_from_provider(
+            task_id,
+            analysis,
+            provider=provider,
+            registry=self.registry,
+            budgets=self.budgets,
+        )
+        return AgentPreparationResult(task_id=task_id, analysis=analysis, planning=planning)
 
     async def run(self, task_id: str, plan: ExecutionPlan) -> AgentRunResult:
         control = self._controls.setdefault(task_id, ControlToken())

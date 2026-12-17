@@ -161,6 +161,16 @@ class PlanningResult(BaseModel):
     error: AgentError | None = None
 
 
+class AgentPreparationResult(BaseModel):
+    """Analysis/planning result before any tool execution is authorized."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    task_id: str
+    analysis: IntentAnalysisResult
+    planning: PlanningResult | None = None
+
+
 class StepExecutionRecord(BaseModel):
     """Captured tool, audit, and verification state for one completed or failed step."""
 

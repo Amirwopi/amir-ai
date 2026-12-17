@@ -11,9 +11,10 @@
 - Added bounded read-only filesystem tools for directory listing, metadata, and UTF-8 file reads with explicit roots and traversal/symlink containment.
 - Added deterministic operation IDs, idempotency keys, checkpoint boundary metadata, and successful logical-call replay protection.
 - Added bounded explicit-plan Agent Core, planner/policy validation, checkpointed executor, verification integration, cancellation, and disk-backed restart resume.
-- Added 56 focused/integration execution tests; the integrated suite now contains 85 tests.
+- Added capability-gated intent analysis and structured JSON provider-plan validation that fails closed before tool execution.
+- Added 59 focused/integration execution tests; the integrated suite now contains 88 tests.
 
-Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Provider-driven planning, process-level stress, and performance hardening remain future work.
+Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Clarification continuation, approvals, durable ownership, process-level stress, and performance hardening remain future work.
 
 ### Phase 2 — durable task foundation
 

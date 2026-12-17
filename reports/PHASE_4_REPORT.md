@@ -47,7 +47,7 @@ The implementation is local-first and model-independent. An explicit application
 
 ## Explicit limitations
 
-- Provider-driven intent analysis and model-generated planning are not implemented; unsupported inference planning must remain fail-closed.
+- Provider-driven preparation now performs capability-gated intent analysis and structured JSON plan validation, but clarification continuation, approval, and provider-driven end-to-end execution are not complete.
 - `ControlToken` is cooperative and in-process; durable ownership lease enforcement is not complete.
 - Tool timeout behavior still depends on the existing daemon-thread/cooperative deadline implementation; process isolation is future hardening.
 - Checkpoint and event writes remain separate durable operations. Recovery detects boundary mismatch rather than providing a cross-file transaction.

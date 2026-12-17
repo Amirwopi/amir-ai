@@ -39,3 +39,16 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 1. Run final staged-diff/secret/large-file audit.
 2. Commit and push only verified work; compare local HEAD with `origin/main`.
 3. Continue with structured provider planning and stronger execution ownership/control only after this release is synchronized.
+
+## Code Changes (2026-12-17 14:58:57)
+
+### Added Files
+- app\agent\analyzer.py
+- tests\unit\test_agent_planning.py
+
+### Modified Files
+- app\agent\contracts.py
+- app\agent\core.py
+- app\agent\planner.py
+- app\agent\__init__.py
+

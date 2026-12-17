@@ -29,7 +29,7 @@ The suite uses injected HTTP/process transports and real temporary disk files fo
 - **Recovery controller — 14 tests:** dry-run behavior; repeatable restart; pending resume; non-repeatable human reconciliation; missing/orphaned/corrupt checkpoints; event/checkpoint boundary mismatch; invalid task history; safe checkpoint scanning; canonical recovery attempt events.
 - **Read-only tools — 14 tests:** discovery; typed contracts; bounded listing/reading; metadata; traversal/absolute/symlink containment; malformed/unknown/version-invalid calls; permission policy; timeout/output limits; redacted audit events.
 - **Cross-subsystem integration — 2 tests:** verification and tool audit events share the canonical JSONL stream with task/correlation context; uncertain non-repeatable recovery remains non-automatic in dry-run mode.
-- **Bounded execution — 8 tests:** explicit plan/DAG validation, read-only execution, budgets, cancellation, operation identity, idempotency replay, and disk-backed restart resume.
+- **Bounded execution and preparation — 11 tests:** explicit plan/DAG validation, read-only execution, budgets, cancellation, operation identity, idempotency replay, disk-backed restart resume, capability-gated analysis, and structured provider plan validation.
 
 The current integrated suite contains **85 tests**. All current tests pass. The exact test count includes the original Phase 1/2 and Phase 3 suites plus the bounded execution and identity regressions.
 

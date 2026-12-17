@@ -1,9 +1,11 @@
 """Bounded, application-owned Agent Core components."""
 
+from .analyzer import TaskAnalyzer
 from .contracts import (
     AgentBudgets,
     AgentError,
     AgentErrorCode,
+    AgentPreparationResult,
     AgentRunResult,
     ExecutionPlan,
     IntentAnalysisResult,
@@ -18,8 +20,10 @@ __all__ = [
     "AgentCore",
     "AgentError",
     "AgentErrorCode",
+    "AgentPreparationResult",
     "AgentRunResult",
     "ControlToken",
+    "TaskAnalyzer",
     "ExecutionPlan",
     "OwnershipLease",
     "IntentAnalysisResult",
