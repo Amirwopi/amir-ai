@@ -1,56 +1,58 @@
-# Phase 1 Architecture
+# Amir AI Architecture
 
-## Scope
+## Phase 2 scope
 
-Phase 1 proves the external inference boundary only. It is intentionally smaller than the final autonomous-agent architecture so that later claims can be grounded in working interfaces and tests.
+Phase 2 adds application-owned observability, durable canonical events, task state projection, and restart-safe checkpoints. It does not yet implement planning, tools, memory retrieval, learning, or research.
 
-## Components
+## Dependency direction
 
-### `app.config.settings.Settings`
+```text
+CLI / future API
+      |
+TaskRepository + CheckpointStore
+      |
+EventStore / JsonlRecordStore     Operational logging / diagnostics
+      |                                      |
+append-only JSONL + atomic JSON files       llama-server health adapter
+```
 
-Loads and validates `LLM_*` environment variables. It contains endpoint, timeout, retry, sampling, and runtime-hint values. It does not launch a process and does not inspect or download model files.
+The task domain depends on the persistence abstraction, not on llama.cpp. The inference adapter remains isolated under `app/inference`.
 
-### `app.inference.base.ModelProvider`
+## Operational logs vs. canonical events
 
-A narrow protocol for health checks, model discovery, synchronous chat, and streaming chat. Future providers can implement it without changing orchestration code.
+- **Operational logs** (`app.observability.logging`) are structured JSON log lines for debugging and runtime operations. They include timestamp, severity, component, event name, task ID, and correlation ID. They are redacted and can be written to a rotating file.
+- **Canonical task events** (`app.persistence.EventStore`) are append-only application records used to reconstruct state. They have IDs, schema versions, causation/correlation links, task/session identity, provenance, and structured payloads. Logging is not a substitute for event persistence.
 
-### `app.inference.llama_cpp.LlamaCppProvider`
+## Event store
 
-Uses the documented OpenAI-compatible HTTP surface of llama-server:
+`EventStore` stores validated `EventRecord` envelopes in JSONL. Appends are serialized by an in-process lock plus a sidecar cross-process file lock. Records are flushed and `fsync`-ed before append returns. The implementation uses bounded-memory iteration.
 
-- `GET /health`
-- `GET /models`
-- `POST /chat/completions`
+Recovery behavior:
 
-The configured base URL normally ends in `/v1`, so these become `/v1/health`, `/v1/models`, and `/v1/chat/completions`. The provider normalizes responses into Pydantic models and rejects malformed tool calls instead of passing them into a future executor.
+- A final unterminated JSON line is treated as an interrupted tail; reads preserve complete prior records and the next append repairs the tail before writing.
+- A complete malformed line raises `CorruptEventError`; it is not silently discarded.
+- Backup copies are written atomically.
+- Restore validates every source record before replacing the canonical file.
+- No SQLite database is used.
 
-### Error policy
+## Task state machine
 
-- Transport/timeouts become `ProviderConnectionError`.
-- HTTP failures become `ProviderRequestError`.
-- recognizable context overflow failures become `ContextLimitError`.
-- malformed model tool calls become `ToolCallError`.
-- non-streaming requests retry a bounded number of times for connection failures and HTTP 5xx responses.
-- streaming requests are not replayed automatically because replaying a partially emitted response can duplicate output.
+`TaskRepository` writes `task.created`, `task.status_changed`, `task.plan_updated`, and checkpoint events. A `Task` projection is rebuilt by replaying the task's event stream after restart. Allowed transitions are explicit in `app.tasks.models.ALLOWED_TRANSITIONS`; invalid transitions produce no event. Optional expected versions provide optimistic concurrency protection, while repository mutations hold the event-store cross-process lock through read/validate/append.
 
-## Verified vs. pending
+States:
 
-Verified locally by inspection:
+`CREATED -> ANALYZING -> PLANNING -> [AWAITING_APPROVAL | READY] -> RUNNING -> VERIFYING -> COMPLETED`
 
-- The machine has a local llama.cpp build at `D:\local-model\llama.cpp`.
-- The executable reports build `13412`.
-- A local Qwen GGUF file exists at `D:\local-model\models\Qwen3.5-4B-Q4_K_M.gguf`.
-- The configured launcher targets localhost port 8080.
+Failure, pause, recovery, and cancellation edges are explicitly constrained. Terminal `COMPLETED` and `CANCELLED` states cannot transition further.
 
-Pending live verification:
+## Checkpoints
 
-- Server health and model-list response while the server is running.
-- Actual chat-template behavior and tool-call compatibility for this exact GGUF/build.
-- Context behavior at 4096/8192.
-- Real generation latency, CPU/RAM/VRAM usage, and GPU offload level.
+`CheckpointStore` stores one schema-validated JSON document per task using write-to-temporary-file, flush, `fsync`, and `os.replace`. A checkpoint records completed/pending steps, an active step, outputs, and recovery notes. An active non-repeatable step yields `INSPECT_INTERRUPTED`; it is never assumed successful. An active repeatable step yields `RESTART_REPEATABLE`. Checkpoint writes also emit a canonical `task.checkpoint_recorded` event.
 
-No model compatibility or performance conclusion should be inferred from the file name alone.
+## Phase 2 limitations
 
-## Next boundary
-
-After live provider verification, add a task state machine around this provider. The state machine should persist task identity and phase transitions before adding tools or long-term memory. This gives recovery and verification a durable foundation without coupling them to the model client.
+- The event store currently uses one JSONL stream and scans it for task projection; indexing and compaction are future measured optimizations.
+- TaskRepository reconstruction is deterministic but does not yet persist a materialized task snapshot.
+- Checkpoint save and event append are durable independently, not one cross-file transaction; recovery logic must tolerate an event/checkpoint boundary and inspect both records.
+- File locking is designed for local Windows/POSIX filesystems, not network filesystems.
+- No autonomous executor exists yet, so duplicate non-repeatable tool execution is prevented by checkpoint policy/API design rather than a full execution engine.

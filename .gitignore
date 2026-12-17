@@ -5,6 +5,11 @@ __pycache__/
 .ruff_cache/
 .env
 *.log
+*.log.*
+*.jsonl
+*.jsonl.lock
+*.bak
+*.backup
 .DS_Store
 
 # Local model and runtime data; never commit personal data or model weights.

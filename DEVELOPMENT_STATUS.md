@@ -2,49 +2,56 @@
 
 ## Current phase
 
-**Phase 1 — independent inference foundation (in progress).**
+**Phase 2 — structured observability, durable events, task state, and checkpoints complete.**
 
 ## Baseline audit
 
-- Repository was not a Git repository and contained no application source before this work; only placeholder `memory-bank/` files existed.
-- Python: `python` resolves to 3.11.9; the project environment uses Python 3.11.15 through uv.
-- Hardware: GTX 1050 Ti, 4096 MiB, driver 576.15; 16 GB system RAM and i7-6700K were documented in the local setup notes.
-- Existing local runtime: `D:\local-model\llama.cpp\llama-server.exe`, build `13412` / `1.2.0-dev`.
-- Existing model asset: `D:\local-model\models\Qwen3.5-4B-Q4_K_M.gguf`; no model was downloaded or modified by this repository.
-- No external LLM provider or 9router dependency exists in runtime code.
+- Before Phase 2, the repository was clean on `main` at commit `1e63287`; baseline was **12 passed**, Ruff passed, format check passed, and dependency check passed.
+- Repository uses Python 3.11 through uv, Pydantic v2, httpx, pytest, and Ruff.
+- Existing local runtime remains external at `D:\local-model\llama.cpp`; no model files were changed.
+- No SQLite, cloud LLM, 9router, or external inference fallback was introduced.
 
-## Implemented
+## Implemented in Phase 2
 
-- `app/config/settings.py`: validated `LLM_*` settings; model selection is optional rather than a hardcoded Qwen/local alias.
-- `app/inference/base.py`: provider-independent messages, results, model metadata, capability profiles, and protocol.
-- `app/inference/llama_cpp.py`: local llama-server health, model discovery, model metadata, non-streaming chat, SSE streaming, bounded retries, response/tool-call validation, and explicit failures.
-- `app/inference/model_registry.py`: application-owned aliases, local GGUF file checks, active model selection, and runtime verification state.
-- `app/inference/errors.py`: connection, configuration, request, context, and tool-call errors.
-- `app/__main__.py`: minimal local smoke CLI.
-- Windows scripts: `scripts/setup.ps1` installs Python dependencies only; `scripts/health-check.ps1` checks health/models and does not start the server.
-- Tests: settings, response parsing, SSE, health/model routes, context errors, connection errors, and tool-call validation.
-- Documentation: README, architecture, API, troubleshooting, and implementation plan.
+- `app/observability/logging.py`: structured JSON operational logging with timestamp, severity, component, event name, task/correlation IDs, exception preservation, recursive secret redaction, context propagation, console output, and rotating file handler.
+- `app/observability/diagnostics.py`: deterministic inference diagnostic result with `ready`, `loading`, `inference_failed`, and configuration-oriented status categories; diagnostics never launch or modify llama-server.
+- `scripts/diagnostics.ps1`: read-only Windows health/model metadata command.
+- `app/persistence/jsonl.py`: schema-validated append-only JSONL records, unique event IDs, schema version, provenance, correlation/causation/task/session IDs, fsync, sidecar cross-process locking, bounded iteration, incomplete-tail recovery, complete-corruption detection, atomic backup, and validated restore.
+- `app/tasks/models.py`: typed task, task error, lifecycle states, and explicit allowed transitions.
+- `app/tasks/repository.py`: task creation, transition and plan events, event-sourced projection reconstruction, invalid-transition rejection, optimistic version checks, and compound mutation locking.
+- `app/tasks/checkpoints.py`: atomic per-task JSON checkpoints preserving pending/completed/active steps and recovery notes; interrupted non-repeatable work requires inspection, while repeatable work may restart; checkpoint events are canonical.
+- Tests in `tests/unit/`: real temporary-disk persistence, restart/replay, corruption handling, backup/restore, concurrent store instances, task transitions, stale versions, checkpoints, log redaction/context/rotation, plus all Phase 1 tests.
 
 ## Verification
 
-- `uv sync --extra dev`: passed; created `.venv` and installed project/dev dependencies. This downloaded Python packages only, not GGUF/model files.
-- `uv run pytest`: **8 passed** before the model-registry extension; rerun after current changes is pending.
-- `uv run ruff check .`: passed before the current model-registry extension; rerun after current changes is pending.
-- `uv run ruff format --check .`: passed before the current model-registry extension; rerun after current changes is pending.
-- Real local runtime audit: after startup, `/health` returned 200, `/v1/models` advertised `qwen3.5-4b`, and a real provider completion returned HTTP 200 and parsed content in approximately 1 second. During model loading the server correctly returned 503 for approximately 23 seconds; the health script reports this as not ready rather than claiming success.
+- Baseline before changes: **12 passed**.
+- Current Phase 2 suite: **29 passed**.
+- Ruff check: passed.
+- Ruff format check: passed.
+- `uv pip check`: passed for all 21 installed packages.
+- `uv run python -m compileall -q app`: passed.
+- Live llama-server behavior remains unchanged and was verified in Phase 1: server can return 503 while loading, then `/health`/`/v1/models`/real completion succeed after readiness.
 
-## Known limitations
+## Architectural decisions
 
-- Agent Core, task state machine, checkpoints, memory, tools, verification engine, recovery controller, learning, skills, research, API/UI, and benchmarks are not implemented yet.
-- The current model registry is in-memory; durable model configuration is planned.
-- Capability detection is conservative. Native tool calling and structured JSON are not inferred merely from an OpenAI-compatible endpoint.
-- The current CLI does not wait through server startup and does not yet present friendly structured diagnostics.
-- The provider sends only broadly supported chat parameters by default. Optional `reasoning_effort` is sent only when explicitly configured, but runtime support still needs a capability check before enabling it.
-- The working tree is not under Git; no commit or remote push was performed.
+- Canonical events are separate from operational logs.
+- JSONL is canonical for event history; no SQLite primary store.
+- Task state is reconstructed from events rather than trusted mutable snapshots.
+- Checkpoints are separate atomic documents because they contain resumable execution state and must conservatively distinguish pending, completed, and interrupted work.
+- A corrupted complete record is surfaced; only an incomplete final tail is recoverable automatically.
+- No autonomous tools or planner were added before permissions and verification exist.
+
+## Known limitations and risks
+
+- Event replay currently scans one JSONL stream; measured indexing/compaction is future work.
+- Checkpoint and checkpoint-event writes are durable independently, not one cross-file transaction; recovery must inspect both.
+- File locks target local Windows/POSIX filesystems, not network shares.
+- There is no task manager/executor yet, so actual operation deduplication is represented by checkpoint policy rather than enforced in a tool runner.
+- Diagnostics currently classify any non-ready health result conservatively as loading/unavailable; richer HTTP reason mapping can be added later.
+- No user data, model files, secrets, or cloud credentials were added to the repository.
 
 ## Next concrete actions
 
-1. Rerun tests and lint after registry changes.
-2. Add structured diagnostics and startup-state handling (`unavailable`, `loading`, `ready`, `inference_failed`).
-3. Implement canonical append-only event records before task orchestration.
-4. Add a finite-state task model and durable checkpoints.
+1. Add a recovery controller that reconciles task events and checkpoints after restart.
+2. Add deterministic verification contracts.
+3. Add a read-only permissioned tool registry and audit event integration.

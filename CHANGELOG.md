@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 2 — durable task foundation
+
+- Added structured operational JSON logging with context IDs, redaction, exception preservation, and rotating files.
+- Added read-only local inference diagnostics.
+- Added append-only schema-versioned JSONL event storage with fsync, locking, tail recovery, backup, and restore.
+- Added typed task lifecycle states, explicit transition validation, event replay, and optimistic concurrency checks.
+- Added atomic resumable task checkpoints with conservative interrupted-operation decisions.
+- Added disk-backed reliability tests for persistence, corruption, restart reconstruction, concurrency, duplicate IDs, redaction, rotation, and inconsistent history rejection.
+
 ### Added
 
 - Provider-independent inference contracts and local llama-server adapter.
@@ -19,4 +28,4 @@
 
 ### Not implemented yet
 
-Agent orchestration, durable tasks/checkpoints, memory, tools, verification, recovery, learning, skills, research, and UI remain planned phases.
+Agent orchestration, memory, executable tools, deterministic verification, recovery controller, learning, skills, research, and UI remain planned phases. Durable task state and checkpoints are implemented in this release.
