@@ -167,11 +167,11 @@ Checkbox meanings:
 - [x] Evidence-backed citation summaries with deterministic contradiction detection and explicit review state.
 - [x] Untrusted-content labeling and source-count/content-size/orphan-link controls; network/download/prompt-injection isolation remains.
 
-## Phase 10 — Local API/service layer — NOT IMPLEMENTED
+## Phase 10 — Local API/service layer — IN PROGRESS
 
-- [ ] Local-only API with health, diagnostics, models, tasks, history, streaming, tools, memory, and configuration endpoints.
-- [ ] Validation, authentication where needed, request/rate limits, CORS, audit, and API versioning.
-- [ ] Controlled startup/shutdown, background task management, restart recovery, and llama-server independence.
+- [~] Dependency-free local API service boundary with health, tasks/history, memory, and research objective endpoints; diagnostics/models/streaming/tools/configuration/transport remain.
+- [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
+- [ ] Controlled startup/shutdown, background task management, transport, restart recovery, and llama-server independence.
 
 ## Phase 11 — Local UI — NOT IMPLEMENTED
 

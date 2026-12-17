@@ -1,0 +1,65 @@
+from pathlib import Path
+
+from app.api import ApiConfig, ApiRequest, LocalApiService
+from app.memory import MemoryStore
+from app.persistence import EventStore
+from app.research import ResearchStore
+from app.tasks import TaskRepository
+
+
+def make_service(tmp_path: Path, *, config: ApiConfig | None = None) -> LocalApiService:
+    events = EventStore(tmp_path / "events.jsonl")
+    return LocalApiService(
+        events=events,
+        tasks=TaskRepository(events),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        config=config,
+    )
+
+
+def test_api_health_task_history_research_and_audit(tmp_path: Path):
+    service = make_service(tmp_path)
+
+    health = service.handle(ApiRequest(route="health"))
+    created = service.handle(ApiRequest(route="tasks.create", payload={"objective": "inspect"}))
+    task_id = created.body["task_id"]
+    history = service.handle(ApiRequest(route="tasks.history", payload={"task_id": task_id}))
+    research = service.handle(
+        ApiRequest(route="research.objective.create", payload={"question": "Question"})
+    )
+
+    assert health.status_code == 200
+    assert created.status_code == 200
+    assert history.status_code == 200
+    assert len(history.body) == 1
+    assert research.status_code == 200
+    assert len(service.events.list_records()) == 5
+
+
+def test_api_authorization_rate_limit_and_validation(tmp_path: Path):
+    service = make_service(
+        tmp_path,
+        config=ApiConfig(bearer_token="secret", requests_per_window=1),
+    )
+
+    unauthorized = service.handle(ApiRequest(route="health"))
+    authorized = service.handle(ApiRequest(route="health", bearer_token="secret"))
+    limited = service.handle(ApiRequest(route="health", bearer_token="secret"))
+    invalid = service.handle(
+        ApiRequest(route="tasks.create", payload={"objective": ""}, bearer_token="secret")
+    )
+
+    assert unauthorized.status_code == 401
+    assert authorized.status_code == 200
+    assert limited.status_code == 429
+    assert invalid.status_code == 429
+
+
+def test_api_config_rejects_non_loopback_host():
+    try:
+        ApiConfig(host="0.0.0.0")
+    except ValueError as exc:
+        assert "loopback" in str(exc)
+    else:
+        raise AssertionError("non-loopback API host was accepted")
