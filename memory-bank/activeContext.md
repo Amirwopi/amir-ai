@@ -1,5 +1,29 @@
 # Active Context
 
+## Code Changes (2026-12-17 19:55:15)
+
+### Added Files
+- .playwright-mcp\page-2026-12-17T19-48-26-839Z.yml
+- .playwright-mcp\page-2026-12-17T19-48-45-939Z.yml
+- .playwright-mcp\page-2026-12-17T19-49-00-556Z.yml
+- .playwright-mcp\page-2026-12-17T19-49-17-177Z.yml
+- .playwright-mcp\page-2026-12-17T19-49-25-033Z.yml
+- .playwright-mcp\page-2026-12-17T19-49-41-488Z.yml
+- .playwright-mcp\page-2026-12-17T19-49-52-772Z.yml
+- .playwright-mcp\page-2026-12-17T19-50-52-938Z.yml
+- .playwright-mcp\page-2026-12-17T19-50-58-613Z.yml
+- .playwright-mcp\page-2026-12-17T19-51-45-544Z.yml
+- .playwright-mcp\page-2026-12-17T19-51-58-736Z.yml
+- .playwright-mcp\page-2026-12-17T19-52-10-862Z.yml
+- .playwright-mcp\page-2026-12-17T19-52-22-398Z.yml
+- .playwright-mcp\page-2026-12-17T19-52-35-993Z.yml
+
+### Modified Files
+- app\api\transport.py
+- app\ui\browser.py
+- tests\unit\test_ui_browser.py
+
+
 ## Code Changes (2026-12-17 19:41:03)
 
 ### Modified Files
@@ -547,7 +571,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
 - `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, bounded streaming, read-only tools discovery/validation, and explicit autonomy restart reconciliation/requeue routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown. `tests/e2e/test_loopback_lifecycle.py` verifies HTTP authorization, durable task creation/history, restart reconstruction, and malformed-request failure. `app/api/exposure.py` validates local single-user, authenticated reverse-proxy, unsupported multi-user, and unsupported public-network profiles.
-- `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, bounded stream-event projection, and a dependency-free browser shell/static assets served by loopback transport. `tests/e2e/test_browser_lifecycle.py` verifies static shell safety, session/message persistence, task association, sensitive filtering, restart reload, and malformed UI requests; `tests/e2e/test_subsystem_lifecycle.py` verifies the UI session remains linked to a reconstructed task across the broader disk-backed lifecycle; richer browser framework integration remains.
+- `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, bounded stream-event projection, and a dependency-free browser shell/static assets served by loopback transport. `tests/e2e/test_browser_lifecycle.py` verifies static shell safety, session/message persistence, task association, sensitive filtering, restart reload, and malformed UI requests; real-browser validation verifies locale/RTL switching, session creation, detail/back navigation, live status clearing, and favicon handling; `tests/e2e/test_subsystem_lifecycle.py` verifies the UI session remains linked to a reconstructed task across the broader disk-backed lifecycle; richer browser framework integration remains.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
 - `tests/unit/test_permission_disconnect.py`: typed filesystem `permission_denied` mapping and provider disconnect/timeout regressions prove those failures remain explicit non-success outcomes after retry handling.

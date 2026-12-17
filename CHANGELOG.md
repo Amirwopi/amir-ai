@@ -54,6 +54,7 @@
 - Added deterministic plugin batch compatibility reporting with stable ordering and duplicate revision detection, without loading plugin entrypoints.
 - Added report-only canonical/backup persistence access diagnostics and disk-backed backup/restore round-trip coverage without creating or mutating paths during inspection.
 - Added a cross-subsystem disk-backed e2e lifecycle covering linked task, memory, research, UI session, canonical events, restart reconstruction, sensitive filtering, and API authorization.
+- Added richer real-browser UI validation for locale/RTL switching, session creation, detail/back navigation, live status clearing, and favicon handling without adding a mandatory browser dependency.
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
 - Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.

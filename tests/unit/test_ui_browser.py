@@ -32,6 +32,9 @@ def test_browser_shell_and_ui_routes_are_served(tmp_path: Path):
         connection.request("GET", "/app.js")
         script = connection.getresponse()
         javascript = script.read().decode()
+        connection.request("GET", "/favicon.ico")
+        favicon = connection.getresponse()
+        favicon.read()
         connection.request(
             "POST",
             "/v1/ui",
@@ -47,7 +50,11 @@ def test_browser_shell_and_ui_routes_are_served(tmp_path: Path):
     assert page.status == 200
     assert 'data-state="actual-state-only"' in html
     assert script.status == 200
+    assert favicon.status == 204
     assert "textContent" in javascript
     assert "innerHTML" not in javascript
+    assert "session-detail" in html
+    assert "back-to-sessions" in javascript
+    assert "requestFailed" in javascript
     assert created.status == 200
     assert payload["body"]["title"] == "Browser"

@@ -194,14 +194,14 @@ Checkbox meanings:
 ## Phase 14 — Extensibility and ecosystem — IN PROGRESS
 
 - [~] Declarative plugin contracts/manifests with capability and permission declarations, explicit test/review/approval/activation lifecycle, process/container isolation requirement, immutable JSONL revisions, and rollback; optional integrations through canonical tools remain.
-- [~] Developer SDK template, host capability/permission compatibility reports, isolation checks, non-executing extension test harness, and deterministic batch compatibility matrix are implemented; broader templates and external packaging tooling remain.
+- [~] Developer SDK template, host capability/permission compatibility reports, isolation checks, non-executing extension test harness, and deterministic batch compatibility matrix are implemented; external packaging/templates remain.
 - [x] Optional plugin integrations receive only typed application-owned grants for compatible active manifests through canonical tool contracts and declared permissions; no plugin entrypoint is executed or treated as authorization.
 
 ## Cross-phase requirements
 
 - [x] Unit tests and static quality gates are established.
 - [~] Disk-backed failure/recovery/security testing is established and expanding, including crash-tail repair, validated restore, health statistics, multiprocess append stress coverage, and current-host offline installation smoke validation.
-- [~] Deterministic loopback/browser and cross-subsystem disk-backed e2e coverage now exercises HTTP authorization, typed task creation/history, durable restart reconstruction, UI session/message persistence, sensitive filtering, research objective/source/evidence/citation/run persistence, canonical-event consistency, static shell safety, and malformed-request failure; broader subsystem matrix remains.
+- [~] Deterministic loopback/browser and cross-subsystem disk-backed e2e coverage now exercises HTTP authorization, typed task creation/history, durable restart reconstruction, UI session/message persistence, sensitive filtering, research objective/source/evidence/citation/run persistence, canonical-event consistency, real-browser locale/session/detail navigation, static shell safety, favicon handling, and malformed-request failure; broader subsystem matrix remains.
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with injected inference/host profiling and explicit unavailable metrics; broader live-provider and hardware budgets remain.
 - [~] Repository-grounded threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, credential redaction, process crash boundaries, typed permission errors, provider disconnect/timeout behavior, and explicit reverse-proxy/multi-user/public exposure profiles; external proxy controls remain.
 - [x] Documentation synchronization process.

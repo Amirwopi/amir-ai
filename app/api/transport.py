@@ -123,6 +123,8 @@ class ApiLifecycle:
                     self._respond_text(HTTPStatus.OK, "text/javascript; charset=utf-8", BROWSER_JS)
                 elif self.path == "/healthz":
                     self._respond(HTTPStatus.OK, {"status": "ok", "service": "amir-ai"})
+                elif self.path == "/favicon.ico":
+                    self._respond_text(HTTPStatus.NO_CONTENT, "image/x-icon", "")
                 else:
                     self._respond(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
