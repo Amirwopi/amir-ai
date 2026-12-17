@@ -10,9 +10,11 @@ from .models import (
 from .policy import AutonomyEvaluator, GlobalPause
 from .queue import DurableAutonomyQueue, QueueJob, QueueJobStatus, QueueRecovery
 from .replanning import ReplanProposal, ReplanStatus, ReplanStore
+from .scheduler import AutonomyScheduler
 
 __all__ = [
     "ActionClass",
+    "AutonomyScheduler",
     "AutonomyDecision",
     "AutonomyEvaluator",
     "AutonomyLevel",

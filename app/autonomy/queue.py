@@ -19,6 +19,7 @@ class QueueJobStatus(StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+    EXPIRED = "expired"
     REQUIRES_RECONCILIATION = "requires_reconciliation"
 
 
@@ -33,6 +34,8 @@ class QueueJob(BaseModel):
     error: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    not_before: datetime | None = None
+    deadline: datetime | None = None
 
 
 class QueueRecovery(BaseModel):
@@ -66,7 +69,14 @@ class DurableAutonomyQueue:
             current[job.job_id] = job
         return current
 
-    def enqueue(self, task_id: str, payload: dict[str, Any] | None = None) -> QueueJob:
+    def enqueue(
+        self,
+        task_id: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        not_before: datetime | None = None,
+        deadline: datetime | None = None,
+    ) -> QueueJob:
         current = self.current()
         active = [
             job
@@ -75,7 +85,18 @@ class DurableAutonomyQueue:
         ]
         if len(active) >= self.max_size:
             raise RuntimeError("autonomy queue is full")
-        job = QueueJob(task_id=task_id, payload=payload or {})
+        if not_before is not None and not_before.tzinfo is None:
+            raise ValueError("not_before must be timezone-aware")
+        if deadline is not None and deadline.tzinfo is None:
+            raise ValueError("deadline must be timezone-aware")
+        if not_before is not None and deadline is not None and deadline <= not_before:
+            raise ValueError("deadline must be after not_before")
+        job = QueueJob(
+            task_id=task_id,
+            payload=payload or {},
+            not_before=not_before,
+            deadline=deadline,
+        )
         return self._records.append(job)
 
     def transition(
