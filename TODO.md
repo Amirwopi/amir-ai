@@ -194,7 +194,7 @@ Checkbox meanings:
 ## Phase 14 — Extensibility and ecosystem — IN PROGRESS
 
 - [~] Declarative plugin contracts/manifests with capability and permission declarations, explicit test/review/approval/activation lifecycle, process/container isolation requirement, immutable JSONL revisions, and rollback; optional integrations through canonical tools remain.
-- [~] Developer SDK template, host capability/permission compatibility reports, isolation checks, and non-executing extension test harness are implemented; broader templates and compatibility tooling remain.
+- [~] Developer SDK template, host capability/permission compatibility reports, isolation checks, non-executing extension test harness, and deterministic batch compatibility matrix are implemented; broader templates and external packaging tooling remain.
 - [x] Optional plugin integrations receive only typed application-owned grants for compatible active manifests through canonical tool contracts and declared permissions; no plugin entrypoint is executed or treated as authorization.
 
 ## Cross-phase requirements

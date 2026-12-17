@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 19:18:19)
+
+### Added Files
+- app\plugins\matrix.py
+- tests\unit\test_plugin_matrix.py
+
+### Modified Files
+- app\plugins\__init__.py
+
+
 ## Code Changes (2026-12-17 19:08:39)
 
 ### Added Files
@@ -514,7 +524,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, and expanded multiprocess append stress tests.
 - `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `benchmarks/inference_profile.py`: injected inference profiling reports latency, throughput, Python peak allocation, CPU process time, best-effort Windows RSS, and optional injected GPU memory; unavailable telemetry is explicit and no model server is started.
-- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
+- `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/matrix.py` adds stable batch compatibility reporting and duplicate revision detection. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, threat model, plugin contracts, and memory bank.
 
 ## Deliberate remaining scope
