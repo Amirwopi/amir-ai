@@ -60,7 +60,7 @@ The current integrated suite contains **100 passing tests**. Multi-process JSONL
 
 ## Missing subsystems
 
-Persistent working/episodic memory, replaceable semantic embeddings/indexing, versioned procedural memory, explicit conflict-review state, and evidence-based learning metrics are implemented for the current scope; automatic strategy improvement, skill lifecycle, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem remain.
+Persistent working/episodic memory, replaceable semantic embeddings/indexing, versioned procedural memory, explicit conflict-review state, evidence-based learning metrics, and a guarded versioned skill lifecycle are implemented for the current scope; candidate generation, usage analytics, automatic strategy improvement, research engine, local API, local UI, advanced autonomy, production hardening, and plugin ecosystem remain.
 
 ## Test and quality status
 

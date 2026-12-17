@@ -22,7 +22,8 @@
 - Added versioned procedural memory with explicit preconditions, outcomes, known failures, verification references, and guarded activation.
 - Added deterministic procedural conflict detection and explicit human-review state without automatic resolution.
 - Added append-only learning evidence, explicit feedback, deterministic outcome metrics, and regression reports without automatic strategy changes.
-- Added 83 focused/integration/stress tests; the integrated suite now contains 112 tests.
+- Added typed versioned skill contracts, guarded lifecycle promotion, restart-safe history, and rollback.
+- Added 85 focused/integration/stress tests; the integrated suite now contains 114 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

@@ -152,13 +152,13 @@ Checkbox meanings:
 - [ ] Version, validate, promote, and roll back learned procedures safely.
 - [ ] Explicitly avoid claims of automatic neural-weight modification.
 
-## Phase 8 — Skill engine and lifecycle — NOT IMPLEMENTED
+## Phase 8 — Skill engine and lifecycle — IN PROGRESS
 
-- [ ] Skill contracts, metadata, capabilities, schemas, permissions, dependencies, provenance.
+- [x] Skill contracts, metadata, capabilities, permissions, dependencies, provenance, and test references.
 - [ ] Candidate skill creation from repeated verified patterns.
-- [ ] Unit/integration/security/recovery/reproducibility tests.
-- [ ] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
-- [ ] Version history, promotion policy, rollback, and usage analytics.
+- [x] Unit/restart/lifecycle/rollback regression tests for the implemented scope.
+- [x] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
+- [x] Version history, guarded promotion policy, and rollback; usage analytics remain.
 
 ## Phase 9 — Research engine — NOT IMPLEMENTED
 
