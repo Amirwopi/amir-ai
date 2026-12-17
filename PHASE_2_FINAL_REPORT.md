@@ -27,7 +27,7 @@ The Phase 2 changes were committed and pushed successfully. The implementation c
 - **Remote:** `origin -> https://github.com/Amirwopi/amir-ai.git`
 - **Base commit before Phase 2 release:** `1e63287` (`chore: establish Amir AI foundation`)
 - **Phase 2 implementation commit:** `885882f` (`feat: finalize durable task foundation`)
-- **Final documentation commit:** recorded after this report update below.
+- **Final documentation commit:** `c88f532` (`docs: record Phase 2 release verification`)
 - **Working tree before release commit:** dirty only with Phase 2 implementation/documentation changes; no unrelated user changes identified.
 - **Visibility:** private GitHub repository.
 - **Model/runtime data:** external under `D:\local-model`; not part of this repository.
@@ -85,7 +85,7 @@ An interrupted active non-repeatable step returns `INSPECT_INTERRUPTED`; it is n
 | Task models | Pydantic task/status/error models | Task tests | Required states and schemas verified | Richer plan/step schemas |
 | State machine | Explicit transition map + repository | Task tests | Valid/invalid transitions, events, versions, replay corruption rejection verified | Idempotent command API and recovery controller |
 | Checkpoints | Atomic JSON per task | Task tests | Restart load and interruption decisions verified | Execution-engine integration and checkpoint/event reconciliation |
-| Git/quality release | GitHub private repo + local quality gate | Command verification | `885882f` pushed; final documentation commit follows | Keep future releases gated |
+| Git/quality release | GitHub private repo + local quality gate | Command verification | `c88f532` is remote-verified on `main` | Keep future releases gated |
 
 ## 5. Quality Gate Results
 
