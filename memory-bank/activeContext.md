@@ -1,5 +1,17 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:09:12)
+
+### Added Files
+- tests\unit\test_agent_controls.py
+
+### Modified Files
+- app\agent\contracts.py
+- app\agent\core.py
+- app\agent\executor.py
+- app\agent\policy.py
+
+
 ## Current work focus
 
 Amir AI is a local-first, model-agnostic agent foundation. The verified work now spans the Phase 1 inference boundary, Phase 2 durable task foundation, Phase 3 deterministic verification/recovery/read-only tools, and a bounded explicit-plan execution slice.

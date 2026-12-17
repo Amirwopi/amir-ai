@@ -11,7 +11,7 @@ from app.execution_identity import idempotency_key, operation_id
 from app.persistence import EventStore
 from app.tasks import CheckpointRecord, CheckpointStore, TaskRepository, TaskStatus
 from app.tools import ToolCallRequest, ToolRegistry, ToolStatus
-from app.verification import VerificationEngine, VerificationStatus
+from app.verification import VerificationEngine, VerificationResult, VerificationStatus
 
 from .contracts import (
     AgentBudgets,
@@ -57,11 +57,13 @@ class BoundedExecutor:
         plan: ExecutionPlan,
         *,
         control: ControlToken | None = None,
+        approval_granted: bool = False,
     ) -> AgentRunResult:
         task = self.repository.get(task_id)
         control = control or ControlToken()
         usage = BudgetUsage()
         started = time.monotonic()
+        final_results: list[VerificationResult] = []
         try:
             self.planner.validate(
                 plan, task_id=task_id, registry=self.registry, budgets=self.budgets
@@ -72,6 +74,46 @@ class BoundedExecutor:
                     task_id,
                     decision.error or _error(AgentErrorCode.INVALID_PLAN, "plan denied"),
                     usage,
+                )
+            approval_required = self.policy.require_plan_approval and not plan.approved
+            if task.status is TaskStatus.CREATED:
+                if approval_required and not approval_granted:
+                    task = self.repository.transition(
+                        task_id, TaskStatus.ANALYZING, expected_version=task.version
+                    )
+                    task = self.repository.transition(
+                        task_id, TaskStatus.PLANNING, expected_version=task.version
+                    )
+                    task = self.repository.update_plan(
+                        task_id, plan.model_dump(mode="json"), expected_version=task.version
+                    )
+                    task = self.repository.transition(
+                        task_id, TaskStatus.AWAITING_APPROVAL, expected_version=task.version
+                    )
+                    return AgentRunResult(
+                        task_id=task_id,
+                        status=task.status,
+                        succeeded=False,
+                        error=_error(
+                            AgentErrorCode.APPROVAL_REQUIRED,
+                            "plan approval is required",
+                        ),
+                        plan_id=plan.plan_id,
+                    )
+            elif task.status is TaskStatus.AWAITING_APPROVAL:
+                if not approval_granted:
+                    return AgentRunResult(
+                        task_id=task_id,
+                        status=task.status,
+                        succeeded=False,
+                        error=_error(
+                            AgentErrorCode.APPROVAL_REQUIRED,
+                            "plan approval is required",
+                        ),
+                        plan_id=plan.plan_id,
+                    )
+                task = self.repository.transition(
+                    task_id, TaskStatus.READY, expected_version=task.version
                 )
             if task.status is TaskStatus.CREATED:
                 task = self.repository.transition(
@@ -179,6 +221,7 @@ class BoundedExecutor:
                         idempotency_key=key,
                         completed_operation_ids=checkpoint.completed_operation_ids,
                         completed_idempotency_keys=checkpoint.completed_idempotency_keys,
+                        budget_usage=usage.model_dump(mode="json"),
                     )
                 )
                 usage.steps_executed += 1
@@ -257,8 +300,39 @@ class BoundedExecutor:
             task = self.repository.transition(
                 task_id, TaskStatus.VERIFYING, expected_version=self.repository.get(task_id).version
             )
+            if plan.final_verification:
+                if usage.verification_calls >= self.budgets.max_verification_calls:
+                    return await self._fail(
+                        task_id,
+                        _error(AgentErrorCode.BUDGET_EXCEEDED, "verification-call budget exceeded"),
+                        usage,
+                    )
+                usage.verification_calls += 1
+                final_results = await asyncio.to_thread(
+                    self.verifier.verify_all,
+                    plan.final_verification,
+                    inputs={"steps": {key: value.tool_result for key, value in results.items()}},
+                    task_id=task_id,
+                )
+                if any(item.status is not VerificationStatus.PASS for item in final_results):
+                    return await self._fail(
+                        task_id,
+                        _error(AgentErrorCode.VERIFICATION_FAILED, "final verification failed"),
+                        usage,
+                        results,
+                    )
+            elif self.policy.require_final_verification:
+                return await self._fail(
+                    task_id,
+                    _error(AgentErrorCode.VERIFICATION_FAILED, "final verification is required"),
+                    usage,
+                    results,
+                )
             task = self.repository.transition(
                 task_id, TaskStatus.COMPLETED, expected_version=task.version
+            )
+            checkpoint = self.checkpoints.save(
+                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
             )
             usage.elapsed_seconds = time.monotonic() - started
             return AgentRunResult(
@@ -270,6 +344,7 @@ class BoundedExecutor:
                 step_results=results,
                 budget_usage=usage,
                 checkpoint_id=checkpoint.checkpoint_id,
+                final_verification_results=final_results,
             )
         except Exception as exc:
             return await self._fail(
@@ -352,6 +427,11 @@ class BoundedExecutor:
         error: AgentError,
         usage: BudgetUsage,
     ) -> AgentRunResult:
+        if self.checkpoints.exists(task_id):
+            checkpoint = self.checkpoints.load(task_id)
+            self.checkpoints.save(
+                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
+            )
         task = self.repository.get(task_id)
         if task.status is not status:
             task = self.repository.transition(
@@ -368,6 +448,11 @@ class BoundedExecutor:
         usage: BudgetUsage,
         results: dict[str, StepExecutionRecord] | None = None,
     ) -> AgentRunResult:
+        if self.checkpoints.exists(task_id):
+            checkpoint = self.checkpoints.load(task_id)
+            self.checkpoints.save(
+                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
+            )
         task = self.repository.get(task_id)
         if task.status not in {TaskStatus.FAILED, TaskStatus.CANCELLED, TaskStatus.COMPLETED}:
             task = self.repository.transition(

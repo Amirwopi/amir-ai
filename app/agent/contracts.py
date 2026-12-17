@@ -265,6 +265,7 @@ def build_checkpoint_record(
     idempotency_key: str | None = None,
     completed_operation_ids: dict[str, str] | None = None,
     completed_idempotency_keys: dict[str, str] | None = None,
+    budget_usage: dict[str, Any] | None = None,
 ) -> CheckpointRecord:
     """Construct CheckpointRecord while feature-detecting future operation fields."""
 
@@ -278,6 +279,7 @@ def build_checkpoint_record(
         "recovery_notes": recovery_notes,
         "completed_operation_ids": completed_operation_ids or {},
         "completed_idempotency_keys": completed_idempotency_keys or {},
+        "budget_usage": budget_usage or {},
     }
     if operation_id is not None and "active_operation_id" in CheckpointRecord.model_fields:
         kwargs["active_operation_id"] = operation_id

@@ -22,6 +22,7 @@ class ExecutionPolicy(BaseModel):
     allowed_permissions: frozenset[ToolPermission] = frozenset({ToolPermission.FILESYSTEM_READ})
     max_risk: ToolRisk = ToolRisk.READ_ONLY
     require_plan_approval: bool = False
+    require_final_verification: bool = False
 
 
 class PolicyDecision(BaseModel):

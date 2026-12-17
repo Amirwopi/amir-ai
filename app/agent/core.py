@@ -106,12 +106,50 @@ class AgentCore:
         )
         return AgentPreparationResult(task_id=task_id, analysis=analysis, planning=planning)
 
-    async def run(self, task_id: str, plan: ExecutionPlan) -> AgentRunResult:
+    async def run(
+        self,
+        task_id: str,
+        plan: ExecutionPlan,
+        *,
+        approval_granted: bool = False,
+    ) -> AgentRunResult:
         control = self._controls.setdefault(task_id, ControlToken())
-        return await self.executor.execute(task_id, plan, control=control)
+        return await self.executor.execute(
+            task_id,
+            plan,
+            control=control,
+            approval_granted=approval_granted,
+        )
 
-    async def resume(self, task_id: str, plan: ExecutionPlan) -> AgentRunResult:
+    async def resume(
+        self,
+        task_id: str,
+        plan: ExecutionPlan,
+        *,
+        approval_granted: bool = False,
+    ) -> AgentRunResult:
         task = self.repository.get(task_id)
+        if task.status is TaskStatus.AWAITING_APPROVAL:
+            if not approval_granted:
+                return AgentRunResult(
+                    task_id=task_id,
+                    status=task.status,
+                    succeeded=False,
+                    error=AgentError(
+                        code=AgentErrorCode.APPROVAL_REQUIRED,
+                        message="plan approval is required",
+                    ),
+                )
+            task = self.repository.transition(
+                task_id, TaskStatus.READY, expected_version=task.version
+            )
+            self._controls[task_id] = ControlToken()
+            return await self.executor.execute(
+                task_id,
+                plan,
+                control=self._controls[task_id],
+                approval_granted=True,
+            )
         if task.status is TaskStatus.PAUSED:
             self._controls[task_id] = ControlToken()
             return await self.executor.execute(task_id, plan, control=self._controls[task_id])
@@ -148,7 +186,7 @@ class AgentCore:
             )
             self._controls[task_id] = ControlToken()
             return await self.executor.execute(task_id, plan, control=self._controls[task_id])
-        return await self.run(task_id, plan)
+        return await self.run(task_id, plan, approval_granted=approval_granted)
 
     def request_pause(self, task_id: str) -> Task:
         self._controls.setdefault(task_id, ControlToken()).pause()
