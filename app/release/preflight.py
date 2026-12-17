@@ -36,6 +36,7 @@ class ReleaseReport(BaseModel):
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(api[_-]?key|password|passwd|secret|private[_-]?key|token)\b\s*[:=]\s*['\"]([A-Za-z0-9_./+=-]{16,})['\"]"
 )
+_PACKAGE_NAME = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 
 class ReleasePreflight:
@@ -65,6 +66,7 @@ class ReleasePreflight:
         findings: list[ReleaseFinding] = []
         self._required_files(findings)
         self._lock_consistency(findings)
+        self._offline_metadata(findings)
         self._tracked_secrets(findings)
         if require_clean:
             self._git_clean(findings)
@@ -130,6 +132,54 @@ class ReleasePreflight:
                     code="python_constraint_mismatch",
                     severity=FindingSeverity.ERROR,
                     message="pyproject and uv.lock Python constraints differ",
+                    path="uv.lock",
+                )
+            )
+
+    def _offline_metadata(self, findings: list[ReleaseFinding]) -> None:
+        pyproject = self.root / "pyproject.toml"
+        lock = self.root / "uv.lock"
+        if not pyproject.is_file() or not lock.is_file():
+            return
+        try:
+            project = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            locked = tomllib.loads(lock.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError):
+            return
+        project_data = project.get("project", {})
+        dependency_declarations = list(project_data.get("dependencies", []))
+        dependency_declarations.extend(project_data.get("optional-dependencies", {}).get("dev", []))
+        declared = {
+            match.group(1).lower()
+            for dependency in dependency_declarations
+            if (match := _PACKAGE_NAME.match(str(dependency)))
+        }
+        locked_names = {
+            item.get("name", "").lower() for item in locked.get("package", []) if item.get("name")
+        }
+        missing = sorted(declared - locked_names)
+        if missing:
+            findings.append(
+                ReleaseFinding(
+                    code="offline_dependency_missing",
+                    severity=FindingSeverity.ERROR,
+                    message="uv.lock is missing declared packages: " + ", ".join(missing),
+                    path="uv.lock",
+                )
+            )
+        unsupported_sources = [
+            item.get("name", "unknown")
+            for item in locked.get("package", [])
+            if item.get("name") != project_data.get("name")
+            and item.get("source", {}).get("registry") not in {"https://pypi.org/simple"}
+        ]
+        if unsupported_sources:
+            findings.append(
+                ReleaseFinding(
+                    code="offline_source_unsupported",
+                    severity=FindingSeverity.WARNING,
+                    message="lock contains non-standard package sources: "
+                    + ", ".join(sorted(unsupported_sources)),
                     path="uv.lock",
                 )
             )

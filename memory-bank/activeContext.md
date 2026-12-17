@@ -1,5 +1,17 @@
 # Active Context
 
+## Code Changes (2026-12-17 18:40:37)
+
+### Added Files
+- app\release\migration.py
+- tests\unit\test_release_migration.py
+
+### Modified Files
+- app\release\preflight.py
+- app\release\__init__.py
+- tests\unit\test_release_preflight.py
+
+
 ## Code Changes (2026-12-17 18:34:00)
 
 ### Added Files
@@ -458,7 +470,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, deterministic due scheduling with timezone-aware deadlines/expiry, durable coordination groups with pause/concurrency/isolation policy, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation, recovery, scheduling, and coordination are fail-closed with no inferred success or automatic proposal execution.
 - `app/hardening/`: Windows-compatible `spawn` process isolation for picklable callables with explicit success/failure/crash/timeout/cancellation/launch-failure outcomes; abnormal child termination never yields a result.
 - `amir-ai-threat-model.md`: repository-grounded threat model covering runtime components, trust boundaries, assets, attacker assumptions, abuse paths, prioritized threats, mitigations, residual gaps, and manual-review paths. `tests/unit/test_security_regressions.py` pins critical local security controls.
-- `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality.
+- `app/release/`: report-only deterministic release preflight for required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; `validate_jsonl_migration` validates typed source records, duplicate IDs, source/destination aliasing, and destination overwrite safety without writing migration output.
 - `app/persistence/`: canonical JSONL stores now expose read-only health statistics and are covered by crash-tail injection, valid-tail repair, corruption rejection, validated restore preservation, empty backup/restore, and expanded multiprocess append stress tests.
 - `benchmarks/resource_budgets.py`: dependency-free bounded measurements cover persistence append/replay, memory query, and isolated process execution with explicit elapsed-time and peak-allocation budgets; reports are machine-local and do not claim universal hardware performance.
 - `app/plugins/`: declarative plugin manifests with typed capabilities/permissions, logical entrypoint references, explicit process/container isolation, immutable JSONL revisions, test/review/approval/activation gates, and append-only rollback; no lifecycle operation executes plugin code. `app/plugins/sdk.py` adds draft templates, host capability/permission compatibility reports, isolation checks, and a non-executing extension test harness. `app/plugins/integration.py` issues typed canonical-tool grants only for compatible active manifests with declared permissions and explicit approval where required.

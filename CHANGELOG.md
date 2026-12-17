@@ -54,7 +54,8 @@
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
 - Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
-- Added 156 focused/integration/stress/e2e tests; the integrated suite now contains 185 tests.
+- Extended report-only release validation with offline dependency coverage and safe JSONL migration validation for corrupt/duplicate records, source aliasing, and destination overwrite protection.
+- Added 160 focused/integration/stress/e2e tests; the integrated suite now contains 189 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

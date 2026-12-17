@@ -189,7 +189,7 @@ Checkbox meanings:
 - [~] Dependency-free bounded benchmark/resource-budget suite covers persistence append/replay, memory query, and isolated process execution with elapsed-time and peak-allocation reports; inference and host CPU/RAM/GPU profiling remain.
 - [~] JSONL crash-tail, corruption, restart, backup/restore, health-statistics, and multiprocess append stress coverage is implemented; broader permission, disconnect, and system-level backup/restore testing remains.
 - [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
-- [~] Deterministic release preflight validates required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/migration/rollback/offline matrix remains.
+- [~] Deterministic report-only release preflight validates required artifacts, pyproject/uv.lock consistency, offline dependency coverage, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/rollback and full offline install matrix remain. JSONL migration validation rejects corrupt/duplicate records, source aliasing, and destination overwrite without writing.
 
 ## Phase 14 — Extensibility and ecosystem — IN PROGRESS
 

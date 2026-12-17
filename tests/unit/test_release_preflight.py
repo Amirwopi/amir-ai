@@ -58,6 +58,20 @@ def test_release_preflight_reports_dirty_missing_and_secret_findings(tmp_path: P
     assert all(finding.severity is FindingSeverity.ERROR for finding in report.findings)
 
 
+def test_release_preflight_detects_offline_dependency_gap(tmp_path: Path):
+    copy_required_files(tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "amir-ai"\nversion = "0.1.0"\n'
+        'requires-python = ">=3.11,<3.14"\ndependencies = ["missing>=1"]\n',
+        encoding="utf-8",
+    )
+
+    report = ReleasePreflight(tmp_path, command=fake_git()).run(require_clean=False)
+
+    assert not report.passed
+    assert any(item.code == "offline_dependency_missing" for item in report.findings)
+
+
 def test_release_preflight_detects_remote_mismatch(tmp_path: Path):
     copy_required_files(tmp_path)
 
