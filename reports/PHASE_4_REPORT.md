@@ -17,7 +17,7 @@ The implementation is local-first and model-independent. An explicit application
 - `app/agent/planner.py`: explicit plan parsing, DAG validation, dependency validation, tool argument validation, and fail-closed rejection.
 - `app/agent/policy.py`: read-only permission/risk policy and budget checks.
 - `app/agent/executor.py`: bounded explicit-plan execution using `asyncio.to_thread` for blocking tool/persistence/verification calls; task lifecycle transitions; step events; checkpoints; verification; budget enforcement; replay handling.
-- `app/agent/core.py`: task submission, run, resume, cooperative pause, and cancellation facade.
+- `app/agent/core.py`: task submission, provider preparation, clarification continuation, validated provider-driven run, resume, cooperative pause, and cancellation facade.
 - `app/agent/control.py`: cooperative control token and ownership value object.
 - `app/execution_identity.py`: deterministic operation IDs, canonical idempotency keys, and conservative boundary classification.
 - Existing task/tool/checkpoint contracts now persist operation metadata and the explicit `REQUIRES_RECONCILIATION` lifecycle state.
@@ -47,11 +47,11 @@ The implementation is local-first and model-independent. An explicit application
 
 ## Explicit limitations
 
-- Provider-driven preparation now performs capability-gated intent analysis and structured JSON plan validation, but clarification continuation, approval, and provider-driven end-to-end execution are not complete.
+- Provider-driven preparation now performs capability-gated intent analysis, clarification continuation, approval gating, and structured JSON plan validation before end-to-end execution.
 - `ControlToken` is cooperative and in-process; durable ownership lease enforcement is not complete.
 - Tool timeout behavior still depends on the existing daemon-thread/cooperative deadline implementation; process isolation is future hardening.
 - Checkpoint and event writes remain separate durable operations. Recovery detects boundary mismatch rather than providing a cross-file transaction.
-- Multi-process JSONL writer stress and a bounded replay benchmark are now verified. Crash injection at every write boundary, disk-failure simulation, cross-process lease stress, and large-history performance tests remain outstanding.
+- Multi-process JSONL writer stress and a bounded replay benchmark are verified. Crash injection at every write boundary, disk-failure simulation, cross-process lease stress, and large-history performance tests remain outstanding.
 - The current executor covers explicit registered read-only tool plans; write, network, destructive, and external-side-effect tools remain unavailable by policy.
 
 ## Status

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 3 hardening + bounded Phase 4 explicit-plan execution verified; stress, provider-driven planning, and later subsystems remain.**
+**Phase 3 hardening + bounded Phase 4 provider-driven execution verified; Phase 5 memory foundation is in progress.**
 
 ## Released baseline
 
@@ -38,7 +38,7 @@
 
 ## Verification
 
-- Current integrated suite: **85 passed**.
+- Current integrated suite: **100 passed**.
 - `uv run ruff check app tests`: passed.
 - `uv run ruff format --check app tests`: passed.
 - `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
@@ -64,7 +64,7 @@
 - No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
 - Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
-- Provider-driven intent planning, persistent memory, learning, skills, research engine, local API, and UI are not implemented.
+- Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, and auditable deletion; episodic/semantic/procedural memory, learning, skills, research engine, local API, and UI remain.
 
 ## Next concrete actions
 

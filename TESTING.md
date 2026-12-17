@@ -31,7 +31,7 @@ The suite uses injected HTTP/process transports and real temporary disk files fo
 - **Cross-subsystem integration — 2 tests:** verification and tool audit events share the canonical JSONL stream with task/correlation context; uncertain non-repeatable recovery remains non-automatic in dry-run mode.
 - **Bounded execution and preparation — 17 tests:** explicit plan/DAG validation, read-only execution, budgets, cancellation, approval gating, final verification, persisted budgets, ownership lease enforcement, operation identity, idempotency replay, disk-backed restart resume, capability-gated analysis, clarification continuation, structured provider plan validation, and validated provider-driven execution.
 
-The current integrated suite contains **96 tests**. All current tests pass. The exact test count includes the original Phase 1/2 and Phase 3 suites, bounded execution/identity regressions, and stress/benchmark regressions.
+The current integrated suite contains **100 tests**. All current tests pass. The exact test count includes the original Phase 1/2 and Phase 3 suites, bounded execution/identity regressions, stress/benchmark regressions, and memory foundation regressions.
 
 These are disk-backed tests using pytest temporary directories, not only in-memory mocks.
 
@@ -62,7 +62,7 @@ Not yet implemented:
 
 - provider-driven intent analysis and planning;
 - process-level duplicate-execution stress and replay benchmarks;
-- semantic/episodic memory and retrieval indexes;
+- episodic/semantic/procedural memory consolidation and derived retrieval indexes;
 - research adapters;
 - skill promotion and experience-based learning;
 - local API/UI;

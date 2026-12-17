@@ -1,5 +1,14 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:38:18)
+
+### Added Files
+- app\memory\models.py
+- app\memory\store.py
+- app\memory\__init__.py
+- tests\unit\test_memory.py
+
+
 ## Code Changes (2026-12-17 15:32:31)
 
 ### Added Files
@@ -53,7 +62,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 
 - Repository: `D:\amirwopi-ai`, branch `main`.
 - Previous verified remote baseline: `11697d3c740332f9c2dcab7f4f7e95100b66f251`.
-- Latest full suite: **96 passed**, 0 failed, 0 skipped.
+- Latest full suite: **100 passed**, 0 failed, 0 skipped.
 - Ruff check, format check, dependency check, lock check, and `git diff --check` pass.
 - No cloud inference, model files, secrets, SQLite primary event store, or arbitrary shell tool was added.
 
@@ -76,6 +85,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - Disk-backed restart/idempotency and ownership regression coverage.
 - `tests/stress/test_multiprocess_persistence.py`: Windows multi-process JSONL append stress coverage.
 - `benchmarks/replay_benchmark.py` and bounded regression test for replay completeness/timing.
+- `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, and bounded restart-safe working memory.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope

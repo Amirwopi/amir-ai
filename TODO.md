@@ -129,13 +129,13 @@ Checkbox meanings:
 - [x] Execution policy for read-only permissions, risk, plan bounds, and approval requirements.
 - [x] Clarification continuation and end-to-end provider execution through validated structured plans.
 
-## Phase 5 — Persistent memory foundation — NOT IMPLEMENTED
+## Phase 5 — Persistent memory foundation — IN PROGRESS
 
-- [ ] Unified canonical memory interface, schemas, provenance, confidence, retention, privacy, migration.
-- [ ] Restart-safe bounded working memory and context compaction.
+- [x] Unified canonical memory interface, schemas, provenance, confidence, retention, privacy, and append-only deletion events.
+- [x] Restart-safe bounded working memory and deterministic context compaction.
 - [ ] Structured episodic memory derived from verified task histories.
-- [ ] Exact, metadata, temporal, relevance, hybrid retrieval with attribution.
-- [ ] User/session memory, inspection, correction, expiration, export, and deletion.
+- [x] Exact and metadata retrieval with deterministic relevance scoring and attribution.
+- [x] User/session memory scoping, expiration, export redaction, and deletion; inspection/correction workflows remain.
 
 ## Phase 6 — Semantic and procedural memory — NOT IMPLEMENTED
 

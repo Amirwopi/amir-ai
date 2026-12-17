@@ -21,7 +21,7 @@ Structured operational logs, secret redaction, diagnostics, append-only schema-v
 
 ## Current phase
 
-### Phase 3 — CORE + EXECUTION HARDENING VERIFIED; STRESS REMAINS
+### Phase 3 — CORE + EXECUTION HARDENING VERIFIED
 
 Implemented and integrated:
 
@@ -33,7 +33,7 @@ Implemented and integrated:
 - safe read-only filesystem tools with explicit roots and audit events;
 - bounded explicit-plan executor integration with task transitions, checkpoints, verification, cancellation, and restart resume.
 
-The current integrated suite contains **96 passing tests**. Multi-process JSONL writer stress and bounded replay benchmark coverage are verified; process-level timeout isolation, cross-process lease coordination, and broader hardening remain.
+The current integrated suite contains **100 passing tests**. Multi-process JSONL writer stress and bounded replay benchmark coverage are verified; process-level timeout isolation, cross-process lease coordination, and broader hardening remain.
 
 ### Phase 4 — BOUNDED PROVIDER-DRIVEN EXECUTION SLICE VERIFIED
 
@@ -55,9 +55,8 @@ The current integrated suite contains **96 passing tests**. Multi-process JSONL 
 ## Partially implemented capabilities
 
 - Recovery still reports decisions by default; Agent Core applies only the verified repeatable/pending path and returns a reconciliation-required result for uncertain work.
-- Provider-driven intent analysis and planning remain fail-closed until a structured inference boundary is implemented.
 - Tool timeout enforcement uses a daemon thread and cooperative handler deadline; process isolation is future hardening.
-- Disk-backed reliability tests exist; process-level stress and performance benchmarks remain future work.
+- Memory foundation is implemented for canonical records, exact/metadata retrieval, bounded working memory, expiration, export redaction, and tombstone deletion; episodic/semantic/procedural consolidation remains.
 
 ## Missing subsystems
 
