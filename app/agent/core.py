@@ -21,7 +21,7 @@ from .contracts import (
     AgentRunResult,
     ExecutionPlan,
 )
-from .control import ControlToken
+from .control import ControlToken, OwnershipLease
 from .executor import BoundedExecutor
 from .planner import StructuredPlanner
 from .policy import ExecutionPolicy
@@ -48,6 +48,7 @@ class AgentCore:
         self.policy = policy or ExecutionPolicy()
         self.verifier = VerificationEngine(workspace_root or checkpoints.directory, events=events)
         self._controls: dict[str, ControlToken] = {}
+        self._ownership: dict[str, OwnershipLease] = {}
         self.analyzer = TaskAnalyzer()
         self.planner = StructuredPlanner()
         self.executor = BoundedExecutor(
@@ -114,11 +115,13 @@ class AgentCore:
         approval_granted: bool = False,
     ) -> AgentRunResult:
         control = self._controls.setdefault(task_id, ControlToken())
+        ownership = self._ownership.setdefault(task_id, OwnershipLease.create())
         return await self.executor.execute(
             task_id,
             plan,
             control=control,
             approval_granted=approval_granted,
+            ownership=ownership,
         )
 
     async def resume(
@@ -144,15 +147,23 @@ class AgentCore:
                 task_id, TaskStatus.READY, expected_version=task.version
             )
             self._controls[task_id] = ControlToken()
+            self._ownership[task_id] = self._ownership.get(task_id, OwnershipLease.create())
             return await self.executor.execute(
                 task_id,
                 plan,
                 control=self._controls[task_id],
                 approval_granted=True,
+                ownership=self._ownership[task_id],
             )
         if task.status is TaskStatus.PAUSED:
             self._controls[task_id] = ControlToken()
-            return await self.executor.execute(task_id, plan, control=self._controls[task_id])
+            self._ownership[task_id] = self._ownership.get(task_id, OwnershipLease.create())
+            return await self.executor.execute(
+                task_id,
+                plan,
+                control=self._controls[task_id],
+                ownership=self._ownership[task_id],
+            )
         if task.status in {TaskStatus.RUNNING, TaskStatus.VERIFYING, TaskStatus.RECOVERING}:
             report = RecoveryController(self.events, self.checkpoints).reconcile(dry_run=True)
             item = next((entry for entry in report.tasks if entry.task_id == task_id), None)
@@ -185,7 +196,13 @@ class AgentCore:
                 task_id, TaskStatus.READY, expected_version=task.version
             )
             self._controls[task_id] = ControlToken()
-            return await self.executor.execute(task_id, plan, control=self._controls[task_id])
+            self._ownership[task_id] = self._ownership.get(task_id, OwnershipLease.create())
+            return await self.executor.execute(
+                task_id,
+                plan,
+                control=self._controls[task_id],
+                ownership=self._ownership[task_id],
+            )
         return await self.run(task_id, plan, approval_granted=approval_granted)
 
     def request_pause(self, task_id: str) -> Task:

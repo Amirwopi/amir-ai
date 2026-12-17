@@ -13,6 +13,7 @@ from .contracts import (
 )
 from .control import ControlToken, OwnershipLease
 from .core import AgentCore
+from .executor import OwnershipError
 from .planner import PlanValidationError, StructuredPlanner
 
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "TaskAnalyzer",
     "ExecutionPlan",
     "OwnershipLease",
+    "OwnershipError",
     "IntentAnalysisResult",
     "PlanStep",
     "PlanValidationError",

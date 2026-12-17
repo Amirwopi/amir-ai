@@ -12,10 +12,10 @@
 - Added deterministic operation IDs, idempotency keys, checkpoint boundary metadata, and successful logical-call replay protection.
 - Added bounded explicit-plan Agent Core, planner/policy validation, checkpointed executor, verification integration, cancellation, and disk-backed restart resume.
 - Added capability-gated intent analysis and structured JSON provider-plan validation that fails closed before tool execution.
-- Added approval gating, final verification, and persisted checkpoint budget usage.
-- Added 62 focused/integration execution tests; the integrated suite now contains 91 tests.
+- Added approval gating, final verification, persisted checkpoint budget usage, and checkpoint-backed ownership lease enforcement.
+- Added 63 focused/integration execution tests; the integrated suite now contains 92 tests.
 
-Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Clarification continuation, durable ownership, process-level stress, and performance hardening remain future work.
+Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Clarification continuation, process-level stress, and performance hardening remain future work.
 
 ### Phase 2 — durable task foundation
 

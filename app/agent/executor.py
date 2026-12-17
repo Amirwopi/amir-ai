@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Any
 
 from app.execution_identity import idempotency_key, operation_id
@@ -24,9 +25,13 @@ from .contracts import (
     StepExecutionRecord,
     build_checkpoint_record,
 )
-from .control import ControlToken
+from .control import ControlToken, OwnershipLease
 from .planner import StructuredPlanner
 from .policy import ExecutionPolicy, ExecutionPolicyEvaluator
+
+
+class OwnershipError(RuntimeError):
+    """The task checkpoint is owned by a different active executor."""
 
 
 class BoundedExecutor:
@@ -58,9 +63,11 @@ class BoundedExecutor:
         *,
         control: ControlToken | None = None,
         approval_granted: bool = False,
+        ownership: OwnershipLease | None = None,
     ) -> AgentRunResult:
         task = self.repository.get(task_id)
         control = control or ControlToken()
+        ownership = ownership or OwnershipLease.create()
         usage = BudgetUsage()
         started = time.monotonic()
         final_results: list[VerificationResult] = []
@@ -141,9 +148,11 @@ class BoundedExecutor:
             task = self.repository.transition(
                 task_id, TaskStatus.RUNNING, expected_version=task.version
             )
-            checkpoint = self._load_or_create_checkpoint(task_id, plan)
+            checkpoint = self._claim_checkpoint(task_id, plan, ownership)
+
             results: dict[str, StepExecutionRecord] = {}
             while checkpoint.pending_step_ids:
+                self._assert_ownership(checkpoint, ownership)
                 self._check_wall(started)
                 if control.cancel_requested:
                     return await self._stop(
@@ -297,6 +306,14 @@ class BoundedExecutor:
                 checkpoint = self._complete_checkpoint(
                     checkpoint, step, op_id, key, tool_result.result or {}
                 )
+                checkpoint = self.checkpoints.save(
+                    checkpoint.model_copy(
+                        update={
+                            "owner_id": ownership.owner_id,
+                            "lease_expires_at": ownership.refreshed().expires_at,
+                        }
+                    )
+                )
             task = self.repository.transition(
                 task_id, TaskStatus.VERIFYING, expected_version=self.repository.get(task_id).version
             )
@@ -351,14 +368,43 @@ class BoundedExecutor:
                 task_id, _error(AgentErrorCode.INTERNAL_ERROR, type(exc).__name__), usage
             )
 
-    def _load_or_create_checkpoint(self, task_id: str, plan: ExecutionPlan) -> CheckpointRecord:
+    def _claim_checkpoint(
+        self, task_id: str, plan: ExecutionPlan, ownership: OwnershipLease
+    ) -> CheckpointRecord:
         if self.checkpoints.exists(task_id):
-            return self.checkpoints.load(task_id)
+            checkpoint = self.checkpoints.load(task_id)
+            if (
+                checkpoint.owner_id is not None
+                and checkpoint.owner_id != ownership.owner_id
+                and checkpoint.lease_expires_at is not None
+                and checkpoint.lease_expires_at > datetime.now(UTC)
+            ):
+                raise OwnershipError("task is owned by another active executor")
+            return self.checkpoints.save(
+                checkpoint.model_copy(
+                    update={
+                        "owner_id": ownership.owner_id,
+                        "lease_expires_at": ownership.expires_at,
+                    }
+                )
+            )
         return self.checkpoints.save(
             CheckpointRecord(
-                task_id=task_id, pending_step_ids=[step.step_id for step in plan.steps]
+                task_id=task_id,
+                pending_step_ids=[step.step_id for step in plan.steps],
+                owner_id=ownership.owner_id,
+                lease_expires_at=ownership.expires_at,
             )
         )
+
+    @staticmethod
+    def _assert_ownership(checkpoint: CheckpointRecord, ownership: OwnershipLease) -> None:
+        if checkpoint.owner_id != ownership.owner_id:
+            raise OwnershipError("executor no longer owns task checkpoint")
+        if checkpoint.lease_expires_at is not None and checkpoint.lease_expires_at <= datetime.now(
+            UTC
+        ):
+            raise OwnershipError("task ownership lease expired")
 
     def _next_ready(
         self, plan: ExecutionPlan, completed: Mapping[str, str], pending: list[str]

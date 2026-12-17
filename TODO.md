@@ -20,7 +20,7 @@ Checkbox meanings:
 - Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
 - Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
 - Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; stress/benchmark hardening remains.
-- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, and persisted budgets are implemented and tested; durable ownership and broader controls remain.
+- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, and checkpoint ownership leases are implemented and tested; clarification continuation and broader controls remain.
 - Later phases — **NOT IMPLEMENTED**; no placeholder is treated as a completed subsystem.
 
 ## Non-negotiable architecture
@@ -122,12 +122,12 @@ Checkbox meanings:
 ## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 
 - [x] Explicit task submission and bounded Agent Core lifecycle.
-- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, and persisted budgets are implemented, while durable lease enforcement and deeper timeout isolation remain.
+- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, and checkpoint lease enforcement are implemented, while deeper timeout isolation remains.
 - [x] Fail-closed provider capability analysis and structured JSON planning preparation.
 - [x] Structured explicit planner validation with versioned plans, permissions, and dependencies.
-- [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, restart resume, final verification, and budget persistence.
+- [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, restart resume, final verification, budget persistence, and ownership checks.
 - [x] Execution policy for read-only permissions, risk, plan bounds, and approval requirements.
-- [~] Clarification continuation, durable ownership leases, and end-to-end provider execution remain.
+- [~] Clarification continuation and end-to-end provider execution remain.
 
 ## Phase 5 — Persistent memory foundation — NOT IMPLEMENTED
 

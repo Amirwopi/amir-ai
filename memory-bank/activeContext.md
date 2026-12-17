@@ -1,5 +1,17 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:15:58)
+
+### Added Files
+- tests\unit\test_agent_ownership.py
+
+### Modified Files
+- app\agent\control.py
+- app\agent\core.py
+- app\agent\executor.py
+- app\agent\__init__.py
+
+
 ## Code Changes (2026-12-17 15:09:12)
 
 ### Added Files
