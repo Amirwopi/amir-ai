@@ -55,6 +55,7 @@
 - Added report-only canonical/backup persistence access diagnostics and disk-backed backup/restore round-trip coverage without creating or mutating paths during inspection.
 - Added a cross-subsystem disk-backed e2e lifecycle covering linked task, memory, research, UI session, canonical events, restart reconstruction, sensitive filtering, and API authorization.
 - Added richer real-browser UI validation for locale/RTL switching, session creation, detail/back navigation, live status clearing, and favicon handling without adding a mandatory browser dependency.
+- Added report-only cross-platform filesystem permission validation for root containment, readability/writability, and best-effort read-only `icacls`/`getfacl` inspection with explicit unavailable status.
 - Added JSONL persistence health statistics plus crash-tail, corruption, backup/restore, restore-preservation, and expanded multiprocess append stress coverage.
 - Added dependency-free bounded performance/resource-budget measurements for persistence, replay, memory query, and isolated process execution.
 - Added the first deterministic loopback end-to-end scenario covering HTTP authorization, durable task state, restart reconstruction, and malformed-request failure.
@@ -66,7 +67,7 @@
 - Added report-only installation/upgrade/rollback matrix validation for local metadata, version direction, offline dependency gaps, and non-writing JSONL migrations.
 - Added an isolated offline installation smoke matrix that builds a wheel, installs it with no network/index/dependencies, runs an import smoke, and explicitly reports unavailable peer platforms.
 - Fixed provider request construction so empty optional reasoning settings are omitted rather than sent as invalid empty values.
-- Added 182 focused/integration/stress/e2e tests; the integrated suite now contains 211 tests.
+- Added 185 focused/integration/stress/e2e tests; the integrated suite now contains 214 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

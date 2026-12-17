@@ -33,6 +33,13 @@ from .filesystem import (
     filesystem_tool_bindings,
     register_filesystem_tools,
 )
+from .permissions import (
+    AclSource,
+    FilesystemPermissionCheck,
+    FilesystemPermissionReport,
+    PermissionStatus,
+    inspect_filesystem_permissions,
+)
 from .registry import (
     AUDIT_EVENT_TYPE,
     ToolContractPolicyError,
@@ -44,6 +51,11 @@ from .registry import (
 
 __all__ = [
     "AUDIT_EVENT_TYPE",
+    "AclSource",
+    "FilesystemPermissionCheck",
+    "FilesystemPermissionReport",
+    "PermissionStatus",
+    "inspect_filesystem_permissions",
     "FRAMEWORK_ERROR_CODES",
     "READ_ONLY_PERMISSIONS",
     "DirectoryEntry",
