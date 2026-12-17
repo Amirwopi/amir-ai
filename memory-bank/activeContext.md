@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 17:27:40)
+
+### Added Files
+- app\ui\transport.py
+- tests\unit\test_ui_transport.py
+
+### Modified Files
+- app\ui\__init__.py
+
+
 ## Code Changes (2026-12-17 17:24:05)
 
 ### Added Files
@@ -331,7 +341,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
 - `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, orphan-link rejection, explicit-root bounded local/project search producing untrusted evidence, and citation-backed summaries with deterministic contradiction review; web adapters remain.
 - `app/api/`: dependency-free typed local service boundary for health, tasks/history, memory, research objectives, diagnostics, model discovery, safe configuration, bounded streaming, read-only tools discovery/validation, and explicit autonomy restart reconciliation/requeue routes with loopback policy, bearer authorization, rate limiting, validation, canonical audit events, standard-library loopback HTTP transport with explicit lifecycle, and bounded background task management with cooperative cancellation/shutdown.
-- `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, and sensitive-message filtering; browser transport and streaming remain.
+- `app/ui/`: framework-independent chat/dashboard view models and pure actual-state-only projections with Persian/English labels and RTL metadata, plus a durable append-only session store with task association, archive protection, deterministic message ordering, restart-safe projection, sensitive-message filtering, typed session transport routes, and bounded stream-event projection; browser framework integration remains.
 - `app/autonomy/`: explicit autonomy levels, prohibited-action checks, approval/escalation decisions, global pause, a durable bounded queue that marks interrupted queued/running jobs `REQUIRES_RECONCILIATION`, and proposal-only bounded adaptive replanning with evidence/attempt budgets; policy evaluation and recovery are fail-closed with no inferred success or automatic proposal execution.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 

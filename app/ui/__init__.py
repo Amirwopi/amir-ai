@@ -13,6 +13,14 @@ from .models import (
 )
 from .projection import chat, dashboard, document, memory_card, research_card, task_card
 from .sessions import SessionEventType, UiSession, UiSessionEvent, UiSessionStore
+from .transport import (
+    UiRequest,
+    UiResponse,
+    UiRoute,
+    UiStreamEvent,
+    UiTransport,
+    project_stream_events,
+)
 
 __all__ = [
     "ChatMessageView",
@@ -28,6 +36,12 @@ __all__ = [
     "UiSession",
     "UiSessionEvent",
     "UiSessionStore",
+    "UiRequest",
+    "UiResponse",
+    "UiRoute",
+    "UiStreamEvent",
+    "UiTransport",
+    "project_stream_events",
     "chat",
     "dashboard",
     "document",

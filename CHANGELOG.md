@@ -41,7 +41,8 @@
 - Added API autonomy reconciliation and explicit requeue routes; interrupted work remains non-success until explicitly reconciled.
 - Fixed working-memory compaction/snapshot ordering when rapid writes share a timestamp by using deterministic append-order tie-breaking.
 - Added durable local UI session events/projections with task association, archive protection, deterministic ordering, and sensitive-message filtering.
-- Added 120 focused/integration/stress tests; the integrated suite now contains 149 tests.
+- Added typed UI transport/session routes and bounded stream-event projection without fabricated state.
+- Added 122 focused/integration/stress tests; the integrated suite now contains 151 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
