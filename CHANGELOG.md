@@ -20,7 +20,8 @@
 - Added inspection and auditable correction workflows that preserve immutable memory history.
 - Added a replaceable local embedding provider boundary and atomic rebuildable semantic index with metadata filtering.
 - Added versioned procedural memory with explicit preconditions, outcomes, known failures, verification references, and guarded activation.
-- Added 79 focused/integration/stress tests; the integrated suite now contains 108 tests.
+- Added deterministic procedural conflict detection and explicit human-review state without automatic resolution.
+- Added 80 focused/integration/stress tests; the integrated suite now contains 109 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

@@ -1,5 +1,15 @@
 # Active Context
 
+## Code Changes (2026-12-17 15:57:24)
+
+### Added Files
+- tests\unit\test_memory_procedural_conflicts.py
+
+### Modified Files
+- app\memory\procedural.py
+- app\memory\__init__.py
+
+
 ## Code Changes (2026-12-17 15:54:46)
 
 ### Added Files
@@ -127,7 +137,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - Disk-backed restart/idempotency and ownership regression coverage.
 - `tests/stress/test_multiprocess_persistence.py`: Windows multi-process JSONL append stress coverage.
 - `benchmarks/replay_benchmark.py` and bounded regression test for replay completeness/timing.
-- `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, and versioned procedural memory with guarded activation.
+- `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, versioned procedural memory with guarded activation, and deterministic conflict detection requiring explicit human review.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope

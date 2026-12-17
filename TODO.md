@@ -142,7 +142,7 @@ Checkbox meanings:
 - [x] Replaceable local embedding abstraction with dependency-free deterministic baseline.
 - [x] Rebuildable/incremental semantic index with metadata/kind filtering and restart persistence; evaluation remains.
 - [x] Versioned procedures with explicit preconditions, expected outcomes, known failures, verification references, and guarded lifecycle promotion.
-- [ ] Evidence-linked consolidation, conflict detection, and human review.
+- [x] Evidence-linked procedural revisions, deterministic conflict detection, and explicit human-review state without automatic resolution.
 
 ## Phase 7 — Experience-based learning — NOT IMPLEMENTED
 

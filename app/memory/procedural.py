@@ -18,8 +18,26 @@ from .models import MemoryProvenance
 
 class ProcedureStatus(StrEnum):
     DRAFT = "draft"
+    REVIEW_REQUIRED = "review_required"
     ACTIVE = "active"
     DEPRECATED = "deprecated"
+
+
+class ConflictKind(StrEnum):
+    PRECONDITION = "precondition"
+    OUTCOME = "outcome"
+    STEPS = "steps"
+
+
+class ProcedureConflict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    procedure_id: str
+    left_revision_id: str
+    right_revision_id: str
+    kind: ConflictKind
+    detail: str
+    requires_human_review: bool = True
 
 
 class ProcedureRevision(BaseModel):
@@ -180,6 +198,72 @@ class ProcedureStore:
                     "version": current.version + 1,
                     "status": ProcedureStatus.ACTIVE,
                     "verification_refs": refs,
+                    "created_at": datetime.now(UTC),
+                    "supersedes_version": current.version,
+                }
+            )
+        )
+
+    def conflicts(self, procedure_id: str) -> tuple[ProcedureConflict, ...]:
+        inspection = self.inspect(procedure_id)
+        conflicts: list[ProcedureConflict] = []
+        history = inspection.history
+        for left, right in zip(history, history[1:], strict=False):
+            if (
+                set(left.preconditions).isdisjoint(right.preconditions)
+                and left.preconditions
+                and right.preconditions
+            ):
+                conflicts.append(
+                    ProcedureConflict(
+                        procedure_id=procedure_id,
+                        left_revision_id=left.revision_id,
+                        right_revision_id=right.revision_id,
+                        kind=ConflictKind.PRECONDITION,
+                        detail="successive revisions declare disjoint preconditions",
+                    )
+                )
+            if (
+                set(left.expected_outcomes).isdisjoint(right.expected_outcomes)
+                and left.expected_outcomes
+                and right.expected_outcomes
+            ):
+                conflicts.append(
+                    ProcedureConflict(
+                        procedure_id=procedure_id,
+                        left_revision_id=left.revision_id,
+                        right_revision_id=right.revision_id,
+                        kind=ConflictKind.OUTCOME,
+                        detail="successive revisions declare disjoint expected outcomes",
+                    )
+                )
+            if left.steps != right.steps and left.status is ProcedureStatus.ACTIVE:
+                conflicts.append(
+                    ProcedureConflict(
+                        procedure_id=procedure_id,
+                        left_revision_id=left.revision_id,
+                        right_revision_id=right.revision_id,
+                        kind=ConflictKind.STEPS,
+                        detail="active procedure steps changed in a later revision",
+                    )
+                )
+        return tuple(conflicts)
+
+    def mark_review_required(
+        self, procedure_id: str, *, provenance: MemoryProvenance
+    ) -> ProcedureRevision:
+        current = self.inspect(procedure_id).current
+        if current is None:
+            raise KeyError(f"unknown procedure ID: {procedure_id}")
+        if not self.conflicts(procedure_id):
+            raise ValueError("procedure has no detected conflict")
+        return self._records.append(
+            current.model_copy(
+                update={
+                    "revision_id": str(uuid.uuid4()),
+                    "version": current.version + 1,
+                    "status": ProcedureStatus.REVIEW_REQUIRED,
+                    "provenance": provenance,
                     "created_at": datetime.now(UTC),
                     "supersedes_version": current.version,
                 }

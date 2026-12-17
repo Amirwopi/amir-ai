@@ -13,6 +13,8 @@ from .models import (
     PrivacyClass,
 )
 from .procedural import (
+    ConflictKind,
+    ProcedureConflict,
     ProcedureInspection,
     ProcedureRevision,
     ProcedureStatus,
@@ -39,6 +41,8 @@ __all__ = [
     "MemoryQuery",
     "MemoryStore",
     "PrivacyClass",
+    "ConflictKind",
+    "ProcedureConflict",
     "ProcedureInspection",
     "ProcedureRevision",
     "ProcedureStatus",
