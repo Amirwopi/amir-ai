@@ -191,9 +191,9 @@ Checkbox meanings:
 - [ ] Threat model and reviews for filesystem, process, network, prompt injection, serialization, dependencies, API, and privilege escalation.
 - [~] Deterministic release preflight validates required artifacts, pyproject/uv.lock consistency, tracked secret-like assignments, clean-tree state, and optional local/remote HEAD equality; installation/upgrade/migration/rollback/offline matrix remains.
 
-## Phase 14 — Extensibility and ecosystem — NOT IMPLEMENTED
+## Phase 14 — Extensibility and ecosystem — IN PROGRESS
 
-- [ ] Plugin contracts/manifests/capabilities/permissions/lifecycle/isolation/rollback.
+- [~] Declarative plugin contracts/manifests with capability and permission declarations, explicit test/review/approval/activation lifecycle, process/container isolation requirement, immutable JSONL revisions, and rollback; developer SDK/templates/compatibility tooling remain.
 - [ ] Developer SDK, templates, compatibility checks, and extension testing tools.
 - [ ] Optional integrations only through canonical tools and permissions.
 

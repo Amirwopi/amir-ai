@@ -48,7 +48,8 @@
 - Added a Windows-compatible process-isolated execution boundary with explicit success/failure/crash/timeout/cancellation outcomes and no success inference after abnormal termination.
 - Added the repository-grounded `amir-ai-threat-model.md` and security regressions for loopback/auth, filesystem containment, credential redaction, process crash boundaries, and transport defaults.
 - Added deterministic report-only release preflight validation for required artifacts, lock consistency, tracked secret-like assignments, clean-tree state, and optional remote synchronization.
-- Added 140 focused/integration/stress tests; the integrated suite now contains 169 tests.
+- Added declarative plugin manifests and an append-only lifecycle store with capability/permission declarations, explicit isolation, approval gates, and rollback without executing plugin code.
+- Added 143 focused/integration/stress tests; the integrated suite now contains 172 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 
