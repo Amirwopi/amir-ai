@@ -1,5 +1,14 @@
 # Active Context
 
+## Code Changes (2026-12-17 16:14:08)
+
+### Added Files
+- app\research\models.py
+- app\research\store.py
+- app\research\__init__.py
+- tests\unit\test_research.py
+
+
 ## Code Changes (2026-12-17 16:10:11)
 
 ### Added Files
@@ -178,6 +187,7 @@ Amir AI is a local-first, model-agnostic agent foundation. The verified work now
 - `app/memory/`: canonical JSONL memory events, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval with attribution, tombstone deletion, export redaction, expiry purge, bounded restart-safe working memory, idempotent episodic projection from completed PASS-verified task histories, inspection/correction history, replaceable embedding providers, atomic rebuildable semantic indexing with metadata filtering, versioned procedural memory with guarded activation, and deterministic conflict detection requiring explicit human review.
 - `app/learning/`: append-only outcome evidence, explicit feedback, deterministic aggregate metrics, and regression reports; no automatic model-weight or execution-policy changes.
 - `app/skills/`: typed capability/permission/dependency contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns, and restart-safe usage/lifecycle analytics.
+- `app/research/`: provider-neutral objectives, source/evidence/citation/run contracts, trust/freshness metadata, append-only JSONL storage, source/content bounds, and orphan-link rejection; adapters and summaries remain.
 - Synchronized `TODO.md`, status documents, architecture documentation, `TESTING.md`, changelog, and Phase 4 report.
 
 ## Deliberate remaining scope

@@ -25,7 +25,8 @@
 - Added typed versioned skill contracts, guarded lifecycle promotion, restart-safe history, and rollback.
 - Added conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns.
 - Added restart-safe skill usage and lifecycle analytics with deterministic summaries.
-- Added 89 focused/integration/stress tests; the integrated suite now contains 118 tests.
+- Added provider-neutral research objective/source/evidence/citation contracts with trust labels and bounded append-only storage.
+- Added 91 focused/integration/stress tests; the integrated suite now contains 120 tests.
 
 Phase 3 core and execution hardening are verified for the implemented explicit-plan scope. Process-isolated timeout, cross-process lease coordination, crash-boundary, and large-history performance hardening remain future work.
 

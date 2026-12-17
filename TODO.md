@@ -160,12 +160,12 @@ Checkbox meanings:
 - [x] DRAFT, TESTING, REVIEW_REQUIRED, APPROVED, ACTIVE, DEPRECATED, REJECTED, ROLLBACK lifecycle.
 - [x] Version history, guarded promotion policy, rollback, and restart-safe usage analytics.
 
-## Phase 9 — Research engine — NOT IMPLEMENTED
+## Phase 9 — Research engine — IN PROGRESS
 
-- [ ] Research objectives/plans, search adapters, sources, evidence, citations, freshness, trust.
+- [x] Research objectives, source/evidence/citation contracts, freshness, trust, and provenance-preserving JSONL storage.
 - [ ] Local/project search and optional isolated web adapters.
-- [ ] Evidence-backed summaries, conflict detection, and provenance-preserving storage.
-- [ ] Untrusted-content, prompt-injection, network, download, timeout, and size controls.
+- [ ] Evidence-backed summaries and conflict detection remain.
+- [x] Untrusted-content labeling and source-count/content-size/orphan-link controls; network/download/prompt-injection isolation remains.
 
 ## Phase 10 — Local API/service layer — NOT IMPLEMENTED
 
