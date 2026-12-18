@@ -171,22 +171,7 @@ class BoundedExecutor:
                         ownership,
                     )
                 if control.pause_requested:
-                    paused = self.repository.get(task_id)
-                    if paused.status is TaskStatus.RUNNING:
-                        paused = self.repository.transition(
-                            task_id,
-                            TaskStatus.PAUSED,
-                            expected_version=paused.version,
-                            reason="pause requested",
-                        )
-                    return AgentRunResult(
-                        task_id=task_id,
-                        status=paused.status,
-                        succeeded=False,
-                        error=_error(AgentErrorCode.PAUSED, "execution paused"),
-                        budget_usage=usage,
-                        checkpoint_id=checkpoint.checkpoint_id,
-                    )
+                    return await self._pause(task_id, usage, ownership, checkpoint)
                 if usage.steps_executed >= self.budgets.max_steps:
                     return await self._fail(
                         task_id,
@@ -270,6 +255,7 @@ class BoundedExecutor:
                     audit_event_id=tool_result.audit_event_id,
                     succeeded=tool_result.status is ToolStatus.SUCCEEDED,
                 )
+                interrupted = control.cancel_requested or control.pause_requested
                 if not tool_result.succeeded:
                     self.events.append_event(
                         event_type="task.step_failed",
@@ -280,6 +266,19 @@ class BoundedExecutor:
                             "idempotency_key": key,
                         },
                     )
+                    if interrupted:
+                        # The caller interrupted while the synchronous handler
+                        # was running. The failed attempt is already recorded
+                        # above; stop closed instead of failing the task.
+                        if control.cancel_requested:
+                            return await self._stop(
+                                task_id,
+                                TaskStatus.CANCELLED,
+                                _error(AgentErrorCode.CANCELLED, "execution cancelled"),
+                                usage,
+                                ownership,
+                            )
+                        return await self._pause(task_id, usage, ownership)
                     return await self._fail(
                         task_id,
                         _error(AgentErrorCode.STEP_FAILED, "tool step failed", step.step_id),
@@ -326,6 +325,19 @@ class BoundedExecutor:
                     lease_id=ownership.lease_id,
                     lease_expires_at=ownership.refreshed().expires_at,
                 )
+                if interrupted:
+                    # Cancel/pause is honored at the earliest safe boundary: the
+                    # step outcome is durably recorded (so nothing is silently
+                    # lost or repeated), then no further step is started.
+                    if control.cancel_requested:
+                        return await self._stop(
+                            task_id,
+                            TaskStatus.CANCELLED,
+                            _error(AgentErrorCode.CANCELLED, "execution cancelled"),
+                            usage,
+                            ownership,
+                        )
+                    return await self._pause(task_id, usage, ownership, checkpoint)
             task = self.repository.transition(
                 task_id, TaskStatus.VERIFYING, expected_version=self.repository.get(task_id).version
             )
@@ -478,6 +490,40 @@ class BoundedExecutor:
     def _check_wall(self, started: float) -> None:
         if time.monotonic() - started >= self.budgets.max_wall_time_seconds:
             raise TimeoutError("agent wall-clock budget exceeded")
+
+    async def _pause(
+        self,
+        task_id: str,
+        usage: BudgetUsage,
+        ownership: OwnershipLease,
+        checkpoint: CheckpointRecord | None = None,
+    ) -> AgentRunResult:
+        paused = self.repository.get(task_id)
+        if paused.status is TaskStatus.RUNNING:
+            paused = self.repository.transition(
+                task_id,
+                TaskStatus.PAUSED,
+                expected_version=paused.version,
+                reason="pause requested",
+            )
+        checkpoint_id = checkpoint.checkpoint_id if checkpoint is not None else None
+        if self.checkpoints.exists(task_id):
+            stored = self.checkpoints.load(task_id)
+            checkpoint_id = checkpoint_id or stored.checkpoint_id
+            self.checkpoints.save_owned(
+                stored.model_copy(update={"budget_usage": usage.model_dump(mode="json")}),
+                owner_id=ownership.owner_id,
+                lease_id=ownership.lease_id,
+                lease_expires_at=ownership.refreshed().expires_at,
+            )
+        return AgentRunResult(
+            task_id=task_id,
+            status=paused.status,
+            succeeded=False,
+            error=_error(AgentErrorCode.PAUSED, "execution paused"),
+            budget_usage=usage,
+            checkpoint_id=checkpoint_id,
+        )
 
     async def _stop(
         self,
