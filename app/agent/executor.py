@@ -10,7 +10,13 @@ from typing import Any
 
 from app.execution_identity import idempotency_key, operation_id
 from app.persistence import EventStore
-from app.tasks import CheckpointRecord, CheckpointStore, TaskRepository, TaskStatus
+from app.tasks import (
+    CheckpointClaimError,
+    CheckpointRecord,
+    CheckpointStore,
+    TaskRepository,
+    TaskStatus,
+)
 from app.tools import ToolCallRequest, ToolRegistry, ToolStatus
 from app.verification import VerificationEngine, VerificationResult, VerificationStatus
 
@@ -145,10 +151,12 @@ class BoundedExecutor:
                     _error(AgentErrorCode.INVALID_STATE, f"task is {task.status.value}"),
                     usage,
                 )
-            task = self.repository.transition(
-                task_id, TaskStatus.RUNNING, expected_version=task.version
-            )
             checkpoint = self._claim_checkpoint(task_id, plan, ownership)
+            task = self.repository.transition(
+                task_id,
+                TaskStatus.RUNNING,
+                expected_version=self.repository.get(task_id).version,
+            )
 
             results: dict[str, StepExecutionRecord] = {}
             while checkpoint.pending_step_ids:
@@ -160,6 +168,7 @@ class BoundedExecutor:
                         TaskStatus.CANCELLED,
                         _error(AgentErrorCode.CANCELLED, "execution cancelled"),
                         usage,
+                        ownership,
                     )
                 if control.pause_requested:
                     paused = self.repository.get(task_id)
@@ -205,7 +214,7 @@ class BoundedExecutor:
                 if self._successful_step(task_id, key, checkpoint):
                     replayed_output = checkpoint.completed_outputs.get(step.step_id, {})
                     checkpoint = self._complete_checkpoint(
-                        checkpoint, step, op_id, key, replayed_output
+                        checkpoint, step, op_id, key, replayed_output, ownership
                     )
                     continue
                 self.events.append_event(
@@ -217,7 +226,7 @@ class BoundedExecutor:
                         "idempotency_key": key,
                     },
                 )
-                checkpoint = self.checkpoints.save(
+                checkpoint = self.checkpoints.save_owned(
                     build_checkpoint_record(
                         task_id=task_id,
                         last_completed_step_id=checkpoint.last_completed_step_id,
@@ -231,7 +240,10 @@ class BoundedExecutor:
                         completed_operation_ids=checkpoint.completed_operation_ids,
                         completed_idempotency_keys=checkpoint.completed_idempotency_keys,
                         budget_usage=usage.model_dump(mode="json"),
-                    )
+                    ),
+                    owner_id=ownership.owner_id,
+                    lease_id=ownership.lease_id,
+                    lease_expires_at=ownership.refreshed().expires_at,
                 )
                 usage.steps_executed += 1
                 usage.tool_calls += 1
@@ -244,6 +256,8 @@ class BoundedExecutor:
                     idempotency_key=key,
                 )
                 tool_result = await asyncio.to_thread(self.registry.invoke, request)
+                checkpoint = self.checkpoints.load(task_id)
+                self._assert_ownership(checkpoint, ownership)
                 record = StepExecutionRecord(
                     step_id=step.step_id,
                     tool_name=step.tool_name,
@@ -304,15 +318,13 @@ class BoundedExecutor:
                     },
                 )
                 checkpoint = self._complete_checkpoint(
-                    checkpoint, step, op_id, key, tool_result.result or {}
+                    checkpoint, step, op_id, key, tool_result.result or {}, ownership
                 )
-                checkpoint = self.checkpoints.save(
-                    checkpoint.model_copy(
-                        update={
-                            "owner_id": ownership.owner_id,
-                            "lease_expires_at": ownership.refreshed().expires_at,
-                        }
-                    )
+                checkpoint = self.checkpoints.save_owned(
+                    checkpoint,
+                    owner_id=ownership.owner_id,
+                    lease_id=ownership.lease_id,
+                    lease_expires_at=ownership.refreshed().expires_at,
                 )
             task = self.repository.transition(
                 task_id, TaskStatus.VERIFYING, expected_version=self.repository.get(task_id).version
@@ -348,8 +360,11 @@ class BoundedExecutor:
             task = self.repository.transition(
                 task_id, TaskStatus.COMPLETED, expected_version=task.version
             )
-            checkpoint = self.checkpoints.save(
-                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
+            checkpoint = self.checkpoints.save_owned(
+                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")}),
+                owner_id=ownership.owner_id,
+                lease_id=ownership.lease_id,
+                lease_expires_at=ownership.refreshed().expires_at,
             )
             usage.elapsed_seconds = time.monotonic() - started
             return AgentRunResult(
@@ -363,6 +378,14 @@ class BoundedExecutor:
                 checkpoint_id=checkpoint.checkpoint_id,
                 final_verification_results=final_results,
             )
+        except (OwnershipError, CheckpointClaimError) as exc:
+            return AgentRunResult(
+                task_id=task_id,
+                status=self.repository.get(task_id).status,
+                succeeded=False,
+                error=_error(AgentErrorCode.OWNERSHIP_ERROR, str(exc)),
+                budget_usage=usage,
+            )
         except Exception as exc:
             return await self._fail(
                 task_id, _error(AgentErrorCode.INTERNAL_ERROR, type(exc).__name__), usage
@@ -371,39 +394,25 @@ class BoundedExecutor:
     def _claim_checkpoint(
         self, task_id: str, plan: ExecutionPlan, ownership: OwnershipLease
     ) -> CheckpointRecord:
-        if self.checkpoints.exists(task_id):
-            checkpoint = self.checkpoints.load(task_id)
-            if (
-                checkpoint.owner_id is not None
-                and checkpoint.owner_id != ownership.owner_id
-                and checkpoint.lease_expires_at is not None
-                and checkpoint.lease_expires_at > datetime.now(UTC)
-            ):
-                raise OwnershipError("task is owned by another active executor")
-            return self.checkpoints.save(
-                checkpoint.model_copy(
-                    update={
-                        "owner_id": ownership.owner_id,
-                        "lease_expires_at": ownership.expires_at,
-                    }
-                )
-            )
-        return self.checkpoints.save(
-            CheckpointRecord(
-                task_id=task_id,
-                pending_step_ids=[step.step_id for step in plan.steps],
+        initial = CheckpointRecord(
+            task_id=task_id,
+            pending_step_ids=[step.step_id for step in plan.steps],
+        )
+        try:
+            return self.checkpoints.claim(
+                initial,
                 owner_id=ownership.owner_id,
+                lease_id=ownership.lease_id,
                 lease_expires_at=ownership.expires_at,
             )
-        )
+        except CheckpointClaimError as exc:
+            raise OwnershipError(str(exc)) from exc
 
     @staticmethod
     def _assert_ownership(checkpoint: CheckpointRecord, ownership: OwnershipLease) -> None:
-        if checkpoint.owner_id != ownership.owner_id:
+        if checkpoint.owner_id != ownership.owner_id or checkpoint.lease_id != ownership.lease_id:
             raise OwnershipError("executor no longer owns task checkpoint")
-        if checkpoint.lease_expires_at is not None and checkpoint.lease_expires_at <= datetime.now(
-            UTC
-        ):
+        if checkpoint.lease_expires_at is None or checkpoint.lease_expires_at <= datetime.now(UTC):
             raise OwnershipError("task ownership lease expired")
 
     def _next_ready(
@@ -423,6 +432,7 @@ class BoundedExecutor:
         op_id: str,
         key: str,
         output: Any,
+        ownership: OwnershipLease,
     ) -> CheckpointRecord:
         completed = dict(checkpoint.completed_outputs)
         completed[step.step_id] = output
@@ -431,7 +441,7 @@ class BoundedExecutor:
         keys = dict(checkpoint.completed_idempotency_keys)
         keys[step.step_id] = key
         pending = [item for item in checkpoint.pending_step_ids if item != step.step_id]
-        return self.checkpoints.save(
+        return self.checkpoints.save_owned(
             checkpoint.model_copy(
                 update={
                     "active_step_id": None,
@@ -443,7 +453,10 @@ class BoundedExecutor:
                     "completed_operation_ids": operation_ids,
                     "completed_idempotency_keys": keys,
                 }
-            )
+            ),
+            owner_id=ownership.owner_id,
+            lease_id=ownership.lease_id,
+            lease_expires_at=ownership.refreshed().expires_at,
         )
 
     def _successful_step(self, task_id: str, key: str, checkpoint: CheckpointRecord) -> bool:
@@ -472,11 +485,15 @@ class BoundedExecutor:
         status: TaskStatus,
         error: AgentError,
         usage: BudgetUsage,
+        ownership: OwnershipLease,
     ) -> AgentRunResult:
         if self.checkpoints.exists(task_id):
             checkpoint = self.checkpoints.load(task_id)
-            self.checkpoints.save(
-                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
+            self.checkpoints.save_owned(
+                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")}),
+                owner_id=ownership.owner_id,
+                lease_id=ownership.lease_id,
+                lease_expires_at=ownership.refreshed().expires_at,
             )
         task = self.repository.get(task_id)
         if task.status is not status:
@@ -494,11 +511,8 @@ class BoundedExecutor:
         usage: BudgetUsage,
         results: dict[str, StepExecutionRecord] | None = None,
     ) -> AgentRunResult:
-        if self.checkpoints.exists(task_id):
-            checkpoint = self.checkpoints.load(task_id)
-            self.checkpoints.save(
-                checkpoint.model_copy(update={"budget_usage": usage.model_dump(mode="json")})
-            )
+        # The last fenced checkpoint write already persisted usage at a safe boundary.
+        # Do not let failure handling write without the caller's lease.
         task = self.repository.get(task_id)
         if task.status not in {TaskStatus.FAILED, TaskStatus.CANCELLED, TaskStatus.COMPLETED}:
             task = self.repository.transition(

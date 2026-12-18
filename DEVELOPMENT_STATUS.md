@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 3 hardening + bounded Phase 4 provider-driven execution verified; Phase 5 memory foundation is in progress.**
+**Phase 3 core and bounded Phase 4 provider-driven execution are verified; Phases 5–14 have substantial tested foundations but remain in progress. Cross-process checkpoint lease fencing is implemented in the current working tree and verified by focused tests.**
 
 ## Released baseline
 
@@ -38,9 +38,9 @@
 
 ## Verification
 
-- Current integrated suite: **100 passed**.
+- Current integrated suite: **225 passed** (`uv run pytest -q`, 2026-12-18; includes the checkpoint lease claim/fencing changes).
 - `uv run ruff check app tests`: passed.
-- `uv run ruff format --check app tests`: passed.
+- `uv run ruff format --check app tests`: passed (165 files).
 - `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
 - `uv lock --check`: passed.
 - `git diff --check`: passed.
@@ -64,6 +64,7 @@
 - No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
 - Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
+- Checkpoint owner/lease identity is fenced on executor-owned writes in the current working tree; task event transitions and checkpoint writes remain separate durable operations, and cross-process executor crash/race coverage is still incomplete beyond atomic checkpoint-claim competition.
 - Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, a replaceable local embedding boundary with rebuildable semantic indexing, versioned procedural memory with guarded activation, and explicit conflict review without automatic resolution.
 - `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, and regression reports; it does not modify model weights or execution policy automatically.
 - `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated verified learning patterns, and restart-safe usage analytics.
@@ -87,7 +88,7 @@
 
 ## Next concrete actions
 
-1. Add provider-driven structured analysis/planning with fail-closed validation.
-2. Strengthen ownership leases, pause/resume boundaries, and timeout isolation.
-3. Add process-level stress, crash-boundary, disk-failure, and replay benchmarks.
-4. Keep `TODO.md`, `reports/PROJECT_STATUS.md`, and phase reports synchronized with tested reality.
+1. Extend lease ownership validation to process-crash/recovery boundaries and test stale-worker races during a live tool invocation.
+2. Strengthen pause/resume boundaries, cancellation semantics, and process-isolated timeout handling.
+3. Add checkpoint/event crash-boundary and disk-failure tests, then reconcile older project/phase reports against current implementation.
+4. Continue deterministic memory retrieval evaluation and guarded procedural learning promotion/rollback work.

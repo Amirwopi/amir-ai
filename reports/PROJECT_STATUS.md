@@ -1,9 +1,11 @@
 # Amir AI — Project Status
 
-**Status date:** 2026-12-17
+**Status date:** 2026-12-18
 **Repository:** `D:\amirwopi-ai`
 **Branch:** `main`
-**Last verified baseline before current work:** `11697d3c740332f9c2dcab7f4f7e95100b66f251`
+**HEAD inspected:** `c8370de` (`feat: publish deterministic plugin bundles`)
+**Working tree:** contains pre-existing user changes plus the current lease-fencing continuation; see `reports/CONTINUATION_AUDIT.md`.
+**Latest full test run:** 225 passed (`uv run pytest -q`).
 
 ## Overall maturity
 
@@ -33,11 +35,11 @@ Implemented and integrated:
 - safe read-only filesystem tools with explicit roots and audit events;
 - bounded explicit-plan executor integration with task transitions, checkpoints, verification, cancellation, and restart resume.
 
-The current integrated suite contains **100 passing tests**. Multi-process JSONL writer stress and bounded replay benchmark coverage are verified; process-level timeout isolation, cross-process lease coordination, and broader hardening remain.
+The current integrated suite contains **225 passing tests** (2026-12-18). Multi-process JSONL writer stress and bounded replay benchmark coverage are verified. The current working tree adds atomic cross-process checkpoint claiming and owner/lease-ID/expiry-fenced checkpoint writes with process-race and stale-lease regression tests; task/checkpoint writes remain non-transactional, and live stale-worker, crash-boundary, disk-failure, and process-level timeout validation remain.
 
 ### Phase 4 — BOUNDED PROVIDER-DRIVEN EXECUTION SLICE VERIFIED
 
-`app/agent/` now provides typed contracts, plan/DAG and policy validation, bounded budgets, explicit task submission, cooperative cancellation/pause, approval gating, checkpointed execution, step/final verification, persisted budget usage, checkpoint-backed ownership leases, verification/tool integration, operation identity, disk-backed restart replay prevention, capability-gated structured-JSON preparation, clarification continuation, and validated provider-driven execution. Model output remains unable to authorize actions directly; deeper timeout isolation and cross-process lease coordination remain.
+`app/agent/` provides typed contracts, plan/DAG and policy validation, bounded budgets, explicit task submission, cooperative cancellation/pause, approval gating, checkpointed execution, step/final verification, persisted budget usage, operation identity, disk-backed restart replay prevention, capability-gated structured-JSON preparation, clarification continuation, and validated provider-driven execution. The in-progress working tree adds atomic checkpoint claiming and lease-fenced writes that validate owner ID, lease ID, and expiry under the shared event-store lock. Model output remains unable to authorize actions directly; transactional checkpoint/event writes, stale-worker races during active tools, and deeper timeout isolation remain.
 
 ## Implemented capabilities
 
@@ -58,14 +60,16 @@ The current integrated suite contains **100 passing tests**. Multi-process JSONL
 - Tool timeout enforcement uses a daemon thread and cooperative handler deadline; process isolation is future hardening.
 - Memory foundation is implemented for canonical records, exact/metadata retrieval, bounded working memory, expiration, export redaction, tombstone deletion, inspection/correction history, and idempotent episodic projection from completed PASS-verified task histories; semantic/procedural consolidation remains.
 
-## Missing subsystems
+## Partially implemented subsystems and integration gaps
 
-Persistent working/episodic memory, replaceable semantic embeddings/indexing, versioned procedural memory, explicit conflict-review state, evidence-based learning metrics, guarded versioned skill lifecycle, conservative DRAFT candidate generation, restart-safe usage analytics, provider-neutral research evidence storage, bounded local/project search, citation-backed contradiction review, dependency-free local API service routes, diagnostics/models/safe configuration endpoints, controlled loopback HTTP transport, bounded background task lifecycle, framework-independent bilingual/RTL UI projections, fail-closed autonomy policy evaluation, durable bounded autonomy queue reconciliation, proposal-only bounded adaptive replanning, bounded auditable API streaming, read-only tools discovery/validation routes, explicit API autonomy restart reconciliation/requeue, durable local UI session projections, typed UI transport/session routes, a dependency-free browser shell/static asset transport, deterministic bounded autonomy scheduling with deadline expiry, and durable multi-task coordination/isolation policy are implemented for the current scope; automatic replan execution, richer browser framework integration, web adapters, actual package installation and multi-platform offline validation, external plugin registry/publishing automation, general integration adapters, system-level reliability validation, live model-server/hardware profiling, and broader subsystem e2e coverage remain beyond the linked task/memory/research/UI lifecycle matrix; a process-isolated timeout/crash boundary, repository-grounded threat model/security regressions, explicit API exposure validation for reverse-proxy/multi-user/public profiles, deterministic release preflight with offline dependency checks, report-only JSONL migration validation, declarative plugin lifecycle boundary, non-executing plugin SDK/compatibility harness, canonical plugin integration authorization boundary, strengthened JSONL crash/backup/restore/stress coverage, typed filesystem permission and inference disconnect/timeout regression coverage, bounded core-path performance/resource budgets, injected inference/host profiling with explicit unavailable telemetry, loopback API restart e2e coverage, and browser session lifecycle e2e coverage are now implemented.
+The repository contains tested foundations—not full phase completion—for persistent working/episodic/semantic/procedural memory, evidence-based learning, guarded skill lifecycle, provenance-preserving local research, local API and browser UI, autonomy queues/scheduling/coordination, release/install validation, and declarative plugins. Exact subsystem scope and evidence are recorded in `DEVELOPMENT_STATUS.md`, `TODO.md`, and `reports/CONTINUATION_AUDIT.md`.
+
+Remaining cross-cutting work includes end-to-end task execution through API/UI, measurable retrieval evaluation, a complete reviewed procedure-learning promotion/rollback loop, isolated web research, automatic autonomy execution, arbitrary plugin execution under real isolation, live model-server/hardware profiling, process-level resource quotas, disk-full and full crash-boundary tests, and broader e2e coverage. These are not treated as completed merely because foundational modules exist.
 
 ## Test and quality status
 
 - Phase 2 release baseline: **29 passed**.
-- Current integrated suite: **85 passed, 0 failed, 0 skipped**.
+- Current integrated suite: **225 passed, 0 failed, 0 skipped** (2026-12-18 run).
 - `uv run ruff check app tests`: PASS.
 - `uv run ruff format --check app tests`: PASS.
 - `uv run uv pip check --python .venv\Scripts\python.exe`: PASS; 21 packages compatible.
@@ -82,10 +86,10 @@ No model files, credentials, `.env`, runtime data, or cloud inference dependency
 1. Checkpoint and event writes are independently durable rather than one cross-file transaction.
 2. Operation identity/idempotency currently covers the bounded explicit-plan executor; future action types need the same contract.
 3. Event replay is linear and has no derived index or benchmark.
-4. Provider-driven planning and broader recovery/ownership application remain incomplete.
+4. Provider-driven structured planning is implemented through normalized provider contracts; deeper recovery application and cross-process lease crash/race validation remain incomplete.
 5. Model registry persistence is not yet durable.
-6. Process-level stress, crash-boundary, disk-failure, and performance tests are incomplete.
-7. Later memory, learning, skills, research, API, and UI layers are not implemented.
+6. Process-level stale-worker stress, crash-boundary, disk-failure, and live performance tests are incomplete.
+7. Memory, learning, skills, research, API/UI, autonomy, release, and plugin foundations exist, but their acceptance and end-to-end integrations remain partial as detailed in `reports/CONTINUATION_AUDIT.md`.
 
 ## Current architecture
 

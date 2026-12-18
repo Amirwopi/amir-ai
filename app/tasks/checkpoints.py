@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.persistence import EventStore
+from app.persistence import EventRecord, EventStore
 
 
 class ResumeDecision(StrEnum):
@@ -20,6 +20,10 @@ class ResumeDecision(StrEnum):
     INSPECT_INTERRUPTED = "inspect_interrupted"
     RESTART_REPEATABLE = "restart_repeatable"
     REQUIRE_HUMAN_REVIEW = "require_human_review"
+
+
+class CheckpointClaimError(RuntimeError):
+    """Another live executor owns the checkpoint."""
 
 
 class CheckpointRecord(BaseModel):
@@ -43,6 +47,7 @@ class CheckpointRecord(BaseModel):
     completed_idempotency_keys: dict[str, str] = Field(default_factory=dict)
     budget_usage: dict[str, Any] = Field(default_factory=dict)
     owner_id: str | None = None
+    lease_id: str | None = None
     lease_expires_at: datetime | None = None
 
     def resume_decision(self) -> ResumeDecision:
@@ -62,21 +67,99 @@ class CheckpointStore:
         self.directory.mkdir(parents=True, exist_ok=True)
 
     def save(self, checkpoint: CheckpointRecord) -> CheckpointRecord:
+        with self.events.exclusive():
+            return self._save_unlocked(checkpoint)
+
+    def claim(
+        self,
+        checkpoint: CheckpointRecord,
+        *,
+        owner_id: str,
+        lease_id: str,
+        lease_expires_at: datetime,
+    ) -> CheckpointRecord:
+        """Atomically claim a task checkpoint across processes."""
+
+        if lease_expires_at <= datetime.now(UTC):
+            raise CheckpointClaimError("checkpoint lease must expire in the future")
+        with self.events.exclusive():
+            path = self._path(checkpoint.task_id)
+            if path.exists():
+                current = CheckpointRecord.model_validate_json(path.read_text(encoding="utf-8"))
+                if (
+                    current.owner_id is not None
+                    and (current.owner_id != owner_id or current.lease_id != lease_id)
+                    and current.lease_expires_at is not None
+                    and current.lease_expires_at > datetime.now(UTC)
+                ):
+                    raise CheckpointClaimError(
+                        "task checkpoint is owned by another active executor"
+                    )
+                checkpoint = current
+            claimed = checkpoint.model_copy(
+                update={
+                    "owner_id": owner_id,
+                    "lease_id": lease_id,
+                    "lease_expires_at": lease_expires_at,
+                }
+            )
+            return self._save_unlocked(claimed)
+
+    def save_owned(
+        self,
+        checkpoint: CheckpointRecord,
+        *,
+        owner_id: str,
+        lease_id: str,
+        lease_expires_at: datetime,
+    ) -> CheckpointRecord:
+        """Persist a checkpoint only while the caller still holds its live lease."""
+
+        with self.events.exclusive():
+            path = self._path(checkpoint.task_id)
+            if not path.exists():
+                raise CheckpointClaimError("task checkpoint lease is no longer valid")
+            current = CheckpointRecord.model_validate_json(path.read_text(encoding="utf-8"))
+            if (
+                current.owner_id != owner_id
+                or current.lease_id != lease_id
+                or current.lease_expires_at is None
+                or current.lease_expires_at <= datetime.now(UTC)
+                or lease_expires_at <= datetime.now(UTC)
+            ):
+                raise CheckpointClaimError("task checkpoint lease is no longer valid")
+            if lease_expires_at <= datetime.now(UTC):
+                raise CheckpointClaimError("checkpoint lease must expire in the future")
+            updated = checkpoint.model_copy(
+                update={
+                    "owner_id": owner_id,
+                    "lease_id": lease_id,
+                    "lease_expires_at": lease_expires_at,
+                }
+            )
+            return self._save_unlocked(updated)
+
+    def _save_unlocked(self, checkpoint: CheckpointRecord) -> CheckpointRecord:
         path = self._path(checkpoint.task_id)
         _atomic_write(path, checkpoint.model_dump_json(indent=None))
-        event = self.events.append_event(
-            event_type="task.checkpoint_recorded",
-            task_id=checkpoint.task_id,
-            payload={
-                "checkpoint_id": checkpoint.checkpoint_id,
-                "active_step_id": checkpoint.active_step_id,
-                "last_completed_step_id": checkpoint.last_completed_step_id,
-                "resume_decision": checkpoint.resume_decision().value,
-                "active_operation_id": checkpoint.active_operation_id,
-                "active_idempotency_key": checkpoint.active_idempotency_key,
-                "completed_operation_ids": checkpoint.completed_operation_ids,
-                "completed_idempotency_keys": checkpoint.completed_idempotency_keys,
-            },
+        event = self.events.append_unlocked(
+            EventRecord(
+                event_type="task.checkpoint_recorded",
+                task_id=checkpoint.task_id,
+                payload={
+                    "checkpoint_id": checkpoint.checkpoint_id,
+                    "active_step_id": checkpoint.active_step_id,
+                    "last_completed_step_id": checkpoint.last_completed_step_id,
+                    "resume_decision": checkpoint.resume_decision().value,
+                    "active_operation_id": checkpoint.active_operation_id,
+                    "active_idempotency_key": checkpoint.active_idempotency_key,
+                    "completed_operation_ids": checkpoint.completed_operation_ids,
+                    "completed_idempotency_keys": checkpoint.completed_idempotency_keys,
+                    "owner_id": checkpoint.owner_id,
+                    "lease_id": checkpoint.lease_id,
+                    "lease_expires_at": checkpoint.lease_expires_at,
+                },
+            )
         )
         persisted = checkpoint.model_copy(update={"source_event_id": event.event_id})
         _atomic_write(path, persisted.model_dump_json(indent=None))

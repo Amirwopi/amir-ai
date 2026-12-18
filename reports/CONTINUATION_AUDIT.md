@@ -1,0 +1,69 @@
+# Continuation Audit — Amir AI
+
+**Audit date:** 2026-12-18
+**Repository state inspected:** `main` at `c8370de` (`feat: publish deterministic plugin bundles`)
+**Working tree at audit start:** user changes present in `app/agent/executor.py`, `app/tasks/__init__.py`, `app/tasks/checkpoints.py`, `tests/stress/test_multiprocess_persistence.py`, `memory-bank/activeContext.md`, plus untracked `.test-tmp/`. These are preserved; the code/test edits already present add checkpoint lease claiming and a process race test.
+**Audit baseline test result:** `uv run pytest -q` — **223 passed**. **After the lease-fencing implementation:** `uv run pytest -q` — **225 passed**; focused ownership/persistence regression tests — **5 passed**.
+
+## Executive finding
+
+The source tree is materially ahead of the historical state in `reports/PROJECT_STATUS.md`, `reports/PHASE_3_REPORT.md`, and older portions of `README.md`/`TOOL_SECURITY.md`. It contains working foundations for memory, learning evidence, skills, local research, API/UI, autonomy, release validation, and declarative plugins. These remain partial products, not a fully integrated autonomous agent. The continuation implemented Phase 4 cross-process checkpoint claim and owner/lease-ID/expiry-fenced writes under the JSONL event lock, with typed ownership failure that does not mutate task status. Active-tool stale-worker and process-crash/recovery cases still need more end-to-end coverage.
+
+## Verified capability inventory
+
+| Area | Actual state | Classification | Evidence and gap |
+|---|---|---|---|
+| Inference | Provider protocol and llama.cpp adapter; configured model is discovered/validated; no cloud fallback | `MODEL_ADAPTER_DEPENDENT` | `app/inference/base.py:ModelProvider`, `app/inference/llama_cpp.py:LlamaCppProvider`; model-specific operational examples/aliases remain in README/docs only, not Agent Core logic. |
+| Intent analysis | Typed, structured JSON request/response validation, clarification handling and capability gate; needs provider | `MODEL_CAPABILITY_DEPENDENT` | `app/agent/analyzer.py:TaskAnalyzer.analyze`; no deterministic natural-language intent parser is claimed. |
+| Task classification | No separate application-owned classification subsystem; limited `supported`/clarification fields come from provider analysis | `MODEL_CAPABILITY_DEPENDENT` / `NOT_IMPLEMENTED` | `app/agent/contracts.py:IntentAnalysisResult`; no durable typed classification taxonomy found. |
+| Decomposition/planning | Explicit plans can run deterministically; provider JSON plan path validates tool schemas, dependencies and budgets | Explicit path `MODEL_INDEPENDENT`; generative path `MODEL_CAPABILITY_DEPENDENT` | `app/agent/planner.py:StructuredPlanner.validate`, `plan_from_provider`; provider output remains untrusted and cannot authorize itself. |
+| Plan validation/dependency resolution | Deterministic schema, registry, permission, DAG and policy checks | `MODEL_INDEPENDENT` | `app/agent/planner.py`, `app/agent/policy.py`; planner preserves submitted step order while executor selects dependency-ready steps. |
+| Tool selection/arguments | Proposed by explicit plan/provider JSON; canonical registry resolves and validates arguments | Proposal `MODEL_CAPABILITY_DEPENDENT`; authorization/validation `MODEL_INDEPENDENT` | `app/tools/registry.py:ToolRegistry`, `app/agent/planner.py`; only bounded read-only filesystem tools currently registered by default. |
+| Permission decisions | Application policy, canonical contracts, approvals and autonomy gates | `MODEL_INDEPENDENT` | `app/agent/policy.py`, `app/autonomy/policy.py`, `app/plugins/integration.py`; no model output is authorization. |
+| Execution lifecycle | Durable task state, checkpointing, idempotency, budgets, cancellation/pause, verification and restart/recovery paths; cross-process claim and checkpoint fencing now implemented | `MODEL_INDEPENDENT` | `app/agent/core.py:AgentCore`, `app/agent/executor.py:BoundedExecutor`, `app/tasks/`; crash recovery and live stale-worker races remain insufficiently tested. |
+| Verification | Deterministic typed rules and evidence; process verification requires explicit injected runner | `MODEL_INDEPENDENT` | `app/verification/VerificationEngine`, `app/verification/rules.py`; final verification is policy-configurable and must be specified for stronger task guarantees. |
+| Recovery | Event/checkpoint reconciliation and conservative escalation; no success inference for uncertain work | `MODEL_INDEPENDENT` | `app/recovery/controller.py:RecoveryController`, `app/agent/core.py:AgentCore.resume`. |
+| Memory | Canonical JSONL records, working/episodic/semantic/procedural foundations, scoping/privacy/correction/conflict handling | `MODEL_INDEPENDENT` for storage and deterministic retrieval; semantic embeddings may be adapter dependent | `app/memory/store.py`, `episodic.py`, `semantic.py`, `procedural.py`; retrieval evaluation corpus and broad end-to-end task context integration remain. |
+| Learning | Append-only outcome/feedback evidence and deterministic metrics/regression reports | `MODEL_INDEPENDENT` evidence/metrics; proposal generation not established as integrated strategy improvement | `app/learning/store.py`, `app/learning/models.py`; no neural-weight training or automatic policy weakening. |
+| Skill creation/lifecycle | Versioned lifecycle and guarded DRAFT candidate generation from verified evidence | `MODEL_INDEPENDENT` lifecycle, may use model externally to author content | `app/skills/candidates.py`, `app/skills/store.py`; skill execution integration is limited. |
+| Research | Local/project search, provenance/citations, trust/freshness labels and contradiction review | `MODEL_INDEPENDENT` local search; future web research `NOT_IMPLEMENTED` | `app/research/local.py`, `summary.py`, `store.py`; no isolated web adapter. |
+| Response generation | No integrated task final-response generator; CLI inference path can return provider text | `MODEL_ADAPTER_DEPENDENT` only for direct chat; Agent Core response path `NOT_IMPLEMENTED` | `app/__main__.py`; `AgentRunResult` provides execution state, not generated user response. |
+| API/UI | Typed loopback API and browser shell with durable state projections; cross-subsystem e2e exists | `MODEL_INDEPENDENT` shell; task submission-to-inference integration partial | `app/api/`, `app/ui/`; real task execution through API/UI and richer system/tool permission views remain limited. |
+| Autonomy/plugins | Durable policy/queue/scheduler/coordination proposal foundations; declarative plugin lifecycle and typed grants | `MODEL_INDEPENDENT` control plane | `app/autonomy/`, `app/plugins/`; autonomous execution and arbitrary plugin code execution are intentionally unavailable. |
+
+## Model-specific coupling
+
+- No hardcoded Qwen dependency or provider-specific business logic was found in Agent Core, memory, learning, skills, tools, task lifecycle, or API/UI.
+- Provider-neutral contract is `app/inference/base.py:ModelProvider`; Agent Core consumes that protocol in `app/agent/analyzer.py`, `planner.py`, and `core.py`.
+- “OpenAI-compatible” appears as an inference wire-protocol description for llama-server, not as a cloud dependency. No cloud provider or automatic fallback is configured.
+- Model aliases for the current machine occur in setup/examples (`README.md`, `docs/TROUBLESHOOTING.md`, `docs/API.md`) and should be treated as local environment examples, not application requirements.
+- Existing provider compatibility tests use fakes and normalized responses; no model download or external server was used in this audit. Two genuinely different local GGUF configurations were not tested.
+
+## Integration and reliability gaps
+
+1. **Phase 4 lease fencing (highest priority):** implemented atomic cross-process claim and `save_owned` checkpoint writes, validating owner ID, lease ID, and expiry while holding the event-store lock. Executor-owned checkpoint mutations use fenced writes; lease loss returns a typed ownership error without transitioning task status. Process race, stale-lease, lease-reclaim, and stale-owner preservation tests pass. Task events and checkpoint documents remain independently durable; races during active tool calls and recovery after process crashes still need dedicated end-to-end stress tests. See `app/tasks/checkpoints.py:CheckpointStore.claim`, `save_owned`, `app/agent/executor.py:BoundedExecutor._assert_ownership`, and `tests/unit/test_agent_ownership.py`.
+2. **Pause/cancel boundary:** control is cooperative and checked between steps, not while synchronous handlers are running; interruption is not process-level cancellation. See `app/agent/control.py:ControlToken` and `app/agent/executor.py:BoundedExecutor.execute`.
+3. **Uncertain operation behavior:** checkpoint/event writes are individually durable, not transactional. Recovery detects divergence, but crash injection at all write boundaries and disk-full simulation are not evidenced by current suite.
+4. **No-LLM operation:** task history, memory, diagnostics, verification, recovery and local read-only tool primitives are deterministic; a polished unified no-LLM task workflow/diagnostics UX is not fully integrated. Complex natural-language understanding correctly remains model-dependent.
+5. **Memory/learning:** data structures and focused tests exist, but retrieval regression datasets and a complete measurable procedure candidate → reproducible evaluation → approval → promotion → rollback workflow are not complete end-to-end.
+6. **Cross-subsystem integration:** e2e task/memory/research/UI persistence exists, but live analysis/planning/execution to UI/API, full research integration, and skill usage/learning integration are incomplete.
+7. **Security:** arbitrary shell and plugin entrypoint execution remain prohibited; read-only filesystem TOCTOU, optional local API bearer auth, external reverse-proxy origin/CSRF/TLS responsibilities, and limited process resource quotas remain documented risks.
+8. **Documentation drift:** `reports/PROJECT_STATUS.md` reports an older baseline and contradicts current code by listing implemented subsystems as missing. `reports/PHASE_3_REPORT.md`, `reports/PHASE_4_REPORT.md`, `README.md`, and `TOOL_SECURITY.md` contain historical/inconsistent status statements. `DEVELOPMENT_STATUS.md` and `TODO.md` are newer but should still be reconciled after verified slices.
+
+## Test inventory and observed evidence
+
+- `tests/unit/`: focused subsystem tests for inference, agent, tools, verification, recovery, persistence, memory, learning, skills, research, API/UI, autonomy, hardening, release and plugins.
+- `tests/stress/`: multiprocess JSONL append, replay/resource benchmarks and injected async inference profile.
+- `tests/e2e/`: loopback lifecycle, browser lifecycle, and linked task/memory/research/UI persistence lifecycle.
+- Audit baseline: **223 passed** (`uv run pytest -q`). After lease-fencing implementation: **225 passed** full suite and **5 passed** focused ownership/persistence regression tests.
+- Tests do not establish live hardware/model compatibility, GPU telemetry, all crash boundaries, disk-full behavior, or multi-platform installation.
+
+## Recommended implementation sequence
+
+1. Extend completed cross-process lease fencing with live tool-call stale-worker and process-crash/recovery stress cases; record unresolved operations for reconciliation and never retry uncertain non-repeatable actions.
+2. Expand race/crash tests around pause/cancel and checkpoint-event boundaries.
+3. Continue reconciling historical project and phase reports with actual modules/tests; current project status and roadmap were updated during this continuation.
+4. Add deterministic no-LLM operational flows and capability discovery without pretending generative reasoning is available.
+5. Add measured memory retrieval evaluation and a guarded, reproducible procedural-learning promotion/rollback workflow.
+6. Integrate task execution, verification, persisted experience, and UI/API status into a complete local lifecycle; retain local-only/provider-neutral inference.
+7. Continue Windows disk/resource/security and offline-install validation; do not claim live GPU/model metrics without measurements.

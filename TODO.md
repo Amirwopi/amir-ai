@@ -20,8 +20,9 @@ Checkbox meanings:
 - Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
 - Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
 - Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; persistence stress and bounded replay benchmark verified, deeper reliability hardening remains.
-- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, checkpoint ownership leases, clarification continuation, and provider-driven execution are implemented and tested; broader controls remain.
-- Later phases — **NOT IMPLEMENTED**; no placeholder is treated as a completed subsystem.
+- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, clarification continuation, and provider-driven execution are implemented and tested. Cross-process atomic checkpoint claiming and lease-fenced writes are implemented in the current working tree; broader crash, stale-worker and cancellation-boundary validation remains.
+- Phases 5–14 — **IN PROGRESS**: substantial tested subsystem foundations exist for memory, learning evidence, skills, local research, API/UI, autonomy, reliability/release hardening, and declarative plugins. End-to-end integration and acceptance remain incomplete; see `reports/CONTINUATION_AUDIT.md`.
+- Latest verification on 2026-12-18: `uv run pytest -q` — **225 passed**; Ruff, formatting, dependency check, lock check, and diff check passed.
 
 ## Non-negotiable architecture
 
@@ -122,10 +123,11 @@ Checkbox meanings:
 ## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 
 - [x] Explicit task submission and bounded Agent Core lifecycle.
-- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, checkpoint lease enforcement, clarification continuation, and a process-isolated timeout/crash boundary are implemented, while cross-process lease coordination remains.
+- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, clarification continuation, and a process-isolated timeout/crash boundary are implemented. The current working tree adds atomic cross-process checkpoint claim and owner/lease-ID/expiry-fenced checkpoint writes, with process race and stale-lease regression tests; task-event/checkpoint transactions and live stale-worker/crash races remain.
 - [x] Fail-closed provider capability analysis and structured JSON planning preparation.
 - [x] Structured explicit planner validation with versioned plans, permissions, and dependencies.
 - [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, restart resume, final verification, budget persistence, and ownership checks.
+- [~] Cross-process lease fencing: atomic claim and fenced checkpoint persistence implemented in the current working tree; stale worker activity during tool execution and process-crash/recovery cases still need stress coverage.
 - [x] Execution policy for read-only permissions, risk, plan bounds, and approval requirements.
 - [x] Clarification continuation and end-to-end provider execution through validated structured plans.
 
@@ -150,7 +152,7 @@ Checkbox meanings:
 - [x] Define deterministic evaluation metrics and regression detection reports without automatic behavior changes.
 - [ ] Improve planning/tool/recovery/retrieval strategies from evidence.
 - [ ] Version, validate, promote, and roll back learned procedures safely.
-- [ ] Explicitly avoid claims of automatic neural-weight modification.
+- [x] Explicitly avoid claims of automatic neural-weight modification; learning is limited to application-owned evidence, metrics, and guarded procedure/skill lifecycle state (no neural-weight training).
 
 ## Phase 8 — Skill engine and lifecycle — IN PROGRESS
 
@@ -205,7 +207,7 @@ Checkbox meanings:
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with sync/async provider-boundary and host profiling plus explicit unavailable metrics; live model-server and hardware budgets remain.
 - [~] Repository-grounded Windows threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, report-only root/ACL permission checks, credential redaction, process crash boundaries, typed permission errors, provider disconnect/timeout behavior, and explicit reverse-proxy/multi-user/public exposure profiles; external proxy controls remain.
 - [x] Documentation synchronization process.
-- [~] Reports are maintained for completed slices and current project status; formal reports for every historical phase and final phase closure remain.
+- [~] Reports are maintained for completed slices and current project status; `reports/CONTINUATION_AUDIT.md` records repository-grounded subsystem status and gaps. Historical report drift and formal reports for every historical phase remain.
 
 ## Phase completion record
 
@@ -233,4 +235,4 @@ Checkbox meanings:
 - Verified suite after integration: **85 passed**.
 - Core quality gates: Ruff, format, dependency, lock, and diff checks passed.
 - Remaining acceptance: process-level stress, crash injection at every write boundary, and replay/performance benchmarks.
-- Next concrete action: add provider-driven structured planning and strengthen ownership/timeout isolation.
+- Next concrete action: extend lease-fencing tests to stale workers during live tool calls and process-crash/recovery boundaries; then strengthen pause/resume and process-isolated timeout behavior.
