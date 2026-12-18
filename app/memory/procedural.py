@@ -182,7 +182,13 @@ class ProcedureStore:
             )
         )
 
-    def activate(self, procedure_id: str, *, verification_refs: Iterable[str]) -> ProcedureRevision:
+    def activate(
+        self,
+        procedure_id: str,
+        *,
+        verification_refs: Iterable[str],
+        provenance: MemoryProvenance | None = None,
+    ) -> ProcedureRevision:
         current = self.inspect(procedure_id).current
         if current is None:
             raise KeyError(f"unknown procedure ID: {procedure_id}")
@@ -198,6 +204,7 @@ class ProcedureStore:
                     "version": current.version + 1,
                     "status": ProcedureStatus.ACTIVE,
                     "verification_refs": refs,
+                    "provenance": provenance if provenance is not None else current.provenance,
                     "created_at": datetime.now(UTC),
                     "supersedes_version": current.version,
                 }
@@ -286,6 +293,57 @@ class ProcedureStore:
                 }
             )
         )
+
+    def rollback(
+        self,
+        procedure_id: str,
+        *,
+        to_version: int,
+        provenance: MemoryProvenance,
+    ) -> ProcedureRevision:
+        """Append a new ACTIVE revision restoring an earlier verified ACTIVE revision.
+
+        History is never rewritten. The target must be an earlier revision that was
+        itself ACTIVE with preconditions and verification references, so rollback can
+        never reactivate content that was not previously promoted through the guard.
+        """
+
+        with self._records.exclusive():
+            history = tuple(
+                revision
+                for revision in self._records.list_records()
+                if revision.procedure_id == procedure_id
+            )
+            if not history:
+                raise KeyError(f"unknown procedure ID: {procedure_id}")
+            current = _current_revision(history)
+            assert current is not None
+            targets = [revision for revision in history if revision.version == to_version]
+            if not targets:
+                raise KeyError(f"unknown procedure version: {to_version}")
+            target = targets[0]
+            if target.version >= current.version:
+                raise ValueError("rollback target must be an earlier version")
+            if target.status is not ProcedureStatus.ACTIVE:
+                raise ValueError("rollback target must be a previously ACTIVE revision")
+            if not target.preconditions or not target.verification_refs:
+                raise ValueError("rollback target must have preconditions and verification refs")
+            restored = target.model_copy(
+                update={
+                    "revision_id": str(uuid.uuid4()),
+                    "version": current.version + 1,
+                    "status": ProcedureStatus.ACTIVE,
+                    "provenance": provenance,
+                    "created_at": datetime.now(UTC),
+                    "supersedes_version": current.version,
+                    "metadata": {
+                        **target.metadata,
+                        "rolled_back_from_version": current.version,
+                        "rolled_back_to_version": target.version,
+                    },
+                }
+            )
+            return self._records.append_unlocked(restored)
 
 
 def _current_revision(
