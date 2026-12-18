@@ -67,3 +67,28 @@ The source tree is materially ahead of the historical state in `reports/PROJECT_
 5. Add measured memory retrieval evaluation and wire approved strategy proposals into the runtime behind explicit approval.
 6. Integrate task execution, verification, persisted experience, and UI/API status into a complete local lifecycle; retain local-only/provider-neutral inference.
 7. Continue Windows disk/resource/security and offline-install validation; do not claim live GPU/model metrics without measurements.
+
+---
+
+## Update — 2026-12-18 (hardening continuation)
+
+This addendum records the second continuation performed the same day. All
+items below are implemented and verified; the suite grew from 239 to 323
+passing tests with Ruff/format/lock/diff gates green.
+
+### Closure of the integration gaps recorded above
+
+1. **Phase 4 lease fencing (was gap 1):** closed. `tests/stress/test_lease_fencing.py` proves a stale worker loses ownership during a live tool call without recording completion; `tests/stress/test_crash_injection.py` crashes a real child process at every durable write boundary (claim/step/completion event and file writes, torn tails, disk-full) and verifies recovery decisions and restart outcomes; stale leases of provably dead owner processes are reclaimable via `lease_holder_is_stale` (same-host PID liveness proof, Windows-safe); checkpoint/event persistence is now canonical-first (event leads the derived document) under the store lock.
+2. **Pause/cancel boundary (was gap 2):** strengthened. Cancel/pause are honored at the earliest safe boundary after a blocking tool call; the completed step is durably recorded first so interrupted work is neither lost nor repeated (`tests/unit/test_agent_interruption.py`).
+3. **Uncertain operation behavior (was gap 3):** crash-injection acceptance now covers every write boundary including ENOSPC and torn-tail recovery; outcomes stay conservative (non-repeatable uncertain work is never retried; canonical completion events replay without re-invocation).
+4. **Memory/learning (was gap 5):** deterministic retrieval evaluation corpus with MRR/recall/precision/NDCG (`app/memory/evaluation.py`); approved strategy proposals are applied to the live runtime through registered named strategies with fail-closed handling, durable idempotent activations, restart restore, and audited rollback (`app/learning/application.py`).
+5. **Cross-subsystem integration (was gap 6):** `tests/e2e/test_recovery_intervention_lifecycle.py` links restart recovery, autonomy interventions, operator decisions, requeue policy, and dashboard projections across a simulated restart; bounded isolated web research (`app/research/web.py`) adds explicit-allowlist networked research with injection-safe extraction; Phase 10 gained the restart-recovery route and bounded transport admission.
+6. **Security (was gap 7):** reverse-proxy deployment review is now deterministic (`app/release/proxy_review.py` + `docs/REVERSE_PROXY_DEPLOYMENT.md`) and multi-host validation aggregates typed unavailable states (`app/release/host_matrix.py`); a JSONL `stats()` corrupt-record counting bug was found and fixed.
+7. **Documentation drift (was gap 8):** `TODO.md`, `DEVELOPMENT_STATUS.md`, and `reports/PROJECT_STATUS.md` were reconciled with the implemented state in this continuation.
+
+### Honest remainders
+
+Live hardware/GPU model-server measurements, privileged ACL fixtures, richer
+browser framework integration, external network registry protocols, and formal
+per-phase historical reports for phases 5–14 remain; each is recorded in
+`TODO.md` with its phase.

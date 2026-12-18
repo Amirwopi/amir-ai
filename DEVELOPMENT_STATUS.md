@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 3 core and bounded Phase 4 provider-driven execution are verified; Phases 5–14 have substantial tested foundations but remain in progress. Cross-process checkpoint lease fencing is implemented in the current working tree and verified by focused tests.**
+**Phases 1–10 and 12 are COMPLETE; Phases 11, 13, and 14 remain in progress with precise remainders (richer browser framework integration; live hardware/model-server measurements and privileged ACL fixtures; external network registry protocols). The 2026-12-18 hardening continuation added systematic crash injection at every durable write boundary, cross-process stale-worker/crash lease coverage, canonical-first checkpoint/event persistence, stale-lease reclaim for dead owners, interruption honoring after blocking tool calls, semantic retrieval evaluation, approved strategy application to the live runtime, a bounded isolated web research adapter, API restart recovery with bounded transport admission, tool/permission/system dashboard views, partial-result interventions, bounded approved-replan execution, multi-host validation, a live inference profiling harness, a deterministic reverse-proxy deployment review, and the content-addressed plugin registry.**
 
 ## Released baseline
 
@@ -38,13 +38,12 @@
 
 ## Verification
 
-- Current integrated suite: **239 passed** (`uv run pytest -q`, 2026-12-18; includes the checkpoint lease claim/fencing changes and the strategy-proposal and procedure promotion/rollback tests).
+- Current integrated suite: **323 passed** (`uv run pytest -q`, 2026-12-18; includes crash-injection and lease-fencing stress suites, stale-lease reclaim, interruption-boundary, retrieval-evaluation, strategy-application, web-adapter, restart-recovery, UI-view, intervention, replan-execution, host-matrix, live-profiling, proxy-review, plugin-registry, and recovery-intervention e2e coverage).
 - `uv run ruff check app tests`: passed.
-- `uv run ruff format --check app tests`: passed (165 files).
-- `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all 21 installed packages.
+- `uv run ruff format --check app tests`: passed (193 files).
+- `uv run uv pip check --python .venv\Scripts\python.exe`: passed for all installed packages.
 - `uv lock --check`: passed.
 - `git diff --check`: passed.
-- Disk-backed restart/idempotency, invalid-plan, budget, cancellation, recovery, multi-process writer stress, and bounded replay benchmark tests all pass.
 
 ## Architectural decisions
 
@@ -57,16 +56,17 @@
 
 ## Known limitations and risks
 
-- Checkpoint and checkpoint-event writes remain independently durable rather than one cross-file transaction; recovery detects boundary mismatches and escalates them.
+- Canonical checkpoint events now lead the derived checkpoint document (canonical-first write ordering under the store lock); a crash between the event append and the file write leaves a MISSING_CHECKPOINT mismatch that recovery escalates for human reconciliation rather than auto-healing.
 - Operation identity/idempotency is integrated for the bounded explicit-plan executor; broader future action types still need extension.
 - Recovery decisions are applied only for safe repeatable/pending paths; uncertain work remains explicitly held for reconciliation.
 - Event replay is linear; indexing/compaction and performance benchmarks are future work.
-- No full process-level multi-writer stress suite, disk-full simulation, or performance benchmark exists yet.
 - Filesystem tools have an unavoidable local TOCTOU window between safe resolution and open on Windows; this is documented in the Phase 3 report.
 - Timed-out third-party tool handlers run in daemon threads if they ignore the cooperative deadline; future execution isolation may require process boundaries.
-- Checkpoint owner/lease identity is fenced on executor-owned writes in the current working tree; task event transitions and checkpoint writes remain separate durable operations, and cross-process executor crash/race coverage is still incomplete beyond atomic checkpoint-claim competition.
-- Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, a replaceable local embedding boundary with rebuildable semantic indexing, versioned procedural memory with guarded activation, and explicit conflict review without automatic resolution.
-- `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, and regression reports; `strategy.py` derives advisory, idempotent strategy proposals that need one explicit named-reviewer decision, and `promotion.py` gates procedure activation on evidence and guarded rollback. It does not modify model weights or execution policy automatically.
+- Lease staleness uses a same-host PID liveness proof for application-issued `pid-` owner identities; non-PID owner identities are only stale after lease expiry, and multi-host deployments still require lease TTLs plus human review.
+- Live hardware/GPU model-server measurements require real hardware; `benchmarks/live_inference_profile.py` reports unavailability honestly instead of fabricating metrics.
+- The plugin registry is a filesystem content-addressed index; external network registry protocols remain optional future work.
+- Memory foundation now includes canonical JSONL records, provenance/confidence/privacy/retention metadata, deterministic exact/metadata retrieval, bounded working memory, export redaction, auditable deletion, inspection/correction history, idempotent episodic projection from verified task histories, a replaceable local embedding boundary with rebuildable semantic indexing and deterministic evaluation metrics, versioned procedural memory with guarded activation, and explicit conflict review without automatic resolution.
+- `app/learning/` provides append-only outcome evidence, explicit feedback, deterministic metrics, regression reports, advisory strategy proposals gated by a named reviewer, `application.py` which activates approved proposals against application-registered runtime strategies with fail-closed unknown-strategy handling, durable idempotent activations, restart restore, and audited rollback, and `promotion.py` which gates procedure activation on evidence with guarded rollback. It does not modify model weights or weaken execution policy automatically.
 - `app/skills/` provides typed capability/permission contracts, immutable revisions, explicit lifecycle gates, restart-safe history, guarded rollback, conservative idempotent DRAFT candidate generation from repeated verified learning patterns, and restart-safe usage analytics.
 - `app/research/` provides provider-neutral objectives, source/evidence/citation/run contracts, trust labels, freshness metadata, append-only JSONL storage, bounded untrusted-content controls, an explicit-root local/project search adapter, and citation-backed summaries with contradiction review.
 - `app/memory/` provides deterministic working-memory ordering under rapid same-timestamp writes through append-order tie-breaking.
@@ -88,7 +88,7 @@
 
 ## Next concrete actions
 
-1. Extend lease ownership validation to process-crash/recovery boundaries and test stale-worker races during a live tool invocation.
-2. Strengthen pause/resume boundaries, cancellation semantics, and process-isolated timeout handling.
-3. Add checkpoint/event crash-boundary and disk-failure tests, then reconcile older project/phase reports against current implementation.
-4. Continue deterministic memory retrieval evaluation and wire approved strategy proposals into the planner/tool/recovery/retrieval runtime behind explicit approval.
+1. Close the remaining Phase 13 items on real hardware: privileged ACL fixtures and live model-server/GPU measurements using `benchmarks/live_inference_profile.py`.
+2. Optionally add external network registry protocols on top of the filesystem plugin registry.
+3. Continue expanding the cross-subsystem e2e matrix and per-phase historical reports for phases 5–14.
+4. Keep the reverse-proxy runbook review (`app/release/proxy_review.py`) mandatory for every deployment change.
