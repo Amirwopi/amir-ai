@@ -151,7 +151,7 @@ class JsonlRecordStore(Generic[_RECORD]):
                 try:
                     self.model.model_validate(json.loads(line))
                 except (json.JSONDecodeError, ValidationError, TypeError, ValueError):
-                    if not line.endswith("\\n"):
+                    if not line.endswith("\n"):
                         truncated_tail = True
                         break
                     corrupt_records += 1

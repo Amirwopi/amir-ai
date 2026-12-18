@@ -59,6 +59,48 @@ class ResearchCard(BaseModel):
     citation_count: int = Field(ge=0)
 
 
+class ToolView(BaseModel):
+    """Actual-state projection of one registered tool contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    version: str
+    description: str
+    risk: str
+    permissions: tuple[str, ...]
+    requires_approval: bool
+    timeout_ms: int
+
+
+class PermissionView(BaseModel):
+    """Actual-state projection of the enforced permission posture."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    registry_read_only: bool
+    read_only_permissions: tuple[str, ...]
+    approval_gated_tools: tuple[str, ...]
+    api_loopback_only: bool
+    api_bearer_auth_enabled: bool
+    api_rate_limit: int
+    labels: tuple[UiText, ...] = ()
+
+
+class SystemView(BaseModel):
+    """Actual-state projection of local system health and configuration."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    api_host: str
+    event_records: int = Field(ge=0)
+    event_corrupt_records: int = Field(ge=0)
+    event_truncated_tail: bool = False
+    memory_records: int = Field(ge=0)
+    checkpoint_count: int = Field(ge=0)
+    health_label: UiText
+
+
 class DashboardView(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -66,6 +108,9 @@ class DashboardView(BaseModel):
     tasks: tuple[TaskCard, ...]
     memories: tuple[MemoryCard, ...]
     research: tuple[ResearchCard, ...]
+    tools: tuple[ToolView, ...] = ()
+    permissions: PermissionView | None = None
+    system: SystemView | None = None
     actual_state_only: bool = True
 
 
