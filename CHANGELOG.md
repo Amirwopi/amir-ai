@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Reliability hardening continuation (2026-12-18)
+
+- Added systematic crash-injection acceptance (`tests/stress/test_crash_injection.py`): real `os._exit` crashes at every durable write boundary — claim/active/completion checkpoint events and files, step-started/step-completed events, live tool calls, torn JSONL tails, and simulated disk-full — each verifying store integrity, conservative recovery decisions, and exact-once execution semantics for repeatable versus non-repeatable work.
+- Made checkpoint persistence canonical-first: the checkpoint event now leads the derived document under the store lock, so a crash between the two writes is always a detectable, reportable mismatch and the event history is never behind the index.
+- Added stale-lease reclaim (`lease_holder_is_stale`, `process_is_alive`): leases of provably dead owner processes are reclaimable on the same host, unexpired live owners stay fenced, foreign owner IDs keep prior semantics, and recovery reports stale/live leases as warning/info issues; Windows uses the Win32 query API because `os.kill(pid, 0)` terminates processes there.
+- Added cross-process lease-fencing acceptance (`tests/stress/test_lease_fencing.py`): a live worker losing its lease during a real blocking tool call returns a typed ownership error without recording completion; concurrent claimers elect exactly one owner; fenced writes reject the losing process.
+- Honored cancel/pause at the earliest safe boundary after blocking tool calls: the step outcome is durably recorded first, cancellation wins over failure, and paused usage persists for exact resume (`tests/unit/test_agent_interruption.py`).
+- Added deterministic semantic retrieval evaluation (`app/memory/evaluation.py`) with a fixed corpus and MRR/recall@k/precision@k/NDCG metrics that never mutate stores.
+- Added approved strategy application to the live runtime (`app/learning/application.py`): named-reviewer approval activates one registered strategy per area through fail-closed, durable, idempotent, audited callbacks with restart restore and audited rollback.
+- Added a bounded opt-in web research adapter (`app/research/web.py`): injected transport, explicit host allowlist (including redirect containment), page/total byte budgets, text-only content policy, binary refusal, hashing, untrusted labeling, and injection-safe text extraction.
+- Added `system.restart_recovery` API route running audited reconciliation, plus bounded concurrent-connection admission (`ConnectionGuard`, `max_concurrent_connections`) for the loopback transport.
+- Added partial-result intervention tracking (`app/autonomy/intervention.py`) with API-visible dashboard views and bounded, audited, approved-replan execution (`app/autonomy/replanning.py`, `app/autonomy/replan_execution.py`).
+- Added release tooling: multi-host validation matrix runner (`app/release/host_matrix.py`), live inference profiling harness (`benchmarks/live_inference_profile.py`) that degrades honestly without a running server, proxy deployment review (`app/release/proxy_review.py`, `docs/REVERSE_PROXY_DEPLOYMENT.md`), and filesystem plugin registry publishing automation (`app/plugins/registry.py`).
+- Added a cross-subsystem e2e lifecycle (`tests/e2e/test_recovery_intervention_lifecycle.py`) covering crash → recovery → intervention → dashboard → approved replan over shared canonical state.
+- Reconciled `TODO.md`, `DEVELOPMENT_STATUS.md`, `reports/PROJECT_STATUS.md`, `reports/CONTINUATION_AUDIT.md`, `README.md`, and `TESTING.md` with the verified 323-test state.
+
 ### Phase 3 — reliable execution foundation
 
 - Added deterministic provider-independent verification contracts and rules with evidence, provenance, explicit statuses, and budgets.

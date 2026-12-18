@@ -1,22 +1,25 @@
 # Amir AI
 
-Phase 1 foundation for a local-first, memory-driven personal agent. The current milestone deliberately focuses on one reliable boundary: a provider-independent Python client for an externally managed `llama-server`.
+A local-first, memory-driven personal agent with a provider-independent inference boundary. The application owns orchestration, tasks, planning, execution, verification, recovery, tools, permissions, memory, learning, skills, research, a local API, and UI projections — while `llama-server` remains only the replaceable local inference runtime.
 
 ## Current status
 
-Implemented:
+Latest verification on 2026-12-18: `uv run pytest -q` — **323 passed**; `ruff check`, `ruff format --check`, dependency check, and lock check all pass.
 
-- Environment-backed, validated settings (`LLM_*`).
-- OpenAI-compatible `llama-server` provider using `httpx`.
-- `/health` and `/models` checks.
-- Synchronous chat completion and SSE streaming.
-- Explicit connection, request, context-limit, and malformed-tool-call errors.
-- Bounded transient retries for non-streaming requests.
-- Typed normalized chat results and tool calls.
-- Unit tests using an in-memory HTTP transport; no model download required.
-- Windows setup and health-check scripts.
+Implemented and tested:
 
-Not yet implemented: orchestration, task checkpoints, memory layers, research adapters, tools, UI, and skill promotion. Those will be added only after this inference boundary is verified against the real local server.
+- **Inference boundary** — OpenAI-compatible `llama-server` provider (`httpx`), `/health` and `/models` checks, synchronous chat and SSE streaming, bounded transient retries, typed normalized results, context-limit and malformed-tool-call errors; async variant with the same contracts.
+- **Task orchestration** — explicit validated execution plans (DAG, budgets, approval gating), checkpointed bounded executor with ownership leases across processes, idempotent operation identity with replay protection, cooperative cancel/pause honored at the earliest safe boundary after blocking tool calls.
+- **Durability** — canonical append-only JSONL event store with tail recovery; atomic per-task checkpoints with canonical-first event/document ordering; systematic crash-injection acceptance at every durable write boundary (torn tails, disk-full, restart outcomes).
+- **Recovery** — restart reconciliation between task history and checkpoints with conservative human-review decisions; stale leases of provably dead owner processes are reclaimable; audited recovery attempts.
+- **Verification** — typed deterministic rules (file, process, structured data, expected outputs) with evidence, provenance, and budgets.
+- **Tools** — versioned read-only tool contracts, audited registry, bounded filesystem tools with traversal/symlink containment, permission policy.
+- **Memory** — working/episodic/semantic/procedural layers over canonical memory events, auditable correction and deletion, replaceable embedding provider, rebuildable semantic index, and a deterministic retrieval evaluation harness.
+- **Learning and skills** — evidence-driven strategy proposals with named-reviewer approval, approved strategy application to the live runtime (audited, idempotent, rollback), evidence-gated procedure promotion, versioned skills with lifecycle promotion and rollback.
+- **Research** — objective/source/evidence/citation contracts with trust labels, bounded local search, and a bounded opt-in web adapter (host allowlist, byte budgets, redirect containment, injection-safe text extraction, untrusted-content labeling).
+- **API and UI** — dependency-free loopback HTTP transport with bearer auth, rate limiting, and bounded concurrent-connection admission; `system.restart_recovery` route; bounded background job manager; streaming; bilingual/RTL UI projections including tool/permission/system dashboard views.
+- **Autonomy** — fail-closed autonomy levels, durable bounded queue with restart reconciliation, partial-result intervention tracking, and bounded audited approved-replan execution.
+- **Release** — preflight, deterministic ZIP bundle publishing, filesystem plugin registry with publishing automation, multi-host validation matrix runner, live inference profiling harness, and a reverse-proxy deployment review (see `docs/REVERSE_PROXY_DEPLOYMENT.md`).
 
 ## Environment findings
 
@@ -89,15 +92,24 @@ app.inference.llama_cpp.LlamaCppProvider
           ^
           | app.inference.ModelProvider protocol
           v
-future orchestrator / agents / verification / memory
+Agent Core (plans, executor, checkpoints, verification, recovery)
+          ^
+          | canonical JSONL events, typed repositories
+          v
+memory / learning / skills / research / autonomy / tools
+          ^
+          v
+local API (loopback transport)  +  UI projections
 ```
 
-The provider is intentionally not an agent. It does not interpret objectives, execute tools, store memory, or claim that a task is complete. Those responsibilities belong to later, independently testable layers.
+The provider is intentionally not an agent, and model output is never authorization. Plans are validated before any tool runs; tools require canonical schemas, permissions, validation, limits, and audit events; task completion is claimed only after deterministic verification.
 
 ## Safety and limitations
 
-- The application binds no network server in Phase 1.
-- No command execution or filesystem mutation tool is exposed to the model.
+- The API transport binds loopback only, supports optional bearer auth, and never invokes tools through API routes.
+- No write/process/network tool is exposed to the model by the read-only registry; the web research adapter is opt-in, allowlist-bound, and bounded.
+- Fetched web content is labeled untrusted and treated strictly as data, never as instructions.
 - No credentials are persisted; `LLM_API_KEY` is only read from environment settings.
-- No model compatibility, speed, VRAM fit, or token rate is promised before a real run on this machine.
+- No model compatibility, speed, VRAM fit, or token rate is promised before a real run on the target machine.
+- Live hardware/model-server measurements and privileged ACL fixtures require real infrastructure and remain report-only.
 - The current `llama-server` build and model are existing local assets and are not modified by this repository.
