@@ -5,7 +5,7 @@
 **Branch:** `main`
 **HEAD inspected:** `c8370de` (`feat: publish deterministic plugin bundles`)
 **Working tree:** contains pre-existing user changes plus the current lease-fencing continuation; see `reports/CONTINUATION_AUDIT.md`.
-**Latest full test run:** 225 passed (`uv run pytest -q`).
+**Latest full test run:** 239 passed (`uv run pytest -q`).
 
 ## Overall maturity
 
@@ -35,7 +35,7 @@ Implemented and integrated:
 - safe read-only filesystem tools with explicit roots and audit events;
 - bounded explicit-plan executor integration with task transitions, checkpoints, verification, cancellation, and restart resume.
 
-The current integrated suite contains **225 passing tests** (2026-12-18). Multi-process JSONL writer stress and bounded replay benchmark coverage are verified. The current working tree adds atomic cross-process checkpoint claiming and owner/lease-ID/expiry-fenced checkpoint writes with process-race and stale-lease regression tests; task/checkpoint writes remain non-transactional, and live stale-worker, crash-boundary, disk-failure, and process-level timeout validation remain.
+The current integrated suite contains **239 passing tests** (2026-12-18). Multi-process JSONL writer stress and bounded replay benchmark coverage are verified. Committed work (`b9219ca`) adds atomic cross-process checkpoint claiming and owner/lease-ID/expiry-fenced checkpoint writes with process-race and stale-lease regression tests; task/checkpoint writes remain non-transactional, and live stale-worker, crash-boundary, disk-failure, and process-level timeout validation remain.
 
 ### Phase 4 — BOUNDED PROVIDER-DRIVEN EXECUTION SLICE VERIFIED
 
@@ -64,12 +64,12 @@ The current integrated suite contains **225 passing tests** (2026-12-18). Multi-
 
 The repository contains tested foundations—not full phase completion—for persistent working/episodic/semantic/procedural memory, evidence-based learning, guarded skill lifecycle, provenance-preserving local research, local API and browser UI, autonomy queues/scheduling/coordination, release/install validation, and declarative plugins. Exact subsystem scope and evidence are recorded in `DEVELOPMENT_STATUS.md`, `TODO.md`, and `reports/CONTINUATION_AUDIT.md`.
 
-Remaining cross-cutting work includes end-to-end task execution through API/UI, measurable retrieval evaluation, a complete reviewed procedure-learning promotion/rollback loop, isolated web research, automatic autonomy execution, arbitrary plugin execution under real isolation, live model-server/hardware profiling, process-level resource quotas, disk-full and full crash-boundary tests, and broader e2e coverage. These are not treated as completed merely because foundational modules exist.
+Remaining cross-cutting work includes end-to-end task execution through API/UI, measurable retrieval evaluation, applying approved strategy proposals to the live runtime, isolated web research, automatic autonomy execution, arbitrary plugin execution under real isolation, live model-server/hardware profiling, process-level resource quotas, disk-full and full crash-boundary tests, and broader e2e coverage. These are not treated as completed merely because foundational modules exist.
 
 ## Test and quality status
 
 - Phase 2 release baseline: **29 passed**.
-- Current integrated suite: **225 passed, 0 failed, 0 skipped** (2026-12-18 run).
+- Current integrated suite: **239 passed, 0 failed, 0 skipped** (2026-12-18 run).
 - `uv run ruff check app tests`: PASS.
 - `uv run ruff format --check app tests`: PASS.
 - `uv run uv pip check --python .venv\Scripts\python.exe`: PASS; 21 packages compatible.

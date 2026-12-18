@@ -22,6 +22,9 @@
 - Added versioned procedural memory with explicit preconditions, outcomes, known failures, verification references, and guarded activation.
 - Added deterministic procedural conflict detection and explicit human-review state without automatic resolution.
 - Added append-only learning evidence, explicit feedback, deterministic outcome metrics, and regression reports without automatic strategy changes.
+- Added advisory, idempotent strategy proposals derived from recorded evidence per planning/tool/recovery/retrieval area; a proposal needs one explicit named-reviewer decision and never changes runtime behavior.
+- Added evidence-gated procedure promotion (preconditions, expected outcomes, verification references, source-attributed evidence, sample size, no regression, named reviewer for detected conflicts) and append-only guarded rollback to a previously verified ACTIVE revision.
+- Fixed a clock-resolution-dependent autonomy scheduler test that compared two separate `datetime.now(UTC)` calls and failed on platforms with microsecond clocks.
 - Added typed versioned skill contracts, guarded lifecycle promotion, restart-safe history, and rollback.
 - Added conservative idempotent DRAFT candidate generation from repeated source-verified successful patterns.
 - Added restart-safe skill usage and lifecycle analytics with deterministic summaries.

@@ -19,10 +19,10 @@ Checkbox meanings:
 
 - Phase 1 — **COMPLETE** (`1e63287` baseline; local inference foundation verified).
 - Phase 2 — **COMPLETE** (`885882f` implementation, final release state `a17ab18`; 29 tests passed).
-- Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; persistence stress and bounded replay benchmark verified, deeper reliability hardening remains.
-- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, clarification continuation, and provider-driven execution are implemented and tested. Cross-process atomic checkpoint claiming and lease-fenced writes are implemented in the current working tree; broader crash, stale-worker and cancellation-boundary validation remains.
-- Phases 5–14 — **IN PROGRESS**: substantial tested subsystem foundations exist for memory, learning evidence, skills, local research, API/UI, autonomy, reliability/release hardening, and declarative plugins. End-to-end integration and acceptance remain incomplete; see `reports/CONTINUATION_AUDIT.md`.
-- Latest verification on 2026-12-18: `uv run pytest -q` — **225 passed**; Ruff, formatting, dependency check, lock check, and diff check passed.
+- Phase 3 — **CORE + EXECUTION HARDENING VERIFIED**; persistence stress and bounded replay benchmark verified; systematic crash injection at every write boundary remains.
+- Phase 4 — **IN PROGRESS**: bounded explicit-plan Agent Core, fail-closed provider preparation, approval gating, final verification, persisted budgets, clarification continuation, and provider-driven execution are implemented and tested. Cross-process atomic checkpoint claiming and lease-fenced writes are implemented and committed (`b9219ca`); broader crash, stale-worker and cancellation-boundary validation remains.
+- Phases 5–14 — **IN PROGRESS**: substantial tested subsystem foundations exist for memory, learning evidence and evidence-gated procedure promotion/rollback, skills, local research, API/UI, autonomy, reliability/release hardening, and declarative plugins. End-to-end integration and acceptance remain incomplete; see `reports/CONTINUATION_AUDIT.md`.
+- Latest verification on 2026-12-18: `uv run pytest -q` — **239 passed**; Ruff, formatting, dependency check, lock check, and diff check passed.
 
 ## Non-negotiable architecture
 
@@ -64,7 +64,7 @@ Checkbox meanings:
 - [x] Disk-backed tests for persistence, corruption, recovery, concurrency, redaction, and rotation.
 - [x] Release report and remote verification.
 
-## Phase 3 — Reliable execution foundation — IN PROGRESS
+## Phase 3 — Reliable execution foundation — CORE + EXECUTION HARDENING VERIFIED
 
 ### Verification engine
 
@@ -123,11 +123,11 @@ Checkbox meanings:
 ## Phase 4 — Agent Core, Planner, and Executor — IN PROGRESS
 
 - [x] Explicit task submission and bounded Agent Core lifecycle.
-- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, clarification continuation, and a process-isolated timeout/crash boundary are implemented. The current working tree adds atomic cross-process checkpoint claim and owner/lease-ID/expiry-fenced checkpoint writes, with process race and stale-lease regression tests; task-event/checkpoint transactions and live stale-worker/crash races remain.
+- [~] Ownership, cancellation, pause/resume, timeout, and budgets; cooperative controls, approval gating, final verification, persisted budgets, clarification continuation, and a process-isolated timeout/crash boundary are implemented. Atomic cross-process checkpoint claim and owner/lease-ID/expiry-fenced checkpoint writes are committed (`b9219ca`), with process race and stale-lease regression tests; task-event/checkpoint transactions and live stale-worker/crash races remain.
 - [x] Fail-closed provider capability analysis and structured JSON planning preparation.
 - [x] Structured explicit planner validation with versioned plans, permissions, and dependencies.
 - [x] Bounded explicit-plan executor with checkpoints, tools, verification, idempotency, cancellation, restart resume, final verification, budget persistence, and ownership checks.
-- [~] Cross-process lease fencing: atomic claim and fenced checkpoint persistence implemented in the current working tree; stale worker activity during tool execution and process-crash/recovery cases still need stress coverage.
+- [~] Cross-process lease fencing: atomic claim and fenced checkpoint persistence implemented and committed (`b9219ca`); stale worker activity during tool execution and process-crash/recovery cases still need stress coverage.
 - [x] Execution policy for read-only permissions, risk, plan bounds, and approval requirements.
 - [x] Clarification continuation and end-to-end provider execution through validated structured plans.
 
@@ -150,8 +150,8 @@ Checkbox meanings:
 
 - [x] Collect typed learning evidence for outcomes, efficiency, failures, recovery, source events, and explicit feedback.
 - [x] Define deterministic evaluation metrics and regression detection reports without automatic behavior changes.
-- [ ] Improve planning/tool/recovery/retrieval strategies from evidence.
-- [ ] Version, validate, promote, and roll back learned procedures safely.
+- [~] Improve planning/tool/recovery/retrieval strategies from evidence: `app/learning/strategy.py` derives deterministic, idempotent, advisory proposals from recorded evidence and requires a single explicit named-reviewer decision; applying an approved strategy to the live planner/tool/recovery/retrieval runtime remains.
+- [x] Version, validate, promote, and roll back learned procedures safely: `app/learning/promotion.py` gates activation on preconditions, expected outcomes, verification references, source-attributed evidence, sample size, no regression, and a named reviewer for detected conflicts; `ProcedureStore.rollback` appends a new revision restoring a previously verified ACTIVE revision without rewriting history.
 - [x] Explicitly avoid claims of automatic neural-weight modification; learning is limited to application-owned evidence, metrics, and guarded procedure/skill lifecycle state (no neural-weight training).
 
 ## Phase 8 — Skill engine and lifecycle — IN PROGRESS
@@ -229,10 +229,10 @@ Checkbox meanings:
 
 ### Phase 3
 
-- Status: CORE + EXECUTION HARDENING VERIFIED — stress/benchmark acceptance remains.
+- Status: CORE + EXECUTION HARDENING VERIFIED — multi-process stress and bounded replay benchmark acceptance verified; crash injection at every write boundary remains.
 - Start state: clean remote `main` at `11697d3c`.
 - Core deliverables: verification engine, recovery controller, canonical read-only tool registry, operation identity/idempotency, and bounded executor integration.
 - Verified suite after integration: **85 passed**.
 - Core quality gates: Ruff, format, dependency, lock, and diff checks passed.
-- Remaining acceptance: process-level stress, crash injection at every write boundary, and replay/performance benchmarks.
-- Next concrete action: extend lease-fencing tests to stale workers during live tool calls and process-crash/recovery boundaries; then strengthen pause/resume and process-isolated timeout behavior.
+- Remaining acceptance: systematic crash injection at every checkpoint/event write boundary (process-level stress and replay/performance benchmarks are verified).
+- Next concrete action (Phase 4 lease work): extend lease-fencing tests to stale workers during live tool calls and process-crash/recovery boundaries; then strengthen pause/resume and process-isolated timeout behavior.
