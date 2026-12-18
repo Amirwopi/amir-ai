@@ -19,11 +19,21 @@ from .summary import (
     ResearchSummarizer,
     ResearchSummary,
 )
+from .web import (
+    BoundedWebResearchAdapter,
+    HttpxWebFetchTransport,
+    WebFetchLimits,
+    WebFetchResponse,
+    WebFetchTransport,
+    extract_page_text,
+)
 
 __all__ = [
+    "BoundedWebResearchAdapter",
     "ClaimConflict",
     "ClaimReviewStatus",
     "ContentTrust",
+    "HttpxWebFetchTransport",
     "LocalResearchAdapter",
     "LocalSearchLimits",
     "ResearchCitation",
@@ -37,4 +47,8 @@ __all__ = [
     "ResearchSummary",
     "ResearchStore",
     "SourceTrust",
+    "WebFetchLimits",
+    "WebFetchResponse",
+    "WebFetchTransport",
+    "extract_page_text",
 ]
