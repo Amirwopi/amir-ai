@@ -12,8 +12,9 @@ from app.autonomy import DurableAutonomyQueue
 from app.config import Settings
 from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
+from app.recovery import RecoveryController
 from app.research import ResearchObjective, ResearchStore
-from app.tasks import TaskRepository
+from app.tasks import CheckpointStore, TaskRepository
 from app.tools import ToolRegistry
 
 from .models import (
@@ -76,6 +77,7 @@ class LocalApiService:
         stream_provider: Any | None = None,
         tools: ToolRegistry | None = None,
         autonomy_queue: DurableAutonomyQueue | None = None,
+        checkpoints: CheckpointStore | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -88,6 +90,7 @@ class LocalApiService:
         self.stream_provider = stream_provider
         self.tools = tools
         self.autonomy_queue = autonomy_queue
+        self.checkpoints = checkpoints
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -145,6 +148,7 @@ class LocalApiService:
             "tools.validate": self._validate_tool,
             "autonomy.reconcile": self._reconcile_autonomy,
             "autonomy.requeue": self._requeue_autonomy,
+            "system.restart_recovery": self._restart_recovery,
         }
         return handlers[request.route](request.payload)
 
@@ -223,6 +227,40 @@ class LocalApiService:
         request = QueueJobRequest.model_validate(payload)
         job = self.autonomy_queue.requeue_reconciled(request.job_id)
         return job.model_dump(mode="json")
+
+    def _restart_recovery(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Reconcile task/checkpoint state after a process restart, then audit it.
+
+        Runs the recovery controller in non-dry-run mode so the canonical
+        ``task.recovery_attempted`` events are recorded, records one
+        ``api.restart_recovery`` audit event, and returns the typed report.
+        Decisions stay conservative: auto-recoverable tasks are reported for
+        the caller (typically the autonomy queue) to requeue explicitly, while
+        uncertain tasks remain flagged for human reconciliation.
+        """
+
+        if payload:
+            raise ValueError("system.restart_recovery does not accept a payload")
+        if self.checkpoints is None:
+            raise ApiError(503, "recovery_unavailable", "checkpoint store is not configured")
+        report = RecoveryController(self.events, self.checkpoints).reconcile(dry_run=False)
+        summary = {
+            "task_count": report.task_count,
+            "requires_human_reconciliation": len(report.requires_human_reconciliation()),
+            "auto_recoverable": len(report.auto_recoverable()),
+            "recorded_event_ids": report.recorded_event_ids,
+            "tasks": [task.model_dump(mode="json") for task in report.tasks],
+        }
+        self.events.append_event(
+            event_type="api.restart_recovery",
+            provenance="local_api",
+            payload={
+                "task_count": summary["task_count"],
+                "requires_human_reconciliation": summary["requires_human_reconciliation"],
+                "auto_recoverable": summary["auto_recoverable"],
+            },
+        )
+        return summary
 
     def _list_tools(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         if payload:

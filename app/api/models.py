@@ -19,6 +19,7 @@ class ApiConfig(BaseModel):
     bearer_token: str | None = None
     requests_per_window: int = Field(default=60, ge=1, le=10_000)
     window_seconds: float = Field(default=60.0, gt=0.0, le=3_600.0)
+    max_concurrent_connections: int = Field(default=16, ge=1, le=256)
 
     @field_validator("host")
     @classmethod
@@ -130,6 +131,7 @@ class ApiRequest(BaseModel):
         "tools.validate",
         "autonomy.reconcile",
         "autonomy.requeue",
+        "system.restart_recovery",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)
