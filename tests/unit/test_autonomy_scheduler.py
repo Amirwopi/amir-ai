@@ -41,7 +41,8 @@ def test_scheduler_rejects_invalid_time_bounds(tmp_path: Path):
     naive = datetime(2026, 1, 1)
     with pytest.raises(ValueError, match="timezone"):
         queue.enqueue("task", not_before=naive)
+    moment = datetime.now(UTC)
     with pytest.raises(ValueError, match="after"):
-        queue.enqueue("task", not_before=datetime.now(UTC), deadline=datetime.now(UTC))
+        queue.enqueue("task", not_before=moment, deadline=moment)
     with pytest.raises(ValueError, match="timezone"):
         AutonomyScheduler(queue).due(now=naive)
