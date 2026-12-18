@@ -37,5 +37,12 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# Served browser assets embed HTML/CSS/JS whose native lines exceed the
+# Python line budget; the strings are never executed as Python.
+"app/ui/browser_html.py" = ["E501"]
+"app/ui/browser_css.py" = ["E501"]
+"app/ui/browser_js.py" = ["E501"]
+
 [tool.ruff.format]
 quote-style = "double"

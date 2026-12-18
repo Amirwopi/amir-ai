@@ -28,7 +28,7 @@ The source tree is materially ahead of the historical state in `reports/PROJECT_
 | Skill creation/lifecycle | Versioned lifecycle and guarded DRAFT candidate generation from verified evidence | `MODEL_INDEPENDENT` lifecycle, may use model externally to author content | `app/skills/candidates.py`, `app/skills/store.py`; skill execution integration is limited. |
 | Research | Local/project search, provenance/citations, trust/freshness labels and contradiction review | `MODEL_INDEPENDENT` local search; future web research `NOT_IMPLEMENTED` | `app/research/local.py`, `summary.py`, `store.py`; no isolated web adapter. |
 | Response generation | No integrated task final-response generator; CLI inference path can return provider text | `MODEL_ADAPTER_DEPENDENT` only for direct chat; Agent Core response path `NOT_IMPLEMENTED` | `app/__main__.py`; `AgentRunResult` provides execution state, not generated user response. |
-| API/UI | Typed loopback API and browser shell with durable state projections; cross-subsystem e2e exists | `MODEL_INDEPENDENT` shell; task submission-to-inference integration partial | `app/api/`, `app/ui/`; real task execution through API/UI and richer system/tool permission views remain limited. |
+| API/UI | Typed loopback API and browser dashboard with durable state projections; seven-view bilingual UI bound to the real loopback API; cross-subsystem e2e and real-browser Playwright coverage exist | `MODEL_INDEPENDENT` shell; task submission-to-inference integration partial | `app/api/`, `app/ui/`, `docs/UI.md`; chat execution still requires a configured local `llama-server` (honest unavailable states otherwise). |
 | Autonomy/plugins | Durable policy/queue/scheduler/coordination proposal foundations; declarative plugin lifecycle and typed grants | `MODEL_INDEPENDENT` control plane | `app/autonomy/`, `app/plugins/`; autonomous execution and arbitrary plugin code execution are intentionally unavailable. |
 
 ## Model-specific coupling
@@ -92,3 +92,49 @@ Live hardware/GPU model-server measurements, privileged ACL fixtures, richer
 browser framework integration, external network registry protocols, and formal
 per-phase historical reports for phases 5–14 remain; each is recorded in
 `TODO.md` with its phase.
+
+---
+
+## Update — 2026-12-18 (Phase 11 completion)
+
+This addendum records the third continuation, which completed Phase 11
+(Local UI). The suite grew from 323 to **352 passing tests** (plus a
+1-test skip in venvs without Playwright) with Ruff check/format and
+`git diff --check` green; 12 additional real-browser Playwright E2E tests
+pass in a Playwright-enabled venv (`tests/browser/test_ui_playwright.py`).
+
+### What was implemented
+
+1. **Browser dashboard integration:** the dependency-free shell became a
+   seven-view dashboard (`docs/UI.md`) — chat, tasks, memory, research,
+   tools/permissions, system, autonomy/interventions — served as static
+   assets with no new runtime dependencies. The API client layer centralizes
+   `/v1/ui`, `/v1/dispatch`, and `/v1/stream` calls with timeouts, typed
+   error normalization, 401 handling, and a reconnection-aware indicator.
+2. **Session contracts:** durable `renamed`/`reopened` events extend
+   `UiSessionStore` (newest rename wins; reopen clears the archived state);
+   `/v1/ui` now enforces the optional bearer token like the other API
+   surfaces (`tests/unit/test_api_ui_auth.py`).
+3. **Dashboard read contracts:** `tasks.list`, `research.objectives.list`,
+   `research.objective.detail`, and `system.status` expose existing canonical
+   state without new write paths; `Task.session_id` is projected from the
+   canonical created event; an optional `pause_provider` reports real global
+   pause state and stays honestly unavailable otherwise.
+4. **Streaming chat:** incremental NDJSON parsing with bounded buffering and
+   sequence deduplication; cancel via `AbortController`; failed/interrupted
+   streams are marked explicitly and never append fabricated assistant turns;
+   completed streams are persisted through the durable session store and
+   reconciled against canonical state.
+5. **Localization and UX:** centralized EN/FA dictionaries, persisted
+   language preference, full RTL/LTR switching, responsive no-overflow
+   layouts verified in Chromium at 375px in both directions, visible focus,
+   and keyboard send/cancel.
+
+### Honest remainders
+
+Chat task execution still requires a configured local `llama-server`
+(the UI shows explicit unavailable/error states otherwise); task submission
+from the chat box is not implemented and remains an Agent Core integration
+item; live hardware measurements, privileged ACL fixtures, external network
+registry protocols, and formal per-phase historical reports remain recorded
+in `TODO.md`.

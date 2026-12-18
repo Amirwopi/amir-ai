@@ -48,6 +48,7 @@ class Task(BaseModel):
     status: TaskStatus = TaskStatus.CREATED
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    session_id: str | None = None
     plan: dict[str, Any] | None = None
     execution_metadata: dict[str, Any] = Field(default_factory=dict)
     success_criteria: list[str] = Field(default_factory=list)

@@ -4,7 +4,7 @@ A local-first, memory-driven personal agent with a provider-independent inferenc
 
 ## Current status
 
-Latest verification on 2026-12-18: `uv run pytest -q` — **323 passed**; `ruff check`, `ruff format --check`, dependency check, and lock check all pass.
+Latest verification on 2026-12-18: `uv run pytest -q` — **352 passed** (1 environment-venv Playwright skip in the core venv; the 12 Chromium browser E2E tests pass in the Playwright-enabled venv); `ruff check`, `ruff format --check`, dependency check, and lock check all pass.
 
 Implemented and tested:
 
@@ -17,7 +17,7 @@ Implemented and tested:
 - **Memory** — working/episodic/semantic/procedural layers over canonical memory events, auditable correction and deletion, replaceable embedding provider, rebuildable semantic index, and a deterministic retrieval evaluation harness.
 - **Learning and skills** — evidence-driven strategy proposals with named-reviewer approval, approved strategy application to the live runtime (audited, idempotent, rollback), evidence-gated procedure promotion, versioned skills with lifecycle promotion and rollback.
 - **Research** — objective/source/evidence/citation contracts with trust labels, bounded local search, and a bounded opt-in web adapter (host allowlist, byte budgets, redirect containment, injection-safe text extraction, untrusted-content labeling).
-- **API and UI** — dependency-free loopback HTTP transport with bearer auth, rate limiting, and bounded concurrent-connection admission; `system.restart_recovery` route; bounded background job manager; streaming; bilingual/RTL UI projections including tool/permission/system dashboard views.
+- **API and UI** — dependency-free loopback HTTP transport with bearer auth, rate limiting, and bounded concurrent-connection admission; `system.restart_recovery` and `system.status` routes; bounded background job manager; bounded NDJSON streaming; bilingual Persian/English dashboard (`docs/UI.md`) with chat + streaming + cancel, task/memory/research/tools/system/autonomy views, durable session rename/archive/reopen, RTL/LTR switching, loopback-only bearer enforcement on every UI/API route, and XSS-safe rendering verified by unit, HTTP e2e, and real-browser Playwright tests.
 - **Autonomy** — fail-closed autonomy levels, durable bounded queue with restart reconciliation, partial-result intervention tracking, and bounded audited approved-replan execution.
 - **Release** — preflight, deterministic ZIP bundle publishing, filesystem plugin registry with publishing automation, multi-host validation matrix runner, live inference profiling harness, and a reverse-proxy deployment review (see `docs/REVERSE_PROXY_DEPLOYMENT.md`).
 

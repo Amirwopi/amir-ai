@@ -7,6 +7,7 @@ from app.memory import MemoryStore, PrivacyClass
 from app.persistence import EventStore
 from app.research import ResearchStore
 from app.tasks import TaskRepository
+from app.tools import build_readonly_registry
 from app.ui import UiSessionStore, UiTransport
 
 
@@ -26,6 +27,21 @@ def _request(address: tuple[str, int], route: str, **payload):
     connection.request(
         "POST",
         "/v1/ui",
+        body=encoded,
+        headers={"Content-Type": "application/json"},
+    )
+    response = connection.getresponse()
+    result = response.status, json.loads(response.read())
+    connection.close()
+    return result
+
+
+def _dispatch(address: tuple[str, int], route: str, **payload):
+    connection = HTTPConnection(address[0], address[1], timeout=5)
+    encoded = json.dumps({"route": route, "payload": payload}).encode("utf-8")
+    connection.request(
+        "POST",
+        "/v1/dispatch",
         body=encoded,
         headers={"Content-Type": "application/json"},
     )
@@ -135,3 +151,91 @@ def test_browser_ui_rejects_malformed_and_unknown_session_requests(tmp_path: Pat
 
     assert missing_id.status == 400
     assert unknown.status == 400
+
+
+def test_browser_rename_reopen_and_dashboard_routes_persist_across_restart(tmp_path: Path):
+    first = _lifecycle(tmp_path)
+    address = first.start()
+    try:
+        _, created = _request(address, "sessions.create", title="Workspace")
+        session_id = created["body"]["session_id"]
+        _, renamed = _request(address, "sessions.rename", session_id=session_id, title="Reviewed")
+        _, archived = _request(address, "sessions.archive", session_id=session_id)
+        _, reopened = _request(address, "sessions.reopen", session_id=session_id)
+    finally:
+        first.stop()
+
+    assert renamed["body"]["title"] == "Reviewed"
+    assert archived["body"]["archived"] is True
+    assert reopened["body"]["archived"] is False
+
+    second = _lifecycle(tmp_path)
+    address = second.start()
+    try:
+        _, session = _request(address, "sessions.get", session_id=session_id)
+        tasks_status, tasks = _dispatch(address, "tasks.list", limit=10)
+        status_status, status = _dispatch(address, "system.status")
+    finally:
+        second.stop()
+
+    assert session["body"]["title"] == "Reviewed"
+    assert session["body"]["archived"] is False
+    assert tasks_status == 200
+    assert tasks["body"] == []
+    assert status_status == 200
+    assert status["body"]["permissions"]["api_loopback_only"] is True
+    assert status["body"]["availability"]["stream"] is False
+    assert status["body"]["pause"] == {"available": False, "paused": None}
+
+
+def test_dashboard_dispatch_routes_serve_real_state(tmp_path: Path):
+    events = EventStore(tmp_path / "events.jsonl")
+    service = LocalApiService(
+        events=events,
+        tasks=TaskRepository(events),
+        memory=MemoryStore(tmp_path / "memory.jsonl"),
+        research=ResearchStore(tmp_path / "research"),
+        tools=build_readonly_registry(events, [tmp_path]),
+    )
+    lifecycle = ApiLifecycle(
+        service,
+        ApiConfig(),
+        UiTransport(UiSessionStore(tmp_path / "sessions.jsonl")),
+    )
+    address = lifecycle.start()
+    try:
+        _dispatch(
+            address,
+            "tasks.create",
+            objective="dash objective",
+            task_id="dash-task",
+            session_id="sess-1",
+        )
+        tasks_status, tasks = _dispatch(address, "tasks.list", limit=10)
+        research_status, _ = _dispatch(
+            address,
+            "research.objective.create",
+            question="Q",
+            max_sources=5,
+            max_content_bytes=4096,
+        )
+        objectives_status, objectives = _dispatch(address, "research.objectives.list", limit=10)
+        objective_id = objectives["body"][0]["objective_id"]
+        detail_status, detail = _dispatch(
+            address, "research.objective.detail", objective_id=objective_id
+        )
+        status_status, status = _dispatch(address, "system.status")
+    finally:
+        lifecycle.stop()
+
+    assert tasks_status == 200
+    assert [task["task_id"] for task in tasks["body"]] == ["dash-task"]
+    assert tasks["body"][0]["session_id"] == "sess-1"
+    assert research_status == 200
+    assert objectives_status == 200
+    assert objectives["body"][0]["source_count"] == 0
+    assert detail_status == 200
+    assert detail["body"]["objective"]["objective_id"] == objective_id
+    assert status_status == 200
+    assert status["body"]["availability"]["tools"] is True
+    assert status["body"]["autonomy"] == {"queue": None, "interventions": None}

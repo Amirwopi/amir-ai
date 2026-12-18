@@ -36,6 +36,7 @@ class TaskCard(BaseModel):
     status: str
     status_label: UiText
     updated_at: datetime
+    session_id: str | None = None
     error: str | None = None
 
 

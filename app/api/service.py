@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from app.autonomy import DurableAutonomyQueue, InterventionStore
+from app.autonomy.queue import QueueJobStatus
 from app.config import Settings
 from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
@@ -16,6 +17,7 @@ from app.recovery import RecoveryController
 from app.research import ResearchObjective, ResearchStore
 from app.tasks import CheckpointStore, TaskRepository
 from app.tools import ToolRegistry
+from app.ui.projection import permission_view, research_card, system_view
 
 from .models import (
     ApiConfig,
@@ -25,9 +27,12 @@ from .models import (
     InterventionResolveRequest,
     MemoryQueryRequest,
     QueueJobRequest,
+    ResearchDetailRequest,
+    ResearchListRequest,
     ResearchObjectiveRequest,
     TaskCreateRequest,
     TaskGetRequest,
+    TaskListRequest,
     ToolLookupRequest,
     ToolValidateRequest,
 )
@@ -80,6 +85,7 @@ class LocalApiService:
         autonomy_queue: DurableAutonomyQueue | None = None,
         checkpoints: CheckpointStore | None = None,
         interventions: InterventionStore | None = None,
+        pause_provider: Callable[[], bool] | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -94,6 +100,7 @@ class LocalApiService:
         self.autonomy_queue = autonomy_queue
         self.checkpoints = checkpoints
         self.interventions = interventions
+        self.pause_provider = pause_provider
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -139,10 +146,13 @@ class LocalApiService:
             "health": self._health,
             "tasks.create": self._create_task,
             "tasks.get": self._get_task,
+            "tasks.list": self._list_tasks,
             "tasks.history": self._task_history,
             "memory.query": self._query_memory,
             "memory.inspect": self._inspect_memory,
             "research.objective.create": self._create_research_objective,
+            "research.objectives.list": self._list_research_objectives,
+            "research.objective.detail": self._research_objective_detail,
             "diagnostics": self._diagnostics,
             "models": self._models,
             "configuration": self._configuration,
@@ -154,6 +164,7 @@ class LocalApiService:
             "autonomy.interventions.list": self._list_interventions,
             "autonomy.interventions.decide": self._decide_intervention,
             "system.restart_recovery": self._restart_recovery,
+            "system.status": self._system_status,
         }
         return handlers[request.route](request.payload)
 
@@ -176,6 +187,10 @@ class LocalApiService:
     def _get_task(self, payload: dict[str, Any]) -> dict[str, Any]:
         request = TaskGetRequest.model_validate(payload)
         return self.tasks.get(request.task_id).model_dump(mode="json")
+
+    def _list_tasks(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        request = TaskListRequest.model_validate(payload)
+        return [task.model_dump(mode="json") for task in self.tasks.list(limit=request.limit)]
 
     def _task_history(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         request = TaskGetRequest.model_validate(payload)
@@ -203,6 +218,28 @@ class LocalApiService:
         request = ResearchObjectiveRequest.model_validate(payload)
         objective = self.research.add_objective(ResearchObjective(**request.model_dump()))
         return objective.model_dump(mode="json")
+
+    def _list_research_objectives(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        request = ResearchListRequest.model_validate(payload)
+        return [
+            research_card(self.research, objective.objective_id).model_dump(mode="json")
+            for objective in self.research.objectives(limit=request.limit)
+        ]
+
+    def _research_objective_detail(self, payload: dict[str, Any]) -> dict[str, Any]:
+        request = ResearchDetailRequest.model_validate(payload)
+        objective = self.research.objective(request.objective_id)
+        sources = self.research.sources(request.objective_id)[: request.source_limit]
+        evidence = self.research.evidence(request.objective_id)[: request.evidence_limit]
+        citations = self.research.citations(request.objective_id)[: request.citation_limit]
+        runs = self.research.runs(request.objective_id)[: request.run_limit]
+        return {
+            "objective": objective.model_dump(mode="json"),
+            "sources": [item.model_dump(mode="json") for item in sources],
+            "evidence": [item.model_dump(mode="json") for item in evidence],
+            "citations": [item.model_dump(mode="json") for item in citations],
+            "runs": [item.model_dump(mode="json") for item in runs],
+        }
 
     def _diagnostics(self, payload: dict[str, Any]) -> dict[str, Any]:
         if payload:
@@ -378,4 +415,58 @@ class LocalApiService:
             "n_threads": self.settings.n_threads,
             "n_gpu_layers": self.settings.n_gpu_layers,
             "api_key_configured": self.settings.api_key is not None,
+        }
+
+    def _system_status(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Compose the actual-state dashboard payload from canonical stores.
+
+        Every subsystem that is not configured is reported as explicitly
+        unavailable instead of being silently omitted or fabricated.
+        """
+
+        if payload:
+            raise ValueError("system.status does not accept a payload")
+        memory_records = len(self.memory.current(include_expired=True))
+        system = system_view(self.events.stats(), memory_records, self.checkpoints, self.config)
+        paused = self.pause_provider() if self.pause_provider is not None else None
+        queue_summary = None
+        if self.autonomy_queue is not None:
+            counts: dict[str, int] = {}
+            for job in self.autonomy_queue.current().values():
+                counts[job.status.value] = counts.get(job.status.value, 0) + 1
+            queue_summary = {
+                "total": sum(counts.values()),
+                "status_counts": counts,
+                "active_statuses": [
+                    status.value
+                    for status in (
+                        QueueJobStatus.QUEUED,
+                        QueueJobStatus.RUNNING,
+                        QueueJobStatus.REQUIRES_RECONCILIATION,
+                    )
+                ],
+            }
+        interventions_summary = None
+        if self.interventions is not None:
+            records = self.interventions.records()
+            interventions_summary = {
+                "total": len(records),
+                "open": sum(1 for record in records if record.status.value == "open"),
+            }
+        return {
+            "system": system.model_dump(mode="json"),
+            "permissions": permission_view(self.tools, self.config).model_dump(mode="json"),
+            "availability": {
+                "diagnostics": self.diagnostics_provider is not None,
+                "models": self.models_provider is not None,
+                "stream": self.stream_provider is not None,
+                "tools": self.tools is not None,
+                "autonomy_queue": self.autonomy_queue is not None,
+                "interventions": self.interventions is not None,
+                "checkpoints": self.checkpoints is not None,
+                "pause": self.pause_provider is not None,
+            },
+            "pause": {"available": self.pause_provider is not None, "paused": paused},
+            "models": self._models({}),
+            "autonomy": {"queue": queue_summary, "interventions": interventions_summary},
         }

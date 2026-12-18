@@ -176,10 +176,16 @@ Checkbox meanings:
 - [x] Typed validation, optional bearer authentication, request rate limits, loopback-only host policy, and canonical audit records.
 - [x] Controlled loopback HTTP startup/shutdown transport with bounded concurrent admission (`ConnectionGuard`, 503 `server_busy` with `Retry-After`), bounded background task management with explicit lifecycle/audit, and restart recovery integration (`tests/unit/test_api_restart_recovery.py`).
 
-## Phase 11 — Local UI — IN PROGRESS
+## Phase 11 — Local UI — COMPLETE
 
-- [~] Framework-independent chat/dashboard view models, durable local session events, typed UI transport/session routes, and dependency-free browser shell/static assets with bilingual Persian/English labels, RTL metadata, actual-state-only projections, task association, archive, privacy filtering, and bounded stream-event projection; richer framework integration remains.
-- [x] Task, memory, and research dashboard projections reflect canonical state only; tool, permission, and system views are now implemented (`ToolView`, `PermissionView`, `SystemView` with `tool_views`/`permission_view`/`system_view` projections, bilingual labels, and honest absent-registry semantics; `tests/unit/test_ui_views.py`).
+- [x] Framework-independent chat/dashboard view models, durable local session events, typed UI transport/session routes, and dependency-free browser assets with bilingual Persian/English labels, RTL metadata, actual-state-only projections, task association, archive, privacy filtering, and bounded stream-event projection.
+- [x] Task, memory, and research dashboard projections reflect canonical state only; tool, permission, and system views are implemented (`ToolView`, `PermissionView`, `SystemView` with `tool_views`/`permission_view`/`system_view` projections, bilingual labels, and honest absent-registry semantics; `tests/unit/test_ui_views.py`).
+- [x] Full browser dashboard integration (`docs/UI.md`): seven views — chat, tasks, memory, research, tools/permissions, system, autonomy/interventions — all bound to the real loopback API (`/v1/ui`, `/v1/dispatch`, `/v1/stream`) with typed client layer, timeouts, error/loading/empty states, and reconnection-aware status.
+- [x] Chat workspace: create/rename/archive/reopen durable sessions, message timestamps, task association, incremental NDJSON streaming with bounded buffering, stream cancellation, honest interrupted/failed states that never append fabricated assistant turns, Persian/English content, XSS-safe code-block rendering (`tests/browser/test_ui_playwright.py`).
+- [x] Dashboard read contracts added to the API without touching canonical writers: `tasks.list` (bounded, session-aware), `research.objectives.list`, `research.objective.detail`, and `system.status` (composed health, permission posture, availability flags, pause state, models, queue/intervention summaries); optional `pause_provider` exposes real global-pause state when wired.
+- [x] Security hardening: `/v1/ui` now enforces the optional bearer token like every other API route (`tests/unit/test_api_ui_auth.py`); token entry kept in memory only; no unsafe rendering anywhere (`tests/unit/test_ui_dashboard_assets.py`); sensitive messages/records stay backend-filtered.
+- [x] Bilingual RTL/LTR: centralized i18n dictionaries, persisted language preference, `dir`/`lang` switching, verified in Chromium including narrow-viewport overflow in both directions.
+- [x] Verification: unit + HTTP e2e (stdlib) and 12 real-browser Playwright E2E tests (Chromium; skipped honestly when Playwright is absent) covering streaming, cancellation, interventions, restart durability, keyboard access, focus visibility, and responsive layouts.
 
 ## Phase 12 — Advanced autonomy — COMPLETE
 

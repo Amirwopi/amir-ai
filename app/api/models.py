@@ -56,6 +56,12 @@ class TaskGetRequest(BaseModel):
     task_id: str = Field(min_length=1)
 
 
+class TaskListRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(default=100, ge=1, le=500)
+
+
 class MemoryQueryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -74,6 +80,22 @@ class ResearchObjectiveRequest(BaseModel):
     scope: tuple[str, ...] = ()
     max_sources: int = Field(default=20, ge=1, le=1_000)
     max_content_bytes: int = Field(default=1_000_000, ge=1_024, le=50_000_000)
+
+
+class ResearchListRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(default=50, ge=1, le=200)
+
+
+class ResearchDetailRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    objective_id: str = Field(min_length=1, max_length=256)
+    source_limit: int = Field(default=50, ge=1, le=500)
+    evidence_limit: int = Field(default=50, ge=1, le=500)
+    citation_limit: int = Field(default=100, ge=1, le=1_000)
+    run_limit: int = Field(default=50, ge=1, le=500)
 
 
 class ChatStreamRequest(BaseModel):
@@ -127,10 +149,13 @@ class ApiRequest(BaseModel):
         "health",
         "tasks.create",
         "tasks.get",
+        "tasks.list",
         "tasks.history",
         "memory.query",
         "memory.inspect",
         "research.objective.create",
+        "research.objectives.list",
+        "research.objective.detail",
         "diagnostics",
         "models",
         "configuration",
@@ -143,6 +168,7 @@ class ApiRequest(BaseModel):
         "autonomy.interventions.list",
         "autonomy.interventions.decide",
         "system.restart_recovery",
+        "system.status",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)
     client_id: str = Field(default="local", min_length=1, max_length=256)

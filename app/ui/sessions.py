@@ -20,6 +20,8 @@ class SessionEventType(StrEnum):
     CREATED = "created"
     MESSAGE = "message"
     ARCHIVED = "archived"
+    RENAMED = "renamed"
+    REOPENED = "reopened"
 
 
 class UiSessionEvent(BaseModel):
@@ -110,13 +112,53 @@ class UiSessionStore:
         )
         return self.get(session_id)
 
+    def rename(self, session_id: str, title: str) -> UiSession:
+        """Append a durable rename event; the newest rename wins in projections."""
+
+        normalized = title.strip()
+        if not normalized:
+            raise ValueError("session title must not be empty")
+        self.get(session_id, include_sensitive=True)
+        self._records.append(
+            UiSessionEvent(
+                session_id=session_id,
+                event_type=SessionEventType.RENAMED,
+                title=normalized,
+            )
+        )
+        return self.get(session_id)
+
+    def reopen(self, session_id: str) -> UiSession:
+        """Reopen an archived session by appending a durable reopen event."""
+
+        current = self.get(session_id, include_sensitive=True)
+        if not current.archived:
+            raise ValueError("session is not archived")
+        self._records.append(
+            UiSessionEvent(
+                session_id=session_id,
+                event_type=SessionEventType.REOPENED,
+            )
+        )
+        return self.get(session_id)
+
     def get(self, session_id: str, *, include_sensitive: bool = False) -> UiSession:
         events = self._project_events()
         history = events.get(session_id)
         if not history or history[0].event_type is not SessionEventType.CREATED:
             raise KeyError(f"unknown session ID: {session_id}")
         created = history[0]
-        archived = any(item.event_type is SessionEventType.ARCHIVED for item in history)
+        # The newest archive/reopen event decides the current open state, and
+        # the newest rename event decides the displayed title.
+        archived = False
+        title = created.title or "New session"
+        for item in history:
+            if item.event_type is SessionEventType.ARCHIVED:
+                archived = True
+            elif item.event_type is SessionEventType.REOPENED:
+                archived = False
+            elif item.event_type is SessionEventType.RENAMED and item.title:
+                title = item.title
         messages = tuple(
             ChatMessageView(
                 role=item.role,  # type: ignore[arg-type]
@@ -137,7 +179,7 @@ class UiSessionStore:
         )
         return UiSession(
             session_id=session_id,
-            title=created.title or "New session",
+            title=title,
             created_at=created.occurred_at,
             updated_at=history[-1].occurred_at,
             archived=archived,

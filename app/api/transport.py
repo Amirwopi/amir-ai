@@ -135,10 +135,24 @@ class ApiLifecycle:
                     return
                 try:
                     request = UiRequest.model_validate(json.loads(self.rfile.read(size)))
-                    response = ui.handle(request)
-                except (json.JSONDecodeError, ValueError, TypeError, KeyError) as exc:
+                except (json.JSONDecodeError, ValueError, TypeError) as exc:
                     self._respond(
-                        HTTPStatus.BAD_REQUEST, {"error": "invalid_ui_request", "message": str(exc)}
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "invalid_ui_request", "message": str(exc)},
+                    )
+                    return
+                if config.bearer_token is not None and request.bearer_token != config.bearer_token:
+                    self._respond(
+                        HTTPStatus.UNAUTHORIZED,
+                        {"error": "unauthorized", "message": "valid bearer token required"},
+                    )
+                    return
+                try:
+                    response = ui.handle(request)
+                except (ValueError, TypeError, KeyError) as exc:
+                    self._respond(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "invalid_ui_request", "message": str(exc)},
                     )
                     return
                 self._respond(HTTPStatus.OK, response.model_dump(mode="json"))

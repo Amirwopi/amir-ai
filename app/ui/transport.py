@@ -19,6 +19,8 @@ class UiRoute(StrEnum):
     SESSION_GET = "sessions.get"
     SESSION_MESSAGE = "sessions.message"
     SESSION_ARCHIVE = "sessions.archive"
+    SESSION_RENAME = "sessions.rename"
+    SESSION_REOPEN = "sessions.reopen"
 
 
 class UiRequest(BaseModel):
@@ -32,6 +34,7 @@ class UiRequest(BaseModel):
     task_id: str | None = Field(default=None, max_length=256)
     privacy: PrivacyClass = PrivacyClass.PRIVATE
     include_sensitive: bool = False
+    bearer_token: str | None = None
 
 
 class UiResponse(BaseModel):
@@ -93,6 +96,15 @@ class UiTransport:
             )
         if request.route is UiRoute.SESSION_ARCHIVE:
             return UiResponse(route=request.route, body=self.sessions.archive(request.session_id))
+        if request.route is UiRoute.SESSION_RENAME:
+            if not request.title:
+                raise ValueError("title is required")
+            return UiResponse(
+                route=request.route,
+                body=self.sessions.rename(request.session_id, request.title),
+            )
+        if request.route is UiRoute.SESSION_REOPEN:
+            return UiResponse(route=request.route, body=self.sessions.reopen(request.session_id))
         raise ValueError(f"unsupported UI route: {request.route}")
 
 

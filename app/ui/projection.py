@@ -61,6 +61,7 @@ def task_card(task: Task) -> TaskCard:
             UiText(en=task.status.value, fa=task.status.value),
         ),
         updated_at=task.updated_at,
+        session_id=task.session_id,
         error=task.error.message if task.error else None,
     )
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 11 — Local UI completion (2026-12-18)
+
+- Completed the local UI as a fully integrated, dependency-free browser dashboard (`docs/UI.md`): seven views — chat, tasks, memory, research, tools/permissions, system, autonomy/interventions — served as static assets by the existing loopback transport with no new runtime dependencies and no framework/build step.
+- Rewrote the browser shell (`app/ui/browser_html.py`, `browser_css.py`, `browser_js.py`, composed by `app/ui/browser.py`): centralized English/Persian dictionaries with persisted language preference, full RTL/LTR switching, responsive layouts with verified no-overflow at narrow widths, visible focus states, loading/empty/error states, and a typed API client layer with timeouts, bearer handling, and reconnection-aware status.
+- Chat workspace: durable session create/rename/archive/reopen (new `renamed`/`reopened` append-only events), message timestamps, task association, incremental NDJSON streaming with bounded buffering and sequence deduplication, stream cancellation, and honest interrupted/failed states that never append fabricated assistant turns.
+- Added dashboard read contracts without touching canonical writers: `tasks.list` (bounded newest-first, session-aware via the new `Task.session_id`), `research.objectives.list`, `research.objective.detail`, and `system.status` (composed store health, enforced permission posture, per-subsystem availability flags, optional real global-pause state via `pause_provider`, model info, queue/intervention summaries).
+- Security: `/v1/ui` now enforces the optional bearer token like `/v1/dispatch` and `/v1/stream` (regression-tested); tokens live only in browser memory; all rendering is `textContent`-based with regression tests proving no `innerHTML`/`eval`/unsafe injection; sensitive messages and records remain backend-filtered.
+- Tests: 29 new unit/HTTP-e2e tests plus 12 real-browser Playwright E2E tests (Chromium) covering language/RTL persistence, streaming and cancellation, unavailable-stream honesty, sensitive filtering, session lifecycle, all dashboard views, intervention acknowledge flow, server-restart durability, narrow-viewport overflow, keyboard send, and visible focus; the Playwright suite skips honestly when Playwright is absent, keeping the core dependency-free suite intact.
+- Synchronized `README.md`, `docs/API.md`, `docs/UI.md`, `TESTING.md`, `TODO.md`, `DEVELOPMENT_STATUS.md`, `reports/PROJECT_STATUS.md`, and `reports/CONTINUATION_AUDIT.md` with the verified 352-test state.
+
 ### Reliability hardening continuation (2026-12-18)
 
 - Added systematic crash-injection acceptance (`tests/stress/test_crash_injection.py`): real `os._exit` crashes at every durable write boundary — claim/active/completion checkpoint events and files, step-started/step-completed events, live tool calls, torn JSONL tails, and simulated disk-full — each verifying store integrity, conservative recovery decisions, and exact-once execution semantics for repeatable versus non-repeatable work.

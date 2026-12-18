@@ -59,13 +59,39 @@ class TaskRepository:
                 "status": task.status.value,
             },
         )
-        return task.model_copy(update={"related_event_ids": [event.event_id], "version": 1})
+        return task.model_copy(
+            update={"related_event_ids": [event.event_id], "session_id": session_id, "version": 1}
+        )
 
     def get(self, task_id: str) -> Task:
         events = list(self.events.for_task(task_id))
         if not events:
             raise KeyError(task_id)
         return self._project(events)
+
+    def list(self, *, limit: int = 100) -> list[Task]:
+        """Project every durable task, newest-created first, bounded by ``limit``.
+
+        One full pass over the event store groups each task's events; each
+        group is projected with the same deterministic rules as :meth:`get`.
+        """
+
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        grouped: dict[str, list[EventRecord]] = {}
+        for event in self.events.iter_records():
+            if event.task_id is None:
+                continue
+            grouped.setdefault(event.task_id, []).append(event)
+        tasks: list[Task] = []
+        for task_id in reversed(list(grouped)):
+            events = grouped[task_id]
+            if events[0].event_type != "task.created":
+                continue
+            tasks.append(self._project(events))
+            if len(tasks) >= limit:
+                break
+        return tasks
 
     def transition(
         self,
@@ -149,6 +175,7 @@ class TaskRepository:
             success_criteria=[str(item) for item in payload.get("success_criteria", [])],
             created_at=_parse_datetime(payload.get("created_at"), first.occurred_at),
             updated_at=first.occurred_at,
+            session_id=first.session_id,
             related_event_ids=[first.event_id],
             version=1,
         )

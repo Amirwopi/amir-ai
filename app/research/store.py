@@ -68,6 +68,14 @@ class ResearchStore:
             raise KeyError(f"unknown objective ID: {objective_id}")
         return item
 
+    def objectives(self, *, limit: int = 100) -> list[ResearchObjective]:
+        """List stored objectives, newest-created first, bounded by ``limit``."""
+
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        records = self._objectives.list_records()
+        return list(reversed(records[-limit:]))
+
     def sources(self, objective_id: str) -> list[ResearchSource]:
         return [item for item in self._sources.list_records() if item.objective_id == objective_id]
 

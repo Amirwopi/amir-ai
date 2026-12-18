@@ -1,9 +1,9 @@
 # Amir AI — Project Status
 
-**Status date:** 2026-12-18 (second continuation)
+**Status date:** 2026-12-18 (third continuation — Phase 11 Local UI)
 **Repository:** `Amirwopi/amir-ai`
 **Branch:** `main`
-**Latest full test run:** 323 passed (`uv run pytest -q`), Ruff check/format, dependency, lock, and diff checks passed.
+**Latest full test run:** 352 passed + 1 environment-venv Playwright skip (`uv run pytest -q`; the 12 Chromium browser E2E tests pass in a Playwright-enabled venv), Ruff check/format, dependency, lock, and diff checks passed.
 
 ## Overall maturity
 
@@ -53,6 +53,13 @@ remain in progress with precise, environment-dependent remainders recorded in
 - **Phase 10** — local API/service layer including the **restart-recovery
   route** (`system.restart_recovery`) and **bounded transport admission**
   (`ConnectionGuard` with 503 `server_busy`).
+- **Phase 11** — local UI: seven-view bilingual Persian/English browser
+  dashboard (`docs/UI.md`) bound to the real loopback API with durable session
+  rename/archive/reopen, streaming chat with bounded buffering and
+  cancellation, dashboard read contracts (`tasks.list`,
+  `research.objectives.list`, `research.objective.detail`, `system.status`),
+  bearer enforcement on `/v1/ui`, XSS-safe rendering, RTL/LTR switching, and
+  unit + HTTP e2e + 12 real-browser Playwright E2E tests.
 - **Phase 12** — advanced autonomy: durable queue with restart reconciliation,
   **partial-result interventions** with operator acknowledge/resolve and API
   routes (`app/autonomy/intervention.py`), and **bounded approved-replan
@@ -61,9 +68,6 @@ remain in progress with precise, environment-dependent remainders recorded in
 
 ## In-progress phases
 
-- **Phase 11** — tool/permission/system dashboard views are implemented
-  (`ToolView`, `PermissionView`, `SystemView`); richer browser framework
-  integration remains.
 - **Phase 13** — crash-boundary, host-matrix (`app/release/host_matrix.py`),
   live-profiling harness (`benchmarks/live_inference_profile.py`), and the
   deterministic reverse-proxy deployment review (`app/release/proxy_review.py`
@@ -86,14 +90,15 @@ remain in progress with precise, environment-dependent remainders recorded in
 
 1. Live hardware/model-server measurements and privileged ACL fixtures
    (Phase 13, environment-dependent).
-2. Richer browser framework integration (Phase 11).
-3. Optional external network registry protocols (Phase 14).
-4. Broader e2e matrix expansion and formal per-phase historical reports for
+2. Optional external network registry protocols (Phase 14).
+3. Broader e2e matrix expansion and formal per-phase historical reports for
    phases 5–14.
 
 ## Test and quality status
 
-- Current integrated suite: **323 passed, 0 failed, 0 skipped** (2026-12-18).
+- Current integrated suite: **352 passed, 1 environment-venv skip**
+  (2026-12-18; the skip is the Playwright browser suite, which passes in a
+  Playwright-enabled venv).
 - `uv run ruff check .`: PASS; `uv run ruff format --check .`: PASS.
 - `uv lock --check`: PASS; `git diff --check`: PASS.
 - Coverage highlights added by the continuation: write-boundary crash

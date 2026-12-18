@@ -31,9 +31,9 @@ The suite uses injected HTTP/process transports and real temporary disk files fo
 - **Cross-subsystem integration — 2 tests:** verification and tool audit events share the canonical JSONL stream with task/correlation context; uncertain non-repeatable recovery remains non-automatic in dry-run mode.
 - **Bounded execution and preparation — 17 tests:** explicit plan/DAG validation, read-only execution, budgets, cancellation, approval gating, final verification, persisted budgets, ownership lease enforcement, operation identity, idempotency replay, disk-backed restart resume, capability-gated analysis, clarification continuation, structured provider plan validation, and validated provider-driven execution.
 
-## Current integrated suite — 323 tests
+## Current integrated suite — 352 tests (+12 Playwright browser E2E)
 
-The current integrated suite contains **323 tests** (verified 2026-12-18). All current tests pass. Beyond the Phase 1–3 coverage listed above, the integrated suite includes:
+The current integrated suite contains **352 tests** (verified 2026-12-18; one skip is expected in a venv without Playwright). All current tests pass. Beyond the Phase 1–3 coverage listed above, the integrated suite includes:
 
 - **Lease fencing and stale workers** (`tests/stress/test_lease_fencing.py`): a live worker losing its lease during a real blocking tool call returns a typed ownership error without recording completion; concurrent claimers elect exactly one owner; fenced writes reject the losing process across process boundaries.
 - **Systematic crash injection** (`tests/stress/test_crash_injection.py`): `os._exit`-based crashes at every durable write boundary — pre/post claim event and file, pre/post step-started event, active checkpoint event/file, live tool call, step-completed event, completion checkpoint, torn tails, and simulated disk-full — each verifying store integrity, conservative recovery decisions, and that uncertain non-repeatable work is never re-executed while repeatable work runs exactly once.
@@ -82,9 +82,10 @@ Implemented and tested:
 - autonomy levels, durable queue, interventions, and approved replan execution;
 - release preflight, plugin bundling/registry, host-matrix reporting, profiling harnesses, and proxy review.
 
+- **Phase 11 local UI** (`tests/unit/test_ui_session_rename.py`, `test_ui_transport_routes.py`, `test_api_ui_auth.py`, `test_api_dashboard_routes.py`, `test_ui_dashboard_assets.py`, `tests/e2e/test_browser_lifecycle.py`, `tests/browser/test_ui_playwright.py`): durable session rename/reopen, bearer enforcement on `/v1/ui`, dashboard listing/system-status contracts, XSS-safe asset structure, real loopback rename/reopen/dashboard persistence, and 12 real-browser Chromium E2E flows (language/RTL switching and persistence, chat streaming and cancellation, sensitive filtering, rename/archive/reopen, task/memory/research/tools/system/autonomy rendering, intervention acknowledge, restart durability, narrow-viewport overflow in both directions, keyboard send, visible focus).
+
 Known remainders (report-only or hardware-gated):
 
-- richer browser framework integration for the UI transport;
 - live hardware/model-server measurements require real local infrastructure (the harnesses exist and degrade honestly when the server is unavailable);
 - privileged Windows ACL fixtures remain report-only to avoid mutating real ACLs;
 - external network registry protocols: publishing automation currently targets the filesystem registry;
