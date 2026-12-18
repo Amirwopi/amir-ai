@@ -111,6 +111,15 @@ class QueueJobRequest(BaseModel):
     job_id: str = Field(min_length=1, max_length=256)
 
 
+class InterventionResolveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    intervention_id: str = Field(min_length=1, max_length=256)
+    operator: str = Field(min_length=1, max_length=128)
+    note: str = Field(default="", max_length=10_000)
+    resolve: bool = True
+
+
 class ApiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -131,6 +140,8 @@ class ApiRequest(BaseModel):
         "tools.validate",
         "autonomy.reconcile",
         "autonomy.requeue",
+        "autonomy.interventions.list",
+        "autonomy.interventions.decide",
         "system.restart_recovery",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)

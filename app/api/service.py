@@ -8,7 +8,7 @@ from collections import defaultdict, deque
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
-from app.autonomy import DurableAutonomyQueue
+from app.autonomy import DurableAutonomyQueue, InterventionStore
 from app.config import Settings
 from app.memory import MemoryKind, MemoryQuery, MemoryStore
 from app.persistence import EventStore
@@ -22,6 +22,7 @@ from .models import (
     ApiRequest,
     ApiResponse,
     ChatStreamRequest,
+    InterventionResolveRequest,
     MemoryQueryRequest,
     QueueJobRequest,
     ResearchObjectiveRequest,
@@ -78,6 +79,7 @@ class LocalApiService:
         tools: ToolRegistry | None = None,
         autonomy_queue: DurableAutonomyQueue | None = None,
         checkpoints: CheckpointStore | None = None,
+        interventions: InterventionStore | None = None,
     ) -> None:
         self.events = events
         self.tasks = tasks
@@ -91,6 +93,7 @@ class LocalApiService:
         self.tools = tools
         self.autonomy_queue = autonomy_queue
         self.checkpoints = checkpoints
+        self.interventions = interventions
         self.limiter = RequestRateLimiter(
             self.config.requests_per_window,
             self.config.window_seconds,
@@ -148,6 +151,8 @@ class LocalApiService:
             "tools.validate": self._validate_tool,
             "autonomy.reconcile": self._reconcile_autonomy,
             "autonomy.requeue": self._requeue_autonomy,
+            "autonomy.interventions.list": self._list_interventions,
+            "autonomy.interventions.decide": self._decide_intervention,
             "system.restart_recovery": self._restart_recovery,
         }
         return handlers[request.route](request.payload)
@@ -261,6 +266,37 @@ class LocalApiService:
             },
         )
         return summary
+
+    def _list_interventions(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        if self.interventions is None:
+            raise ApiError(503, "interventions_unavailable", "intervention store is not configured")
+        records = self.interventions.records()
+        return [record.model_dump(mode="json") for record in records]
+
+    def _decide_intervention(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self.interventions is None:
+            raise ApiError(503, "interventions_unavailable", "intervention store is not configured")
+        request = InterventionResolveRequest.model_validate(payload)
+        record = (
+            self.interventions.resolve(
+                request.intervention_id, operator=request.operator, note=request.note
+            )
+            if request.resolve
+            else self.interventions.acknowledge(
+                request.intervention_id, operator=request.operator, note=request.note
+            )
+        )
+        self.events.append_event(
+            event_type="autonomy.intervention_decided",
+            provenance="local_api",
+            payload={
+                "intervention_id": record.intervention_id,
+                "job_id": record.job_id,
+                "status": record.status.value,
+                "operator": record.operator,
+            },
+        )
+        return record.model_dump(mode="json")
 
     def _list_tools(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         if payload:
