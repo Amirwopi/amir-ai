@@ -16,6 +16,7 @@ from .models import (
     PluginRevision,
     PluginStatus,
 )
+from .registry import PluginRegistry
 from .sdk import (
     PluginCompatibilityFinding,
     PluginCompatibilityPolicy,
@@ -28,6 +29,7 @@ from .sdk import (
 from .store import PluginStore
 
 __all__ = [
+    "PluginRegistry",
     "PluginBundleArchiveReport",
     "PluginBundlePublisher",
     "PluginBundleReport",
