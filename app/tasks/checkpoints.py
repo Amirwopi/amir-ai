@@ -26,6 +26,79 @@ class CheckpointClaimError(RuntimeError):
     """Another live executor owns the checkpoint."""
 
 
+#: ``OwnershipLease.create`` (app.agent.control) issues owner IDs of the form
+#: ``pid-<pid>-<random>``. The PID suffix is what allows same-host recovery to
+#: distinguish a crashed lease holder from a live one.
+_OWNER_PID_PREFIX = "pid-"
+
+
+def lease_owner_pid(owner_id: str | None) -> int | None:
+    """Return the embedded process ID for application-issued owner IDs."""
+
+    if not owner_id or not owner_id.startswith(_OWNER_PID_PREFIX):
+        return None
+    remainder = owner_id[len(_OWNER_PID_PREFIX) :]
+    pid_text = remainder.split("-", 1)[0]
+    if not pid_text.isdigit():
+        return None
+    pid = int(pid_text)
+    return pid if pid > 0 else None
+
+
+def process_is_alive(pid: int) -> bool:
+    """Best-effort same-host process liveness probe.
+
+    POSIX uses signal 0. Windows cannot use ``os.kill(pid, 0)`` safely because
+    it terminates the target process, so it queries the process exit state via
+    the Win32 API instead. A live-but-unreadable process counts as alive.
+    """
+
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        STILL_ACTIVE = 259
+        kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not handle:
+            return False
+        try:
+            exit_code = ctypes.c_ulong()
+            if not kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                return False
+            return exit_code.value == STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def lease_holder_is_stale(record: CheckpointRecord) -> bool:
+    """Whether a checkpoint lease can no longer be held by a live executor.
+
+    A lease is stale when it has expired, or when its owner is an
+    application-issued ``pid-`` identity whose process provably no longer
+    exists on this host. Owner IDs issued by other tooling carry no PID and are
+    only stale once expired, keeping foreign lease semantics untouched.
+    """
+
+    if record.owner_id is None:
+        return True
+    if record.lease_expires_at is not None and record.lease_expires_at <= datetime.now(UTC):
+        return True
+    pid = lease_owner_pid(record.owner_id)
+    if pid is None:
+        return False
+    return not process_is_alive(pid)
+
+
 class CheckpointRecord(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -89,8 +162,7 @@ class CheckpointStore:
                 if (
                     current.owner_id is not None
                     and (current.owner_id != owner_id or current.lease_id != lease_id)
-                    and current.lease_expires_at is not None
-                    and current.lease_expires_at > datetime.now(UTC)
+                    and not lease_holder_is_stale(current)
                 ):
                     raise CheckpointClaimError(
                         "task checkpoint is owned by another active executor"
@@ -140,8 +212,12 @@ class CheckpointStore:
             return self._save_unlocked(updated)
 
     def _save_unlocked(self, checkpoint: CheckpointRecord) -> CheckpointRecord:
-        path = self._path(checkpoint.task_id)
-        _atomic_write(path, checkpoint.model_dump_json(indent=None))
+        # Canonical-first transactional ordering: the checkpoint event leads the
+        # derived document, and both durable writes happen under the store lock.
+        # A crash between the event append and the file write leaves a
+        # MISSING_CHECKPOINT mismatch that RecoveryController reports for human
+        # reconciliation; the canonical event history is never behind the
+        # derived index, so state is always rebuildable from records.
         event = self.events.append_unlocked(
             EventRecord(
                 event_type="task.checkpoint_recorded",
@@ -162,7 +238,7 @@ class CheckpointStore:
             )
         )
         persisted = checkpoint.model_copy(update={"source_event_id": event.event_id})
-        _atomic_write(path, persisted.model_dump_json(indent=None))
+        _atomic_write(self._path(checkpoint.task_id), persisted.model_dump_json(indent=None))
         return persisted
 
     def load(self, task_id: str) -> CheckpointRecord:

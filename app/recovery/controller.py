@@ -15,7 +15,14 @@ from dataclasses import dataclass
 from pydantic import ValidationError
 
 from app.persistence import EventRecord, EventStore
-from app.tasks import CheckpointRecord, CheckpointStore, ResumeDecision, TaskRepository, TaskStatus
+from app.tasks import (
+    CheckpointRecord,
+    CheckpointStore,
+    ResumeDecision,
+    TaskRepository,
+    TaskStatus,
+    lease_holder_is_stale,
+)
 from app.tasks.repository import TaskHistoryCorruptionError
 
 from .models import (
@@ -254,6 +261,33 @@ class RecoveryController:
             )
 
         record = records[0].record if records else None
+        if record is not None and record.owner_id is not None:
+            if lease_holder_is_stale(record):
+                issues.append(
+                    ReconciliationIssue(
+                        kind=IssueKind.STALE_LEASE,
+                        severity=IssueSeverity.WARNING,
+                        task_id=task_id,
+                        summary=(
+                            "checkpoint lease is expired or its owner process no longer exists"
+                        ),
+                        detail=f"owner_id: {record.owner_id}",
+                        checkpoint_id=record.checkpoint_id,
+                        resume_decision=record.resume_decision(),
+                    )
+                )
+            else:
+                issues.append(
+                    ReconciliationIssue(
+                        kind=IssueKind.LIVE_LEASE,
+                        severity=IssueSeverity.INFO,
+                        task_id=task_id,
+                        summary="checkpoint lease is held by a live owner process",
+                        detail=f"owner_id: {record.owner_id}",
+                        checkpoint_id=record.checkpoint_id,
+                        resume_decision=record.resume_decision(),
+                    )
+                )
         checkpoint_events = [
             event for event in events if event.event_type == "task.checkpoint_recorded"
         ]

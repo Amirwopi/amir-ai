@@ -26,6 +26,8 @@ class IssueKind(StrEnum):
     BOUNDARY_MISMATCH = "boundary_mismatch"
     INVALID_CHECKPOINT = "invalid_checkpoint"
     INVALID_EVENT_HISTORY = "invalid_event_history"
+    STALE_LEASE = "stale_lease"
+    LIVE_LEASE = "live_lease"
 
 
 class IssueSeverity(StrEnum):
