@@ -1,5 +1,13 @@
 """Evidence-based, model-independent learning foundation."""
 
+from .application import (
+    ActivationStatus,
+    StrategyActivation,
+    StrategyApplier,
+    StrategyNotApprovedError,
+    StrategyRegistration,
+    UnknownStrategyError,
+)
 from .models import (
     LearningEvidence,
     LearningFeedback,
@@ -18,6 +26,7 @@ from .strategy import (
 )
 
 __all__ = [
+    "ActivationStatus",
     "LearnedProcedureManager",
     "LearningEvidence",
     "LearningFeedback",
@@ -27,9 +36,14 @@ __all__ = [
     "PromotionDecision",
     "ProposalStatus",
     "RegressionReport",
+    "StrategyActivation",
     "StrategyAdvisor",
+    "StrategyApplier",
     "StrategyArea",
+    "StrategyNotApprovedError",
     "StrategyProposal",
+    "StrategyRegistration",
+    "UnknownStrategyError",
     "evidence_from_mapping",
     "strategy_for",
 ]
