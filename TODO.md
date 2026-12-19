@@ -214,7 +214,7 @@ Checkbox meanings:
 - [~] Performance benchmark reports and explicit elapsed/allocation resource-budget checks are established for core local paths, with sync/async provider-boundary, host profiling, a live-server harness, plus explicit unavailable metrics; live hardware budgets remain.
 - [~] Repository-grounded Windows threat model (`amir-ai-threat-model.md`) and security regression suite covering loopback/auth, filesystem containment, report-only root/ACL permission checks, credential redaction, process crash boundaries, typed permission errors, provider disconnect/timeout behavior, explicit reverse-proxy/multi-user/public exposure profiles, and the deterministic proxy deployment review; external proxy operational controls remain documented in `docs/REVERSE_PROXY_DEPLOYMENT.md`.
 - [x] Documentation synchronization process.
-- [~] Reports are maintained for completed slices and current project status; `reports/CONTINUATION_AUDIT.md` records repository-grounded subsystem status and gaps, now updated with the 2026-12-18 hardening continuation; `reports/PROJECT_STATUS.md` and `DEVELOPMENT_STATUS.md` were reconciled with the implemented state. Formal per-phase historical reports for phases 5–14 remain.
+- [~] Reports are maintained for completed slices and current project status; `reports/CONTINUATION_AUDIT.md` records repository-grounded subsystem status and gaps, and `reports/PHASES_5_12_COMPLETION_REPORT.md` records evidence for completed phases 5–12. Formal closeout reports for in-progress phases 13–14 remain.
 
 ## Phase completion record
 
